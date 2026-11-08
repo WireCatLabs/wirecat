@@ -59,8 +59,8 @@ that moved and what moved, what is on his calendar. Thin is wrong; repeating wha
    - when calls remain: the `wcat review mail … --unanswered …` line of a mailbox the agenda says it left older owed
      threads out of.
 4. For each lead, ask: does it show something the owner must know or act on today? If so, it goes into the report like
-   any other item. Never write what you could not check, what failed or what the agenda missed: that is not for the
-   owner.
+   any other item. If the agenda did not list it, it also goes into `internal.gaps`: the agenda missed it. Never write
+   what you could not check or what failed.
 
 ## Yesterday and today
 
@@ -101,7 +101,10 @@ write only the content. A document that breaks this shape is not delivered: the 
   "tasks": { "overdue": 1, "today": 2, "tomorrow": 0, "new": 1, "new_since": "2026-11-06T08:31:12Z",
     "undated": 91 },
   "health": [ { "source": "MAX", "account": "Анна Котова", "reason": "sync-failed", "since": "2026-11-05T04:45:00Z",
-    "stale_hours": 51, "failure": "auth.expired", "refs": [] } ]
+    "stale_hours": 51, "failure": "auth.expired", "refs": [] } ],
+  "internal": { "gaps": [
+    { "what": "Анна Котова ждёт ответа в WhatsApp, а в подборке дня этого чата не было", "section": "owed",
+      "refs": ["chat:…"] } ] }
 }
 ```
 
@@ -145,3 +148,9 @@ write only the content. A document that breaks this shape is not delivered: the 
   leave it out. `channel`: `telegram`, `max`, `whatsapp`, `mail`, `meeting` or `task`. `quote`: at most one line of
   someone's words (100 characters).
 - A quiet day is `"sections": []` with the `health` it has; WireCat writes the quiet-day line.
+- `internal.gaps`: one entry for each thing you found by following a lead that the agenda did not show, `[]` when
+  there is none. `what` is one line (160 characters) in the owner's language that names the person or topic and what
+  the agenda left out, with no reference, command or agenda word; `section` is the agenda section it belonged in
+  (`watch`, `owed`, `mail`, `meetings`, `calendar`, `drive`, `crm`, `tasks`, `projects`, `proposals`); `refs` are the
+  references wcat printed for it. The digest never shows `internal`; once a week WireCat sends the owner the week's
+  gaps as one message.
