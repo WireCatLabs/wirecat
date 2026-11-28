@@ -1,6 +1,6 @@
 import type { Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { LOCAL_READ, withQuery } from "@wirecat/cli-core/cli"
+import { LOCAL_READ, withQuery } from "@wirecat/cli-core"
 import { type Command, InvalidArgumentError } from "commander"
 import { answers, itemAnswer, plainText, withStore } from "../answer.js"
 import { accountsLine, EVENTS_NOTE, EVENTS_QUERY, listEvents, showEvent } from "./events.js"

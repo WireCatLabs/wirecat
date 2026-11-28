@@ -1,4 +1,4 @@
-import type { Coverage, Related, Section } from "@wirecat/cli-core/services"
+import type { Coverage, Related, Section } from "@wirecat/cli-core"
 
 /** One related entity with every role it holds and how sure each is: `reported` is a CRM's word only. */
 export const relatedLine = ({ ref, name, roles }: Related): string =>
@@ -21,7 +21,7 @@ export const sectionLines = <T>(
     : [
         title,
         ...section.items.map(line),
-        ...(section.hasMore ? [`  ${section.total} in all${section.next ? ` — memo ${section.next}` : ""}`] : []),
+        ...(section.hasMore ? [`  ${section.total} in all${section.next ? ` — wcat ${section.next}` : ""}`] : []),
       ]
 
 export const coverageLines = (coverage: Coverage): string[] => [

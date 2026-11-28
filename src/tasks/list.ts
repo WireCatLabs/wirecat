@@ -1,10 +1,18 @@
 import { createHash } from "node:crypto"
 import { CliError } from "@wirecat/cli-base"
 import { type QueryAst, type QueryRegistry, timezoneOf, walkQuery } from "@wirecat/cli-base/query"
-import { formatReference } from "@wirecat/cli-core"
-import { listQuery, type QueryWords, typedQuery } from "@wirecat/cli-core/cli"
-import { type AccountKey, isClosedState, type MessageStore } from "@wirecat/cli-core/store"
-import { PROJECT_TASK_FIELDS, type TaskDetails, type TaskSort } from "@wirecat/cli-core/store/areas"
+import {
+  type AccountKey,
+  formatReference,
+  isClosedState,
+  listQuery,
+  type MessageStore,
+  PROJECT_TASK_FIELDS,
+  type QueryWords,
+  type TaskDetails,
+  type TaskSort,
+  typedQuery,
+} from "@wirecat/cli-core"
 import { listAnswer } from "../answer.js"
 import { accountName } from "../store/source-list.js"
 import { canonicalProject } from "../vocabulary/project.js"
@@ -213,7 +221,7 @@ export const listTasks = async (
     throw new CliError(
       "validation_error",
       fields.includes(field)
-        ? `tasks list takes ${field} as a query word: memo tasks list ${field}:${value}`
+        ? `tasks list takes ${field} as a query word: wcat tasks list ${field}:${value}`
         : `tasks list has no --${field}; its query words are ${fields.map((name) => `${name}:`).join(", ")}`,
     )
   }

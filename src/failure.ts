@@ -9,7 +9,7 @@ import {
   type Streams,
 } from "@wirecat/cli-base"
 import { metaOf } from "@wirecat/cli-base/commands"
-import { agentResult, failureContext, judgedEffects, storeDamaged } from "@wirecat/cli-core/cli"
+import { agentResult, failureContext, judgedEffects, storeDamaged } from "@wirecat/cli-core"
 import { type Command, CommanderError } from "commander"
 import { ValiError } from "valibot"
 import { APP } from "./app.js"
@@ -46,7 +46,7 @@ const commandOf = (program: Command | undefined, args: readonly string[]) => {
     path.push(child.name())
     at = child
   }
-  return { name: path.join(" ") || "memo", command: path.length ? at : undefined }
+  return { name: path.join(" ") || "wcat", command: path.length ? at : undefined }
 }
 
 /** Parse failures reach the handler as `CommanderError` instead of Commander's own text and exit. */

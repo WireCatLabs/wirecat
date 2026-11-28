@@ -1,10 +1,21 @@
 import { CliError } from "@wirecat/cli-base"
 import { dateRange, dayBoundary, type Predicate, type QueryRegistry, timezoneOf } from "@wirecat/cli-base/query"
-import { accountsMeta, type EntryEventType, type EventFilter, type StoredCalendar } from "@wirecat/cli-core/calendar"
-import { listQuery, nativeField, nativeTerms, termField, typedQuery } from "@wirecat/cli-core/cli"
-import { type EventDetails, eventItem } from "@wirecat/cli-core/meetings"
-import { calendarAccounts } from "@wirecat/cli-core/services"
-import type { AccountKey, MessageStore } from "@wirecat/cli-core/store"
+import {
+  type AccountKey,
+  accountsMeta,
+  calendarAccounts,
+  type EntryEventType,
+  type EventDetails,
+  type EventFilter,
+  eventItem,
+  listQuery,
+  type MessageStore,
+  nativeField,
+  nativeTerms,
+  type StoredCalendar,
+  termField,
+  typedQuery,
+} from "@wirecat/cli-core"
 import { listAnswer } from "../answer.js"
 import { accountName } from "../store/source-list.js"
 
@@ -165,7 +176,7 @@ const rowOf = (details: EventDetails, accounts: readonly ReadAccount[]) => {
   }
 }
 
-/** `memo events list`: one list over every calendar account the store holds, latest start first. */
+/** `wcat events list`: one list over every calendar account the store holds, latest start first. */
 export const listEvents = async (
   store: MessageStore,
   words: readonly string[] | string | undefined,
@@ -214,7 +225,7 @@ export const listEvents = async (
   return body
 }
 
-/** `memo events show`: one event with its copies in every calendar account the store holds. */
+/** `wcat events show`: one event with its copies in every calendar account the store holds. */
 export const showEvent = async (store: MessageStore, reference: string) => {
   const text = reference.replace(/^event:/u, "")
   if (!/^[1-9]\d*$/u.test(text)) throw new CliError("validation_error", "an event is event:<id>")

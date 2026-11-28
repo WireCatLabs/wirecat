@@ -1,5 +1,5 @@
 import type { Streams } from "@wirecat/cli-base"
-import { overrideSharedContract, templatesCommand as sharedTemplatesCommand } from "@wirecat/cli-core/cli"
+import { overrideSharedContract, templatesCommand as sharedTemplatesCommand } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers } from "../answer.js"
 import { APP } from "../app.js"
@@ -15,7 +15,7 @@ export const templatesCommand = (program: Command, streams: Streams, env: NodeJS
   for (const one of templates.commands)
     overrideSharedContract(
       one,
-      "Memo's output flag is command-local because this provider does not use the messenger program shell.",
+      "wcat's output flag is command-local because this provider does not use the messenger program shell.",
       (command) => {
         command.option("--json", "print JSON")
       },

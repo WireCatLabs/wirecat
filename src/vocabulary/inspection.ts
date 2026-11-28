@@ -1,5 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import type { TagConsolidationOptions } from "@wirecat/cli-core/store"
+import type { TagConsolidationOptions } from "@wirecat/cli-core"
 
 export interface TagInspectionInput {
   source: string

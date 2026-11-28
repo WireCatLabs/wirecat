@@ -1,29 +1,27 @@
 import { CliError } from "@wirecat/cli-base"
 import { annotate, annotateOption } from "@wirecat/cli-base/commands"
 import type { NextStep } from "@wirecat/cli-base/standards"
-import { parseReference } from "@wirecat/cli-core"
 import {
   answerEntity,
   type Body,
+  groupLockOf,
   itemOf,
   LOCAL_READ,
+  type MessageStore,
+  type ProjectStatus,
   type ProjectStatusHints,
+  parseReference,
   projectCutoffTime,
+  projectStatus,
   projectStatusAnswer,
   projectStatusRow,
   projectStatusSchema,
   projectStatusText,
   projectWindowOf,
-} from "@wirecat/cli-core/cli"
-import {
-  groupLockOf,
-  type ProjectStatus,
-  projectStatus,
   purposeList,
   STATUS_SIGNALS,
   type StatusChatSummary,
-} from "@wirecat/cli-core/services"
-import type { MessageStore } from "@wirecat/cli-core/store"
+} from "@wirecat/cli-core"
 import { type Command, Option } from "commander"
 import { withStore } from "../answer.js"
 import { APP } from "../app.js"
@@ -68,7 +66,7 @@ const linked = (chat: StatusChatSummary) => {
 }
 
 /**
- * The chats to read are in tg, max or wa, which memo cannot run: a step names the command to type, with the profile
+ * The chats to read are in tg, max or wa, which wcat cannot run: a step names the command to type, with the profile
  * signed in to that chat's account, or `<profile>` when there is none or more than one; `blocked` keeps why. It is a
  * command step only while cli-core builds the answer, which keeps `line`; `asAction` hands it out as a user action.
  */

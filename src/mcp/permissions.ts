@@ -1,6 +1,12 @@
 import { CliError } from "@wirecat/cli-base"
-import { issueMessage, setupPermissionCeiling } from "@wirecat/cli-core/cli"
-import { CEILING_KEY, type Level, layerPermissions, levelFor } from "@wirecat/cli-core/sends"
+import {
+  CEILING_KEY,
+  issueMessage,
+  type Level,
+  layerPermissions,
+  levelFor,
+  setupPermissionCeiling,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { inspectConfig, loadConfig } from "../config.js"
 import { memoPermissionKeys } from "../config-issues.js"
@@ -58,7 +64,7 @@ export const refuseUnknownPermissions = (env: NodeJS.ProcessEnv, program: Comman
   loadConfig(env)
   const { issues } = inspectConfig(env, program)
   if (issues.length > 0)
-    throw new CliError("configuration_error", issueMessage(issues, "memo doctor"), { permission: issues[0]?.key })
+    throw new CliError("configuration_error", issueMessage(issues, "wcat doctor"), { permission: issues[0]?.key })
   const known = memoPermissionKeys(program)
   const key = overrides.map((entry) => entry.split("=")[0] ?? "").find((one) => !known.has(one))
   if (key !== undefined)
@@ -66,7 +72,7 @@ export const refuseUnknownPermissions = (env: NodeJS.ProcessEnv, program: Comman
 }
 
 export const mcpOwnerAllowed = (env: NodeJS.ProcessEnv, key: string): boolean => {
-  if (env.AI_AGENT !== "memo-mcp" || readOnly(env)) return false
+  if (env.AI_AGENT !== "wcat-mcp" || readOnly(env)) return false
   const level = levelFor(memoLevels(env), key, { [key]: "deny" }).level
   return level === "ask" || level === "allow"
 }

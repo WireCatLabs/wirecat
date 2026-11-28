@@ -4,7 +4,7 @@ import { join } from "node:path"
 import { Client } from "@modelcontextprotocol/client"
 import { InMemoryTransport } from "@modelcontextprotocol/server"
 import { captureStreams } from "@wirecat/cli-base"
-import { type AccountKey, openStore } from "@wirecat/cli-core/store"
+import { type AccountKey, openStore } from "@wirecat/cli-core"
 import { expect, it } from "vitest"
 import { envelopeOf } from "../../test/answer.js"
 import { callCommand } from "../../test/mcp.js"
@@ -60,7 +60,7 @@ const CHATS = [
 ]
 
 const setUp = async (profiles: Record<string, AccountKey["account"]> = { work: "11" }) => {
-  const root = mkdtempSync(join(tmpdir(), "memo-status-"))
+  const root = mkdtempSync(join(tmpdir(), "wcat-status-"))
   const maxAccounts = join(root, "max-state", "accounts")
   mkdirSync(maxAccounts, { recursive: true })
   for (const [profile, account] of Object.entries(profiles))

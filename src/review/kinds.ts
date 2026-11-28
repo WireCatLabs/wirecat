@@ -1,11 +1,17 @@
-import { MEETING_FINDINGS_KIND } from "@wirecat/cli-core/meetings"
-import { type ProposalRegistry, type ProposalRow, proposalRegistry } from "@wirecat/cli-core/services"
-import { MAIL_FINDINGS_KIND, type MessageStore, SOURCE_REVIEW_KIND } from "@wirecat/cli-core/store"
+import {
+  MAIL_FINDINGS_KIND,
+  MEETING_FINDINGS_KIND,
+  type MessageStore,
+  type ProposalRegistry,
+  type ProposalRow,
+  proposalRegistry,
+  SOURCE_REVIEW_KIND,
+} from "@wirecat/cli-core"
 
 /** What a row adds beyond cli-core's `ProposalRow`: where it came from, for grouping. */
 export type ReviewRow = ProposalRow & { source?: string | null }
 
-/** Every kind `memo review` shows, as `kind:` takes them. */
+/** Every kind `wcat review` shows, as `kind:` takes them. */
 export const REVIEW_KINDS = [
   "relationship",
   "relationship_update",

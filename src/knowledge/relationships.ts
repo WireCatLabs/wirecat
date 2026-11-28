@@ -1,8 +1,17 @@
 import { CliError } from "@wirecat/cli-base"
 import type { QueryRegistry } from "@wirecat/cli-base/query"
-import { byEngagement, RELATION_KINDS, type RelationKind, STANDINGS, type Standing } from "@wirecat/cli-core"
-import { queryTerms, termField } from "@wirecat/cli-core/cli"
-import type { AccountKey, MessageStore, Proposer } from "@wirecat/cli-core/store"
+import {
+  type AccountKey,
+  byEngagement,
+  type MessageStore,
+  type Proposer,
+  queryTerms,
+  RELATION_KINDS,
+  type RelationKind,
+  STANDINGS,
+  type Standing,
+  termField,
+} from "@wirecat/cli-core"
 import { labelsFor, proposerName } from "../review/review.js"
 import { crmViewersAll } from "../store/crm-viewer.js"
 import { guardOf } from "../store/guard.js"
@@ -43,7 +52,7 @@ export interface RelationshipPage {
   page: number
   /** The accounts in scope: a source's relationship from any other is left out; the owner's are always in. */
   accounts?: AccountKey[]
-  /** Kinds memo's permissions deny: no relationship with a deal or a lead end. */
+  /** Kinds wcat's permissions deny: no relationship with a deal or a lead end. */
   deniedKinds?: string[]
 }
 

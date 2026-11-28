@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { captureStreams } from "@wirecat/cli-base"
-import { openStore } from "@wirecat/cli-core/store"
+import { openStore } from "@wirecat/cli-core"
 import { beforeAll, expect, it } from "vitest"
 import { answerOf } from "../../test/answer.js"
 import { copyProjectAnnotationFixture, projectAnnotationFixture } from "../../test/project-annotations.js"
@@ -130,7 +130,7 @@ it("refuses agent or read-only restoration and stale previews without touching t
   await expect(run({ ...f.env, AI_AGENT: "synthetic-agent_1" }, ...args)).rejects.toMatchObject({
     code: "permission_error",
   })
-  await expect(run({ ...f.env, MEMO_READ_ONLY: "1" }, ...args)).rejects.toMatchObject({ code: "permission_error" })
+  await expect(run({ ...f.env, WCAT_READ_ONLY: "1" }, ...args)).rejects.toMatchObject({ code: "permission_error" })
   expect(readFileSync(f.target).equals(before)).toBe(true)
   const changed = await openStore({ path: f.target, env: f.env })
   try {

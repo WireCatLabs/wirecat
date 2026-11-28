@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { openStore } from "@wirecat/cli-core/store"
+import { openStore } from "@wirecat/cli-core"
 import { beforeAll, describe, expect, it } from "vitest"
 import { AGENT, businessStore, OWNER } from "../../test/business.js"
 

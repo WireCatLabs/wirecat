@@ -2,15 +2,14 @@ import { mkdtempSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { captureStreams } from "@wirecat/cli-base"
-import { sampleMeeting } from "@wirecat/cli-core/meetings/testing"
-import { readMeetingEvidence } from "@wirecat/cli-core/services"
-import { openStore } from "@wirecat/cli-core/store"
+import { openStore, readMeetingEvidence } from "@wirecat/cli-core"
+import { sampleMeeting } from "@wirecat/cli-core/testing"
 import { expect, it } from "vitest"
 import { envelopeOf } from "../../test/answer.js"
 import { createProgram } from "../program.js"
 
 const fixture = async () => {
-  const dir = mkdtempSync(join(tmpdir(), "memo-findings-"))
+  const dir = mkdtempSync(join(tmpdir(), "wcat-findings-"))
   const env = { ...process.env, AI_AGENT: "", CLAUDECODE: "", MESSAGING_STORE: join(dir, "store.db") }
   const account = { provider: "example", account: "synthetic" }
   const store = await openStore({ env })

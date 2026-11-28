@@ -4,13 +4,14 @@ import { MAX_NEXT_STEPS } from "@wirecat/cli-base/standards"
 import {
   type Body,
   FETCH,
+  gatherStoredProject,
   parseDuration,
   projectAnswerParts,
   projectCutoffTime,
   projectEvidenceText,
   projectWindowOf,
-} from "@wirecat/cli-core/cli"
-import { gatherStoredProject, purposeList } from "@wirecat/cli-core/services"
+  purposeList,
+} from "@wirecat/cli-core"
 import { type Command, Option } from "commander"
 import { itemAnswer, withStore } from "../answer.js"
 import { collect, positive, whole } from "../options.js"
@@ -68,7 +69,7 @@ export const projectGatherCommand = (
       "cited references about a project in stored messages, mail, meeting transcripts and imported notes folders. The project's name, " +
         "its key, each of its aliases and each --alias, each --context-query and each --contact name is its own search: every word of " +
         "it must appear in one text, in any order, as whole words; their hits are joined. Every message of a chat confirmed as the " +
-        "project's (memo relationships add chat:<provider>/<account>/<chat> project:<id>) is read too, when --source holds its " +
+        "project's (wcat relationships add chat:<provider>/<account>/<chat> project:<id>) is read too, when --source holds its " +
         "account, and so is everything a confirmed person member of the project wrote (as --contact person:<id>, " +
         "without aliases). New mail and documents are indexed for search first, unless --no-catch-up. Reads " +
         "what the store holds; with --sync-first it first syncs the linked chats the store lacks for the window by running " +
@@ -167,7 +168,7 @@ export const projectGatherCommand = (
         ),
         projectEvidenceText(found, {
           sync: (chat, at) => syncHint(chat, at, env, chosen),
-          showDocument: "memo notes show",
+          showDocument: "wcat notes show",
         }),
       )
     })

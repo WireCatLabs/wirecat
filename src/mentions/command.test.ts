@@ -2,7 +2,7 @@ import { mkdtempSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { captureStreams } from "@wirecat/cli-base"
-import { openStore } from "@wirecat/cli-core/store"
+import { openStore } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { beforeAll, expect, it } from "vitest"
 import { answerOf } from "../../test/answer.js"
@@ -10,8 +10,8 @@ import { createProgram } from "../program.js"
 
 const ME = "owner@example.test"
 const OTHER = "other@example.test"
-const root = mkdtempSync(join(tmpdir(), "memo-mentions-"))
-const env = { ...process.env, MESSAGING_STORE: join(root, "m.db"), MEMO_CONFIG_DIR: join(root, "config") }
+const root = mkdtempSync(join(tmpdir(), "wcat-mentions-"))
+const env = { ...process.env, MESSAGING_STORE: join(root, "m.db"), WCAT_CONFIG_DIR: join(root, "config") }
 
 const run = async (...args: string[]) => {
   const streams = captureStreams()

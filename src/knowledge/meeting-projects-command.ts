@@ -1,8 +1,16 @@
 import type { Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import type { QueryRegistry } from "@wirecat/cli-base/query"
-import { type Body, LOCAL_READ, LOCAL_WRITE, queryTerms, termField, withQuery } from "@wirecat/cli-core/cli"
-import type { AccountKey, MessageStore } from "@wirecat/cli-core/store"
+import {
+  type AccountKey,
+  type Body,
+  LOCAL_READ,
+  LOCAL_WRITE,
+  type MessageStore,
+  queryTerms,
+  termField,
+  withQuery,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer, listAnswer } from "../answer.js"
 import { positive } from "../options.js"

@@ -1,7 +1,7 @@
 import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import type { QueryRegistry } from "@wirecat/cli-base/query"
-import { LOCAL_READ, LOCAL_WRITE, queryTerms, termField, withQuery } from "@wirecat/cli-core/cli"
+import { LOCAL_READ, LOCAL_WRITE, queryTerms, termField, withQuery } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer } from "../answer.js"
 import { byOption, whoRuns } from "../author.js"
@@ -96,7 +96,7 @@ export const recordMappingCommands = (
     annotate(records.command("link"), { effects: LOCAL_WRITE, output: { entity: "source_record" } })
       .description(
         "say which of your entries a source's record is (organization:client is organization:3); never done by " +
-          "name. Records that waited for it become proposals in memo review. Only you link; an agent is refused",
+          "name. Records that waited for it become proposals in wcat review. Only you link; an agent is refused",
       )
       .summary("say which of your entries a source's record is")
       .argument("<record>", RECORD_HELP)

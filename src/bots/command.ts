@@ -1,9 +1,20 @@
 import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import type { QueryRegistry } from "@wirecat/cli-base/query"
-import { LOCAL_READ, LOCAL_WRITE, queryTerms, termField, withQuery } from "@wirecat/cli-core/cli"
-import { type IdentityRef, SENDER_BOT_PREFIX, senderBotRef } from "@wirecat/cli-core/store"
-import { BOT_SENDS, type BotMove, type BotSends, type SenderBot } from "@wirecat/cli-core/store/areas"
+import {
+  BOT_SENDS,
+  type BotMove,
+  type BotSends,
+  type IdentityRef,
+  LOCAL_READ,
+  LOCAL_WRITE,
+  queryTerms,
+  SENDER_BOT_PREFIX,
+  type SenderBot,
+  senderBotRef,
+  termField,
+  withQuery,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer, listAnswer, withStore } from "../answer.js"
 import { byOption } from "../author.js"
@@ -48,7 +59,7 @@ const refuseInGroup = (env: NodeJS.ProcessEnv, command: string) => {
     })
 }
 
-// `sender-bot:<id>` is what memo printed before cli-core 2.0; it still names the bot.
+// `sender-bot:<id>` is what wcat printed before cli-core 2.0; it still names the bot.
 const BOT = /^(bot|sender-bot):[1-9]\d*$/
 const PERSON = /^person:([1-9]\d*|me)$/
 const IDENTITY = /^([a-z][a-z0-9-]*):(.+)$/
@@ -235,7 +246,7 @@ export const botsCommand = (program: Command, streams: Streams, env: NodeJS.Proc
           options.json,
           itemAnswer(row),
           `moved ${row.moved} to ${row.ref}${row.name ? ` (${row.name})` : ""} with its whole history, past and ` +
-            `future; memo bots move ${row.ref} --kind ${back} moves it back`,
+            `future; wcat bots move ${row.ref} --kind ${back} moves it back`,
         )
       },
     )

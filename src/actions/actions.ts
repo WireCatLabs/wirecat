@@ -1,11 +1,20 @@
 import { CliError } from "@wirecat/cli-base"
 import type { QueryRegistry } from "@wirecat/cli-base/query"
-import { parseLocator } from "@wirecat/cli-core"
-import { queryTerms, termField, typedQuery } from "@wirecat/cli-core/cli"
-import { MEETING_FINDINGS_KIND } from "@wirecat/cli-core/meetings"
-import { proposalRegistry } from "@wirecat/cli-core/services"
-import { type Decider, EVIDENCE_FINDINGS_KIND, MAIL_FINDINGS_KIND, type MessageStore } from "@wirecat/cli-core/store"
-import { type Author, PROPOSAL_STATUSES, type ProposedAction } from "@wirecat/cli-core/store/areas"
+import {
+  type Author,
+  type Decider,
+  EVIDENCE_FINDINGS_KIND,
+  MAIL_FINDINGS_KIND,
+  MEETING_FINDINGS_KIND,
+  type MessageStore,
+  PROPOSAL_STATUSES,
+  type ProposedAction,
+  parseLocator,
+  proposalRegistry,
+  queryTerms,
+  termField,
+  typedQuery,
+} from "@wirecat/cli-core"
 import { pageOf } from "../page.js"
 import { decisionOf } from "../review/review.js"
 import { type AccountScope, selectAccount } from "../store/scope.js"
@@ -86,7 +95,7 @@ const batchOf = async (store: MessageStore, action: ProposedAction) => {
   return { fingerprint: null }
 }
 
-/** What memo calls each target: a project, person, task, or the chat of a message; read once for a whole answer. */
+/** What wcat calls each target: a project, person, task, or the chat of a message; read once for a whole answer. */
 const targetNames = async (store: MessageStore, actions: readonly ProposedAction[]) => {
   const names = new Map<string, string>()
   const chats = new Map<string, string>()
@@ -113,14 +122,14 @@ const targetNames = async (store: MessageStore, actions: readonly ProposedAction
 
 type StoreSource = Awaited<ReturnType<MessageStore["evidenceFindings"]["sources"]>>[number]
 
-/** A source a finding cites, read back; cli-core's store entry exports no name for it, and memo's answers need one. */
+/** A source a finding cites, read back; cli-core's store entry exports no name for it, and wcat's answers need one. */
 export interface CitedSource extends StoreSource {}
 
 const citedSources = (store: MessageStore, id: string): Promise<CitedSource[]> =>
   store.evidenceFindings.sources(id).catch(() => [])
 
 /**
- * An action as memo answers it: what it would do in a sentence, the project it is about with its name, and for a
+ * An action as wcat answers it: what it would do in a sentence, the project it is about with its name, and for a
  * findings batch the fingerprint a decision needs and, unless brief, each cited source read back.
  */
 export const actionItems = async (

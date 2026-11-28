@@ -2,16 +2,17 @@ import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import type { QueryRegistry } from "@wirecat/cli-base/query"
 import {
+  type Decider,
   environmentOf,
   LOCAL_READ,
   LOCAL_WRITE,
+  type MessageStore,
   parseMeetingFindingsJson,
   proposesOnly,
   queryTerms,
   termField,
   withQuery,
-} from "@wirecat/cli-core/cli"
-import type { Decider, MessageStore } from "@wirecat/cli-core/store"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer, listAnswer } from "../answer.js"
 import { byOption, whoRuns } from "../author.js"
@@ -71,7 +72,7 @@ export const findingsCommand = (program: Command, streams: Streams, env: NodeJS.
       const text = await readFindingsInput(file, environmentOf(program).stdin ?? process.stdin)
       const input = parseMeetingFindingsJson(text)
       const author = await whoRuns(program, env, { question: "" })
-      const agent = author === "owner" ? { bot: "memo-findings" } : author
+      const agent = author === "owner" ? { bot: "wcat-findings" } : author
       await run(given.json, async (store) => {
         const { input: kept, duplicates } = await withoutTaskDuplicates(store, env, input)
         const noted = duplicates.length ? { duplicates } : {}

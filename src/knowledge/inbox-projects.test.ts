@@ -2,8 +2,7 @@ import { mkdtempSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { captureStreams } from "@wirecat/cli-base"
-import type { Chat, Message } from "@wirecat/cli-core"
-import { openStore } from "@wirecat/cli-core/store"
+import { type Chat, type Message, openStore } from "@wirecat/cli-core"
 import { expect, it } from "vitest"
 import { answerOf } from "../../test/answer.js"
 import { createProgram } from "../program.js"
@@ -11,7 +10,7 @@ import { createProgram } from "../program.js"
 const tg = { provider: "telegram", account: "1" }
 
 it("hides a task inbox from the project list unless the query names kind", async () => {
-  const env = { ...process.env, MESSAGING_STORE: join(mkdtempSync(join(tmpdir(), "memo-inbox-")), "fixture.db") }
+  const env = { ...process.env, MESSAGING_STORE: join(mkdtempSync(join(tmpdir(), "wcat-inbox-")), "fixture.db") }
   const run = async (...args: string[]) => {
     const streams = captureStreams()
     await createProgram({ streams, env })

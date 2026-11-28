@@ -1,4 +1,4 @@
-import { type AgentInput, readOnlyLockOf } from "@wirecat/cli-core/cli"
+import { type AgentInput, readOnlyLockOf } from "@wirecat/cli-core"
 import { APP } from "../app.js"
 import { type CatchUpOptions, catchUp } from "./catch-up.js"
 import { DIGEST_AGENDA, isDigest, runsDigestSkill, windowFlags } from "./digests.js"
@@ -24,7 +24,7 @@ export const digestInput =
     const parts: string[] = []
     for (const argv of [agenda, history]) {
       const answer = await run(argv).catch(() => undefined)
-      if (answer?.trim()) parts.push(`# memo ${argv.join(" ")}\n\n${answer.trim()}`)
+      if (answer?.trim()) parts.push(`# wcat ${argv.join(" ")}\n\n${answer.trim()}`)
     }
     return parts.length ? `${parts.join("\n\n")}\n` : undefined
   }

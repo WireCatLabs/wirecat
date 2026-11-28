@@ -1,15 +1,16 @@
 import type { Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { accountsMeta } from "@wirecat/cli-core/calendar"
 import {
+  accountsMeta,
   LOCAL_READ,
+  listMeetingEntries,
   MEETINGS_AHEAD_DAYS,
   MEETINGS_LIST_QUERY,
   MEETINGS_RECENT_DAYS,
   meetingListRequest,
+  showMeetingEntry,
   withQuery,
-} from "@wirecat/cli-core/cli"
-import { listMeetingEntries, showMeetingEntry } from "@wirecat/cli-core/services"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer, listAnswer, plainText, withStore } from "../answer.js"
 import { between, oneOf, positive } from "../options.js"
@@ -29,7 +30,7 @@ const NOTE =
   `times overlap. Without started_at: the last ${MEETINGS_RECENT_DAYS} days and the next ${MEETINGS_AHEAD_DAYS}. ` +
   "Latest start first."
 
-/** `memo meetings list` and `show`, in the `meetings` group `meetings actions` made. */
+/** `wcat meetings list` and `show`, in the `meetings` group `meetings actions` made. */
 export const meetingListCommands = (program: Command, streams: Streams, env: NodeJS.ProcessEnv): void => {
   const { print } = answers(program, streams, env)
   const meetings = program.commands.find((command) => command.name() === "meetings")

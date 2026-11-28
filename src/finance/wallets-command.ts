@@ -1,10 +1,17 @@
 import type { Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import type { QueryRegistry } from "@wirecat/cli-base/query"
-import { WALLET_KINDS } from "@wirecat/cli-core"
-import { LOCAL_READ, LOCAL_WRITE, queryTerms, termField, withQuery } from "@wirecat/cli-core/cli"
-import type { MessageStore } from "@wirecat/cli-core/store"
-import type { Wallet, WalletFilter } from "@wirecat/cli-core/store/areas"
+import {
+  LOCAL_READ,
+  LOCAL_WRITE,
+  type MessageStore,
+  queryTerms,
+  termField,
+  WALLET_KINDS,
+  type Wallet,
+  type WalletFilter,
+  withQuery,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer } from "../answer.js"
 import { authorOf, byOption, whoRuns } from "../author.js"
@@ -58,7 +65,7 @@ const sourceSays = async (store: MessageStore, wallet: Wallet) => {
   return null
 }
 
-/** `memo wallets`: where the owner's money is, with a balance computed from its confirmed, booked transactions. */
+/** `wcat wallets`: where the owner's money is, with a balance computed from its confirmed, booked transactions. */
 export const walletCommands = (program: Command, streams: Streams, env: NodeJS.ProcessEnv): void => {
   const { run } = answers(program, streams, env)
   const wallets = program

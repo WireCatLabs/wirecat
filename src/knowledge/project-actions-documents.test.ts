@@ -4,8 +4,7 @@ import { join } from "node:path"
 import { Client } from "@modelcontextprotocol/client"
 import { InMemoryTransport } from "@modelcontextprotocol/server"
 import { captureStreams } from "@wirecat/cli-base"
-import { contextEvidenceFingerprint } from "@wirecat/cli-core/services"
-import { openStore } from "@wirecat/cli-core/store"
+import { contextEvidenceFingerprint, openStore } from "@wirecat/cli-core"
 import { expect, it } from "vitest"
 import { answerOf } from "../../test/answer.js"
 import { callCommand } from "../../test/mcp.js"
@@ -13,7 +12,7 @@ import { createMemoServer } from "../mcp/server.js"
 import { createProgram } from "../program.js"
 
 it("shows cited document paragraphs in CLI and MCP review, while brief and zero windows omit them", async () => {
-  const dir = mkdtempSync(join(tmpdir(), "memo-doc-review-"))
+  const dir = mkdtempSync(join(tmpdir(), "wcat-doc-review-"))
   const owner: NodeJS.ProcessEnv = {
     ...process.env,
     MESSAGING_STORE: join(dir, "s.db"),

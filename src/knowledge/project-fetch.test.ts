@@ -2,7 +2,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSyn
 import { tmpdir } from "node:os"
 import { delimiter, join } from "node:path"
 import { captureStreams } from "@wirecat/cli-base"
-import { openStore } from "@wirecat/cli-core/store"
+import { openStore } from "@wirecat/cli-core"
 import { expect, it } from "vitest"
 import { createProgram } from "../program.js"
 import { binaryOf, profileFor, type RunChild, syncProfileOf } from "./messenger-sync.js"
@@ -34,7 +34,7 @@ const withoutRealTg = (path: string) =>
   path.split(delimiter).filter((dir) => dir !== "" && !["tg", "wcat-tg"].some((name) => existsSync(join(dir, name))))
 
 const setUp = async () => {
-  const root = mkdtempSync(join(tmpdir(), "memo-fetch-"))
+  const root = mkdtempSync(join(tmpdir(), "wcat-fetch-"))
   const bin = join(root, "bin")
   mkdirSync(bin)
   symlinkSync(process.execPath, join(bin, "node"))

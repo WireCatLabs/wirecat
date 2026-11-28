@@ -1,5 +1,4 @@
-import type { MessageStore } from "@wirecat/cli-core/store"
-import type { Author, EvidenceInput, Memory } from "@wirecat/cli-core/store/areas"
+import type { Author, EvidenceInput, Memory, MessageStore } from "@wirecat/cli-core"
 import { canonicalProject } from "../vocabulary/project.js"
 
 export interface NewMemory {

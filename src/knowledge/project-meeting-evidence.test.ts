@@ -4,8 +4,8 @@ import { join } from "node:path"
 import { Client } from "@modelcontextprotocol/client"
 import { InMemoryTransport } from "@modelcontextprotocol/server"
 import { captureStreams } from "@wirecat/cli-base"
-import { sampleMeeting } from "@wirecat/cli-core/meetings/testing"
-import { openStore } from "@wirecat/cli-core/store"
+import { openStore } from "@wirecat/cli-core"
+import { sampleMeeting } from "@wirecat/cli-core/testing"
 import { expect, it } from "vitest"
 import { answerOf } from "../../test/answer.js"
 import { callCommand } from "../../test/mcp.js"
@@ -13,7 +13,7 @@ import { createMemoServer } from "../mcp/server.js"
 import { createProgram } from "../program.js"
 
 const fixture = async () => {
-  const env = { ...process.env, MESSAGING_STORE: join(mkdtempSync(join(tmpdir(), "memo-meeting-evidence-")), "s.db") }
+  const env = { ...process.env, MESSAGING_STORE: join(mkdtempSync(join(tmpdir(), "wcat-meeting-evidence-")), "s.db") }
   const store = await openStore({ env })
   const project = await store.knowledge.addProject({ name: "Synthetic Port", key: "SYP" })
   await store.knowledge.addVocabularyAlias({ kind: "project", id: project.id }, "Harbour")

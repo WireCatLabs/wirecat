@@ -2,7 +2,7 @@ import { mkdtempSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { captureStreams } from "@wirecat/cli-base"
-import { openStore } from "@wirecat/cli-core/store"
+import { openStore } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { beforeAll, describe, expect, it } from "vitest"
 import { answerOf } from "../test/answer.js"
@@ -46,8 +46,8 @@ const refused = (reason: string) => ({
 const UNCONFIRMED = refused("decision.owner-unconfirmed")
 
 beforeAll(async () => {
-  const dir = mkdtempSync(join(tmpdir(), "memo-owner-flags-"))
-  env = { ...process.env, MESSAGING_STORE: join(dir, "s.db"), MEMO_CONFIG_DIR: dir }
+  const dir = mkdtempSync(join(tmpdir(), "wcat-owner-flags-"))
+  env = { ...process.env, MESSAGING_STORE: join(dir, "s.db"), WCAT_CONFIG_DIR: dir }
   delete env.AI_AGENT
   delete env.CLAUDECODE
   updateConfig((config) => ({ ...config, agent_decisions: true }), env)

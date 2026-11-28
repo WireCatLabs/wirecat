@@ -22,12 +22,12 @@ it("lists shared text models without an account and refuses offline downloads", 
   ).rejects.toThrow("--offline")
 })
 
-describe("the shared model settings memo mounts", () => {
+describe("the shared model settings wcat mounts", () => {
   const keyring = memoryKeyring()
   const env: NodeJS.ProcessEnv = {
     ...process.env,
-    MESSAGING_STORE: join(mkdtempSync(join(tmpdir(), "memo-models-")), "s.db"),
-    MEMO_CONFIG_DIR: mkdtempSync(join(tmpdir(), "memo-models-config-")),
+    MESSAGING_STORE: join(mkdtempSync(join(tmpdir(), "wcat-models-")), "s.db"),
+    WCAT_CONFIG_DIR: mkdtempSync(join(tmpdir(), "wcat-models-config-")),
   }
   // A key in the environment of whoever runs the suite would count as stored.
   delete env.OPENAI_API_KEY
@@ -81,6 +81,18 @@ describe("the shared model settings memo mounts", () => {
     expect(await run(["models", "picture-reading", "show"])).toMatchObject({ mode: "never", agent: null })
     await run(["models", "picture-reading", "set", "request", "--agent", "claude", "--from-app"], { as: AGENT })
     expect(await run(["models", "picture-reading", "show"])).toMatchObject({ mode: "request", agent: "claude" })
+    const reader = ["models", "picture-reading", "set", "request", "--agent", "claude", "--model", "claude-synthetic"]
+    await run([...reader, "--from-app"], { as: AGENT })
+    expect(await run(["models", "picture-reading", "show"])).toMatchObject({ mode: "request", agent: "claude" })
+  })
+
+  it("sets the AI model at an address of the owner's own", async () => {
+    const model = ["models", "ai", "set", "openai", "--model", "m", "--base-url", "https://models.example/v1"]
+    await run([...model, "--allow-remote", "--secret-stdin", "--from-app"], {
+      as: AGENT,
+      stdin: "sk-synthetic-models-0000",
+    })
+    expect(await run(["models", "ai", "show"])).toMatchObject({ provider: "openai", model: "m" })
   })
 
   it("asks before chat text goes to a model off this computer, and the owner changes that from the app", async () => {

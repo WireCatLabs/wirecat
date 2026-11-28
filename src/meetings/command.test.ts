@@ -4,8 +4,8 @@ import { join } from "node:path"
 import { Client } from "@modelcontextprotocol/client"
 import { InMemoryTransport } from "@modelcontextprotocol/server"
 import { captureStreams } from "@wirecat/cli-base"
-import { sampleMeeting } from "@wirecat/cli-core/meetings/testing"
-import { openStore } from "@wirecat/cli-core/store"
+import { openStore } from "@wirecat/cli-core"
+import { sampleMeeting } from "@wirecat/cli-core/testing"
 import { expect, it } from "vitest"
 import { envelopeOf } from "../../test/answer.js"
 import { callCommand, commandSchema } from "../../test/mcp.js"
@@ -13,7 +13,7 @@ import { createMemoServer } from "../mcp/server.js"
 import { createProgram } from "../program.js"
 
 const fixture = async () => {
-  const dir = mkdtempSync(join(tmpdir(), "memo-meeting-review-"))
+  const dir = mkdtempSync(join(tmpdir(), "wcat-meeting-review-"))
   const env = { ...process.env, AI_AGENT: "", CLAUDECODE: "", MESSAGING_STORE: join(dir, "store.db") }
   const account = { provider: "example", account: "synthetic" }
   const other = { provider: "example", account: "foreign" }

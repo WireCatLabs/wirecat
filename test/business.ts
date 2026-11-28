@@ -3,8 +3,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { Readable } from "node:stream"
 import { captureStreams } from "@wirecat/cli-base"
-import { environmentOf, provide } from "@wirecat/cli-core/cli"
-import { openStore } from "@wirecat/cli-core/store"
+import { environmentOf, openStore, provide } from "@wirecat/cli-core"
 import { createProgram } from "../src/program.js"
 import { envelopeOf } from "./answer.js"
 
@@ -14,12 +13,12 @@ export const OWNER = {}
 type Who = typeof AGENT | typeof OWNER
 
 /**
- * A temp store with a project, a client organization and a person, and a memo run as the owner at a terminal or an
+ * A temp store with a project, a client organization and a person, and a wcat run as the owner at a terminal or an
  * agent without one. Synthetic data only.
  */
 export const businessStore = async (prefix: string) => {
-  const dir = mkdtempSync(join(tmpdir(), `memo-${prefix}-`))
-  const env: NodeJS.ProcessEnv = { ...process.env, MESSAGING_STORE: join(dir, "s.db"), MEMO_CONFIG_DIR: dir }
+  const dir = mkdtempSync(join(tmpdir(), `wcat-${prefix}-`))
+  const env: NodeJS.ProcessEnv = { ...process.env, MESSAGING_STORE: join(dir, "s.db"), WCAT_CONFIG_DIR: dir }
   delete env.AI_AGENT
   delete env.CLAUDECODE
   const store = await openStore({ env })

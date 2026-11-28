@@ -2,8 +2,7 @@ import { mkdtempSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { captureStreams } from "@wirecat/cli-base"
-import { formatLocator } from "@wirecat/cli-core"
-import { openStore } from "@wirecat/cli-core/store"
+import { formatLocator, openStore } from "@wirecat/cli-core"
 import { describe, expect, it } from "vitest"
 import { answerOf } from "../../test/answer.js"
 import { storeMail } from "../../test/mail-store.js"
@@ -32,11 +31,11 @@ const email = (id: string, thread: string, at: string, text: string) => ({
 })
 
 const imported = async () => {
-  const dir = mkdtempSync(join(tmpdir(), "memo-mail-thread-"))
+  const dir = mkdtempSync(join(tmpdir(), "wcat-mail-thread-"))
   const env = {
     ...process.env,
     MESSAGING_STORE: join(dir, "messages.db"),
-    MEMO_CONFIG_DIR: join(dir, "config"),
+    WCAT_CONFIG_DIR: join(dir, "config"),
   }
   const store = await openStore({ env })
   try {

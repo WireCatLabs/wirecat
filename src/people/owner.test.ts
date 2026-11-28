@@ -2,8 +2,7 @@ import { mkdtempSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { captureStreams } from "@wirecat/cli-base"
-import type { Chat } from "@wirecat/cli-core"
-import { openStore } from "@wirecat/cli-core/store"
+import { type Chat, openStore } from "@wirecat/cli-core"
 import { beforeEach, expect, it } from "vitest"
 import { answerOf } from "../../test/answer.js"
 import { createProgram } from "../program.js"
@@ -36,7 +35,7 @@ const markOwner = async () => {
 }
 
 beforeEach(async () => {
-  env = { ...process.env, MESSAGING_STORE: join(mkdtempSync(join(tmpdir(), "memo-owner-")), "fixture.db") }
+  env = { ...process.env, MESSAGING_STORE: join(mkdtempSync(join(tmpdir(), "wcat-owner-")), "fixture.db") }
   const store = await openStore({ env })
   await store.sync.applyDelta(tg, { chats: [chat], people: [{ id: "101", name: "Owner Example" }] })
   await store.close()

@@ -1,14 +1,17 @@
 import { CliError } from "@wirecat/cli-base"
-import { type FindingsInput, paymentTitle } from "@wirecat/cli-core/meetings"
 import {
   contextEvidenceFingerprint,
+  type Decider,
   documentPassage,
+  type EvidenceFindingsBatch,
   excerpt,
+  type FindingsInput,
+  type MessageStore,
+  type Project,
+  paymentTitle,
   proposalRegistry,
   storedNeighbours,
-} from "@wirecat/cli-core/services"
-import type { Decider, EvidenceFindingsBatch, MessageStore } from "@wirecat/cli-core/store"
-import type { Project } from "@wirecat/cli-core/store/areas"
+} from "@wirecat/cli-core"
 import { decideBatch } from "../actions/actions.js"
 import { decideOne, decisionOf } from "../review/review.js"
 
@@ -140,7 +143,7 @@ export const decideAction = async (
     throw new CliError("validation_error", "an action ID is a batch number or key:<id>")
   const row = await proposalRegistry(store).get(id)
   if (row.project !== project.ref || (row.kind !== "key_document" && row.kind !== "findings"))
-    throw new CliError("not_found", `no proposal ${id} in ${project.ref}; memo projects actions list shows them`)
+    throw new CliError("not_found", `no proposal ${id} in ${project.ref}; wcat projects actions list shows them`)
   if (row.kind === "key_document") {
     await decideOne(store, env, id, decisionOf(decision.confirm, decision.by, decision.reason))
     return { id, kind: "key_document", ref: row.subject, confirmed: decision.confirm, decided_by: decision.by }

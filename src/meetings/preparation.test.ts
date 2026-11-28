@@ -4,8 +4,8 @@ import { join } from "node:path"
 import { Client } from "@modelcontextprotocol/client"
 import { InMemoryTransport } from "@modelcontextprotocol/server"
 import { captureStreams } from "@wirecat/cli-base"
-import { sampleMeeting } from "@wirecat/cli-core/meetings/testing"
-import { openStore } from "@wirecat/cli-core/store"
+import { openStore } from "@wirecat/cli-core"
+import { sampleMeeting } from "@wirecat/cli-core/testing"
 import { expect, it } from "vitest"
 import { envelopeOf } from "../../test/answer.js"
 import { callCommand, commandSchema } from "../../test/mcp.js"
@@ -13,8 +13,8 @@ import { createMemoServer } from "../mcp/server.js"
 import { createProgram } from "../program.js"
 
 const fixture = async () => {
-  const root = mkdtempSync(join(tmpdir(), "memo-preparation-"))
-  const env = { ...process.env, MESSAGING_STORE: join(root, "store.db"), MEMO_CONFIG_DIR: join(root, "config") }
+  const root = mkdtempSync(join(tmpdir(), "wcat-preparation-"))
+  const env = { ...process.env, MESSAGING_STORE: join(root, "store.db"), WCAT_CONFIG_DIR: join(root, "config") }
   const store = await openStore({ env })
   try {
     const key = { provider: "example", account: "synthetic" }

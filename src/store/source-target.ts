@@ -1,7 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import { formatLocator, parseLocator } from "@wirecat/cli-core"
-import type { AccountKey } from "@wirecat/cli-core/store"
-import type { TagTarget } from "@wirecat/cli-core/store/areas"
+import { type AccountKey, formatLocator, parseLocator, type TagTarget } from "@wirecat/cli-core"
 
 export interface SourceScope {
   provider?: string

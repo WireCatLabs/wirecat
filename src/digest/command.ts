@@ -1,7 +1,6 @@
 import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import type { Body } from "@wirecat/cli-core/cli"
-import { LOCAL_READ, parseDuration } from "@wirecat/cli-core/cli"
+import { type Body, LOCAL_READ, parseDuration } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { itemAnswer, withStore } from "../answer.js"
 import { APP } from "../app.js"
@@ -13,7 +12,7 @@ import { digestText, fitDigest } from "./text.js"
 /** Roughly 10k tokens of mixed Russian and English: Cyrillic takes two bytes a letter and fewer letters a token. */
 const COMPACT_BYTES = 40_000
 const FULL_BYTES = 80_000
-/** An owed reply older than this is left to `tasks agenda` and `mail review`, which read further back. */
+/** An owed reply older than this is left to `tasks agenda` and `review mail`, which read further back. */
 const OWED_WITHIN = 7 * 86_400_000
 
 interface Options {

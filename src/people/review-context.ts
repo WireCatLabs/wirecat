@@ -1,7 +1,10 @@
-import type { DealKind } from "@wirecat/cli-core"
-import { canonicalPersonContext } from "@wirecat/cli-core/services"
-import type { LinkEvidence, MessageStore } from "@wirecat/cli-core/store"
-import type { PersonMerge } from "@wirecat/cli-core/store/areas"
+import {
+  canonicalPersonContext,
+  type DealKind,
+  type LinkEvidence,
+  type MessageStore,
+  type PersonMerge,
+} from "@wirecat/cli-core"
 import { crmViewingAll } from "../store/crm-viewer.js"
 import { groupScopeOf } from "../store/group.js"
 
@@ -116,7 +119,7 @@ export const agentMergeAnswer = (merge: PersonMerge) => ({
   evidence: merge.agent?.evidence ?? null,
   proposal: merge.agent?.proposal ?? null,
   at: merge.at,
-  undo: `memo people unmerge ${merge.id}`,
+  undo: `wcat people unmerge ${merge.id}`,
 })
 
 export const sideLines = (side: Side): string[] => [

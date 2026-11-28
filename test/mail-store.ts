@@ -1,5 +1,5 @@
+import type { MessageStore } from "@wirecat/cli-core"
 import { headersOf, type Listed, type MailSource, syncMail } from "@wirecat/cli-core/mail"
-import type { MessageStore } from "@wirecat/cli-core/store"
 
 /** A synthetic email, as the tests write one. */
 export interface FakeEmail {
@@ -70,7 +70,7 @@ const sourceOf = (emails: FakeEmail[]): MailSource => ({
     }),
 })
 
-/** Stores synthetic Gmail mail as the `mail` CLI does: cli-core's sync, so memo reads it as it reads real mail. */
+/** Stores synthetic Gmail mail as the `mail` CLI does: cli-core's sync, so wcat reads it as it reads real mail. */
 export const storeMail = (
   store: MessageStore,
   address: string,

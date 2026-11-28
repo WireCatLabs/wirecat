@@ -1,4 +1,4 @@
-import type { FinanceTotal, MoneySection } from "@wirecat/cli-core/services"
+import type { FinanceTotal, MoneySection } from "@wirecat/cli-core"
 import { sectionLines } from "./business-text.js"
 
 const totalLine = ({ status, currency, rows, total, open }: FinanceTotal) =>

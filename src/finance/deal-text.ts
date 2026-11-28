@@ -1,4 +1,4 @@
-import type { DealBrief, DealContext } from "@wirecat/cli-core/services"
+import type { DealBrief, DealContext } from "@wirecat/cli-core"
 import { coverageLines, relatedLine, sectionLines } from "../knowledge/business-text.js"
 import { moneyLines } from "../knowledge/money-text.js"
 

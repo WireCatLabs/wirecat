@@ -1,5 +1,4 @@
-import type { AccountKey, MessageStore } from "@wirecat/cli-core/store"
-import type { RecordKey } from "@wirecat/cli-core/store/areas"
+import type { AccountKey, MessageStore, RecordKey } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { grantedLevel } from "../mcp/granted.js"
 import { readableDeal, readablePipeline } from "../store/crm-viewer.js"
@@ -105,7 +104,7 @@ export const sourcesText = (ref: string, { records, incoming }: SourcesOf, inden
     (one) => `${indent}named by ${one.account} ${one.record} as ${one.role}${one.as === null ? "" : ` (${one.as})`}`,
   ),
   ...(records.hasMore || incoming.hasMore
-    ? [`${indent}more: memo records list entity:${ref} --account <account>`]
+    ? [`${indent}more: wcat records list entity:${ref} --account <account>`]
     : []),
 ]
 

@@ -1,9 +1,7 @@
 import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import { parseLucene, validateQuery } from "@wirecat/cli-base/query"
-import { LOCAL_READ, LOCAL_WRITE, queryHelp } from "@wirecat/cli-core/cli"
-import type { MessageStore } from "@wirecat/cli-core/store"
-import { MENTION_QUERY } from "@wirecat/cli-core/store/areas"
+import { LOCAL_READ, LOCAL_WRITE, MENTION_QUERY, type MessageStore, queryHelp } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer, listAnswer, withStore } from "../answer.js"
 import { byOption, whoRuns } from "../author.js"
@@ -28,7 +26,7 @@ const withSource = (command: Command, what: string) =>
 
 const SCOPE = "the mailboxes a mail mention may be in: email:<account>, email or group:<name>"
 
-const idArgument = (command: Command) => command.argument("<id>", "the mention's id, from memo mentions list", positive)
+const idArgument = (command: Command) => command.argument("<id>", "the mention's id, from wcat mentions list", positive)
 
 interface Options {
   source?: string

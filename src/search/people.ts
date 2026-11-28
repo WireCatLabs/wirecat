@@ -1,6 +1,11 @@
 import { CliError } from "@wirecat/cli-base"
-import { formatReference, isFolderProvider } from "@wirecat/cli-core"
-import type { AccountKey, MessageStore, PersonRecord } from "@wirecat/cli-core/store"
+import {
+  type AccountKey,
+  formatReference,
+  isFolderProvider,
+  type MessageStore,
+  type PersonRecord,
+} from "@wirecat/cli-core"
 import { listAnswer } from "../answer.js"
 import { scopedAccounts } from "../store/group.js"
 import { accountsOf } from "../store/source-list.js"

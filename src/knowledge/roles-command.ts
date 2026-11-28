@@ -1,8 +1,7 @@
 import { CliError } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import type { QueryRegistry } from "@wirecat/cli-base/query"
-import { ROLE_LISTS, type RoleList } from "@wirecat/cli-core"
-import { LOCAL_READ, LOCAL_WRITE, queryTerms, termField, withQuery } from "@wirecat/cli-core/cli"
+import { LOCAL_READ, LOCAL_WRITE, queryTerms, ROLE_LISTS, type RoleList, termField, withQuery } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { type answers, listAnswer, withStore } from "../answer.js"
 import { byOption, whoRuns } from "../author.js"
@@ -10,7 +9,7 @@ import { oneOf } from "../options.js"
 
 const LISTS = Object.keys(ROLE_LISTS) as RoleList[]
 
-/** memo's own entity: one role of one list. */
+/** wcat's own entity: one role of one list. */
 const ROLES_QUERY = {
   entity: "relationship_role",
   backend: "native",
@@ -30,7 +29,7 @@ const ownerOnly = async (command: Command, env: NodeJS.ProcessEnv, asOwner: bool
 }
 
 /**
- * `memo relationships roles …`: which roles a relationship may take, built in and the owner's own (NEED-2405).
+ * `wcat relationships roles …`: which roles a relationship may take, built in and the owner's own (NEED-2405).
  * cli-core keeps the lists and refuses a built-in's removal and an owner role still in use.
  */
 export const relationshipRolesCommand = (

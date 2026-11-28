@@ -1,10 +1,18 @@
 import type { Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import type { QueryRegistry } from "@wirecat/cli-base/query"
-import { FINANCE_REVIEWS, MONEY_DIRECTIONS, TRANSACTION_STATUSES } from "@wirecat/cli-core"
-import { LOCAL_READ, LOCAL_WRITE, queryTerms, termField, withQuery } from "@wirecat/cli-core/cli"
-import type { MessageStore } from "@wirecat/cli-core/store"
-import type { TransactionFilter } from "@wirecat/cli-core/store/areas"
+import {
+  FINANCE_REVIEWS,
+  LOCAL_READ,
+  LOCAL_WRITE,
+  type MessageStore,
+  MONEY_DIRECTIONS,
+  queryTerms,
+  TRANSACTION_STATUSES,
+  type TransactionFilter,
+  termField,
+  withQuery,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer } from "../answer.js"
 import { byOption, whoRuns } from "../author.js"
@@ -56,7 +64,7 @@ interface TransactionOptions extends Written {
 
 const STATUS_HELP = `${TRANSACTION_STATUSES.join(" or ")}; only a booked one counts in a balance`
 
-/** `memo transactions`: what a bank statement says moved, and the categories it is split into. */
+/** `wcat transactions`: what a bank statement says moved, and the categories it is split into. */
 export const transactionCommands = (program: Command, streams: Streams, env: NodeJS.ProcessEnv): void => {
   const { run } = answers(program, streams, env)
   const transactions = program

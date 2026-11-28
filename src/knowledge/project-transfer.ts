@@ -1,15 +1,16 @@
 import { lstat } from "node:fs/promises"
 import { CliError } from "@wirecat/cli-base"
-import { readBoundedUtf8File, writeFileAtomic } from "@wirecat/cli-core/files"
 import {
   decodeProjectAnnotationSnapshot,
   openStore,
   PROJECT_ANNOTATIONS_MAX_BYTES,
   type ProjectAnnotationPreviewOptions,
   previewProjectAnnotationSnapshot,
+  readBoundedUtf8File,
   snapshotProjectAnnotations,
   storePath,
-} from "@wirecat/cli-core/store"
+  writeFileAtomic,
+} from "@wirecat/cli-core"
 import * as v from "valibot"
 import { authorOf } from "../author.js"
 import { mcpOwnerAllowed } from "../mcp/permissions.js"

@@ -1,7 +1,6 @@
 import type { Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { INVOICE_DIRECTIONS, MONEY_DIRECTIONS } from "@wirecat/cli-core"
-import { LOCAL_READ, LOCAL_WRITE, withQuery } from "@wirecat/cli-core/cli"
+import { INVOICE_DIRECTIONS, LOCAL_READ, LOCAL_WRITE, MONEY_DIRECTIONS, withQuery } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer } from "../answer.js"
 import { byOption, whoRuns } from "../author.js"

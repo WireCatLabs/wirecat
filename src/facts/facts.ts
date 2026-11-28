@@ -1,5 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import type { MessageStore } from "@wirecat/cli-core/store"
+import type { MessageStore } from "@wirecat/cli-core"
 
 export const addFact = async (store: MessageStore, input: Parameters<MessageStore["facts"]["add"]>[0]) => {
   if (input.by !== "owner" && !input.evidence?.length)

@@ -1,8 +1,12 @@
 import type { Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { LOCAL_READ, LOCAL_WRITE } from "@wirecat/cli-core/cli"
-import type { MessageStore } from "@wirecat/cli-core/store"
-import { TASK_RELATION_KINDS, type TaskRelationKind } from "@wirecat/cli-core/store/areas"
+import {
+  LOCAL_READ,
+  LOCAL_WRITE,
+  type MessageStore,
+  TASK_RELATION_KINDS,
+  type TaskRelationKind,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer, wholeList } from "../answer.js"
 import { oneOf } from "../options.js"

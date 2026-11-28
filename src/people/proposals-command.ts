@@ -1,14 +1,15 @@
 import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { LOCAL_READ, LOCAL_WRITE } from "@wirecat/cli-core/cli"
-import { parseProposalIds } from "@wirecat/cli-core/services"
 import {
   IDENTITY_LINK_KIND,
   IDENTITY_SPLIT_KIND,
   type LinkEvidence,
+  LOCAL_READ,
+  LOCAL_WRITE,
   type MessageStore,
+  parseProposalIds,
   type Refusal,
-} from "@wirecat/cli-core/store"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer, listAnswer, shortenedBy, withStore } from "../answer.js"
 import { byOption } from "../author.js"
@@ -48,7 +49,7 @@ const peopleIds = async (store: MessageStore, ids: string[]): Promise<{ ids: str
         id,
         code: "validation_error",
         reason: "proposal.not-people",
-        message: `${id} is a ${kind} proposal; memo review decides it`,
+        message: `${id} is a ${kind} proposal; wcat review decides it`,
       })
     else kept.push(id)
   }
@@ -120,7 +121,7 @@ export const peopleProposalCommands = (
           listAnswer("people review", { items, limit, has_more: merged.hasMore }),
           items
             .map((item) => `${item.id}  ${item.from} into ${item.person} by ${item.by}, ${item.at.slice(0, 10)}`)
-            .concat(items.length ? [`undo one: memo people unmerge <merge>`] : [])
+            .concat(items.length ? [`undo one: wcat people unmerge <merge>`] : [])
             .join("\n") || "no merge an agent made is in place",
         )
         return

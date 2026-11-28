@@ -2,12 +2,12 @@
 
 # Test matrix
 
-Every command and option of `memo`, and whether an offline test drives it through the CLI. ✅ a test
+Every command and option of `wcat`, and whether an offline test drives it through the CLI. ✅ a test
 ran it · ⛔ not tested offline, with the reason and where it is checked instead · ❌ nothing.
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**1597 ✅ · 2 ⛔ · 0 ❌** — 353 commands, 1246 options.
+**1491 ✅ · 2 ⛔ · 0 ❌** — 319 commands, 1174 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -20,79 +20,6 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `context` | `--trimmed` | ✅ |  |
 | `show` |  | ✅ |  |
 | `show` | `--json` | ✅ |  |
-| `notes show` |  | ✅ |  |
-| `notes show` | `--json` | ✅ |  |
-| `notes list` |  | ✅ |  |
-| `notes list` | `--limit` | ✅ |  |
-| `notes list` | `--page` | ✅ |  |
-| `notes list` | `--json` | ✅ |  |
-| `notes add` |  | ✅ |  |
-| `notes add` | `--text` | ✅ |  |
-| `notes add` | `--text-file` | ✅ |  |
-| `notes add` | `--title` | ✅ |  |
-| `notes add` | `--subject` | ✅ |  |
-| `notes add` | `--meeting` | ✅ |  |
-| `notes add` | `--account` | ✅ |  |
-| `notes add` | `--export` | ✅ |  |
-| `notes add` | `--format` | ✅ |  |
-| `notes add` | `--json` | ✅ |  |
-| `notes edit` |  | ✅ |  |
-| `notes edit` | `--revision` | ✅ |  |
-| `notes edit` | `--text` | ✅ |  |
-| `notes edit` | `--text-file` | ✅ |  |
-| `notes edit` | `--export` | ✅ |  |
-| `notes edit` | `--format` | ✅ |  |
-| `notes edit` | `--json` | ✅ |  |
-| `notes remove` |  | ✅ |  |
-| `notes remove` | `--json` | ✅ |  |
-| `notes export` |  | ✅ |  |
-| `notes export` | `--output-dir` | ✅ |  |
-| `notes export` | `--format` | ✅ |  |
-| `notes export` | `--json` | ✅ |  |
-| `notes links show` |  | ✅ |  |
-| `notes links show` | `--json` | ✅ |  |
-| `notes links add` |  | ✅ |  |
-| `notes links add` | `--json` | ✅ |  |
-| `notes links add` | `--from-app` | ✅ |  |
-| `notes links clear` |  | ✅ |  |
-| `notes links clear` | `--json` | ✅ |  |
-| `notes links clear` | `--from-app` | ✅ |  |
-| `sources add` |  | ✅ |  |
-| `sources add` | `--reason` | ✅ |  |
-| `sources add` | `--as-owner` | ✅ |  |
-| `sources add` | `--from-app` | ✅ |  |
-| `sources add` | `--title` | ✅ |  |
-| `sources add` | `--subject` | ✅ |  |
-| `sources add` | `--keep-copy` | ✅ |  |
-| `sources add` | `--max-chars` | ✅ |  |
-| `sources add` | `--json` | ✅ |  |
-| `sources preview` |  | ✅ |  |
-| `sources preview` | `--json` | ✅ |  |
-| `sources show` |  | ✅ |  |
-| `sources show` | `--bytes` | ✅ |  |
-| `sources show` | `--json` | ✅ |  |
-| `sources mentions` |  | ✅ |  |
-| `sources mentions` | `--json` | ✅ |  |
-| `sources remove` |  | ✅ |  |
-| `sources remove` | `--as-owner` | ✅ |  |
-| `sources remove` | `--from-app` | ✅ |  |
-| `sources remove` | `--json` | ✅ |  |
-| `sources suggest` |  | ✅ |  |
-| `sources suggest` | `--as-owner` | ✅ |  |
-| `sources suggest` | `--from-app` | ✅ |  |
-| `sources suggest` | `--provider` | ✅ |  |
-| `sources suggest` | `--model` | ✅ |  |
-| `sources suggest` | `--subject` | ✅ |  |
-| `sources suggest` | `--rescan` | ✅ |  |
-| `sources suggest` | `--json` | ✅ |  |
-| `sources readers list` |  | ✅ |  |
-| `sources readers list` | `--json` | ✅ |  |
-| `sources readers set` |  | ✅ |  |
-| `sources readers set` | `--as-owner` | ✅ |  |
-| `sources readers set` | `--from-app` | ✅ |  |
-| `sources readers set` | `--model` | ✅ |  |
-| `sources readers set` | `--base-url` | ✅ |  |
-| `sources readers set` | `--json` | ✅ |  |
 | `documents list` |  | ✅ |  |
 | `documents list` | `--limit` | ✅ |  |
 | `documents list` | `--page` | ✅ |  |
@@ -105,18 +32,6 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `documents show` | `--cursor` | ✅ |  |
 | `documents show` | `--max-chars` | ✅ |  |
 | `documents show` | `--json` | ✅ |  |
-| `folders add` |  | ✅ |  |
-| `folders add` | `--format` | ✅ |  |
-| `folders add` | `--json` | ✅ |  |
-| `folders update` |  | ✅ |  |
-| `folders update` | `--format` | ✅ |  |
-| `folders update` | `--json` | ✅ |  |
-| `folders remove` |  | ✅ |  |
-| `folders remove` | `--allow-delete` | ✅ |  |
-| `folders remove` | `--yes` | ✅ |  |
-| `folders remove` | `--json` | ✅ |  |
-| `folders list` |  | ✅ |  |
-| `folders list` | `--json` | ✅ |  |
 | `messages show` |  | ✅ |  |
 | `messages show` | `--before-n` | ✅ |  |
 | `messages show` | `--after-n` | ✅ |  |
@@ -135,42 +50,6 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `messages reset` | `--dry-run` | ✅ |  |
 | `messages reset` | `--source` | ✅ |  |
 | `messages reset` | `--json` | ✅ |  |
-| `mail findings add` |  | ✅ |  |
-| `mail findings add` | `--json` | ✅ |  |
-| `mail findings add` | `--source` | ✅ |  |
-| `mail findings add` | `--key` | ✅ |  |
-| `mail findings add` | `--dry-run` | ✅ |  |
-| `mail findings show` |  | ✅ |  |
-| `mail findings show` | `--json` | ✅ |  |
-| `mail findings list` |  | ✅ |  |
-| `mail findings list` | `--json` | ✅ |  |
-| `mail findings list` | `--source` | ✅ |  |
-| `mail findings list` | `--limit` | ✅ |  |
-| `mail findings list` | `--page` | ✅ |  |
-| `mail subscriptions list` |  | ✅ |  |
-| `mail subscriptions list` | `--source` | ✅ |  |
-| `mail subscriptions list` | `--limit` | ✅ |  |
-| `mail subscriptions list` | `--page` | ✅ |  |
-| `mail subscriptions list` | `--json` | ✅ |  |
-| `mail review` |  | ✅ |  |
-| `mail review` | `--unanswered` | ✅ |  |
-| `mail review` | `--waiting` | ✅ |  |
-| `mail review` | `--holder` | ✅ |  |
-| `mail review` | `--new` | ✅ |  |
-| `mail review` | `--source` | ✅ |  |
-| `mail review` | `--json` | ✅ |  |
-| `mail add` |  | ✅ |  |
-| `mail check` |  | ✅ |  |
-| `mail inspect` |  | ✅ |  |
-| `mail delete` |  | ✅ |  |
-| `mail restore` |  | ✅ |  |
-| `mail runs list` |  | ✅ |  |
-| `mail rules list` |  | ✅ |  |
-| `mail rules add` |  | ✅ |  |
-| `mail rules remove` |  | ✅ |  |
-| `mail rules apply` |  | ✅ |  |
-| `mail rules export` |  | ✅ |  |
-| `mail rules import` |  | ✅ |  |
 | `people add` |  | ✅ |  |
 | `people add` | `--json` | ✅ |  |
 | `people list` |  | ✅ |  |
@@ -1110,13 +989,6 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `records match` |  | ✅ |  |
 | `records match` | `--account` | ✅ |  |
 | `records match` | `--json` | ✅ |  |
-| `import` |  | ✅ |  |
-| `import` | `--as-owner` | ✅ |  |
-| `import` | `--from-app` | ✅ |  |
-| `import` | `--account` | ✅ |  |
-| `import` | `--transcribe` | ✅ |  |
-| `import` | `--dry-run` | ✅ |  |
-| `import` | `--json` | ✅ |  |
 | `meetings actions add` |  | ✅ |  |
 | `meetings actions add` | `--account` | ✅ |  |
 | `meetings actions add` | `--json` | ✅ |  |
@@ -1241,6 +1113,30 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `review status` |  | ✅ |  |
 | `review status` | `--json` | ✅ |  |
 | `review status` | `--since-time` | ✅ |  |
+| `review findings add` |  | ✅ |  |
+| `review findings add` | `--json` | ✅ |  |
+| `review findings add` | `--source` | ✅ |  |
+| `review findings add` | `--key` | ✅ |  |
+| `review findings add` | `--dry-run` | ✅ |  |
+| `review findings show` |  | ✅ |  |
+| `review findings show` | `--json` | ✅ |  |
+| `review findings list` |  | ✅ |  |
+| `review findings list` | `--json` | ✅ |  |
+| `review findings list` | `--source` | ✅ |  |
+| `review findings list` | `--limit` | ✅ |  |
+| `review findings list` | `--page` | ✅ |  |
+| `review mail` |  | ✅ |  |
+| `review mail` | `--unanswered` | ✅ |  |
+| `review mail` | `--waiting` | ✅ |  |
+| `review mail` | `--holder` | ✅ |  |
+| `review mail` | `--new` | ✅ |  |
+| `review mail` | `--source` | ✅ |  |
+| `review mail` | `--json` | ✅ |  |
+| `review subscriptions list` |  | ✅ |  |
+| `review subscriptions list` | `--source` | ✅ |  |
+| `review subscriptions list` | `--limit` | ✅ |  |
+| `review subscriptions list` | `--page` | ✅ |  |
+| `review subscriptions list` | `--json` | ✅ |  |
 | `agents list` |  | ✅ |  |
 | `agents list` | `--limit` | ✅ |  |
 | `agents list` | `--page` | ✅ |  |
@@ -1432,8 +1328,6 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `answers create` | `--json` | ✅ |  |
 | `sync` |  | ✅ |  |
 | `sync` | `--only` | ✅ |  |
-| `sync` | `--folder` | ✅ |  |
-| `sync` | `--ignore` | ✅ |  |
 | `sync` | `--no-embed` | ✅ |  |
 | `sync` | `--timeout` | ✅ |  |
 | `sync` | `--json` | ✅ |  |

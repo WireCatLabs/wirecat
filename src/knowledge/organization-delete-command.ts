@@ -1,7 +1,6 @@
 import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { LOCAL_WRITE } from "@wirecat/cli-core/cli"
-import type { OrganizationErasure } from "@wirecat/cli-core/store/areas"
+import { LOCAL_WRITE, type OrganizationErasure } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer, withStore } from "../answer.js"
 import { byOption } from "../author.js"
@@ -31,9 +30,9 @@ export const organizationDeleteCommand = (
     annotate(organizations.command("delete"), {
       effects: LOCAL_WRITE,
       output: { entity: "organization_erasure" },
-      examples: ["memo organizations delete organization:12", "memo organizations delete organization:12 --yes"],
+      examples: ["wcat organizations delete organization:12", "wcat organizations delete organization:12 --yes"],
     })
-      .summary("delete an organization and what memo knows of it alone; only you")
+      .summary("delete an organization and what wcat knows of it alone; only you")
       .description(
         "delete an organization, your notes about it, the tags, links, aliases and mentions that name it, and which " +
           "identities it held. A deal, lead, project, account or fact that names it stays and loses the name; a note " +

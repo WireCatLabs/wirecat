@@ -1,7 +1,5 @@
-import { mailTurn, marksOf, OWED_DAYS } from "@wirecat/cli-core/mail"
-import { markItem } from "@wirecat/cli-core/mail/cli"
-import type { ProposalFilter } from "@wirecat/cli-core/services"
-import type { MessageStore } from "@wirecat/cli-core/store"
+import type { MessageStore, ProposalFilter } from "@wirecat/cli-core"
+import { mailTurn, markItem, marksOf, OWED_DAYS } from "@wirecat/cli-core/mail"
 import { scopedAccounts } from "../store/group.js"
 import { reviewOf } from "../store/guard.js"
 
@@ -113,7 +111,7 @@ export const reviewStatusText = (status: ReviewStatus): string => {
       status.proposed.count ? `: ${kindsText(status.proposed.kinds)}` : ""
     }`,
     `waiting   ${atLeast(status.waiting.count, status.waiting.complete)}${
-      status.waiting.count ? `: ${kindsText(status.waiting.kinds)} — memo review` : ""
+      status.waiting.count ? `: ${kindsText(status.waiting.kinds)} — wcat review` : ""
     }`,
   ].join("\n")
 }

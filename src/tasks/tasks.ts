@@ -1,17 +1,23 @@
 import { CliError } from "@wirecat/cli-base"
-import { parseLocator } from "@wirecat/cli-core"
 import {
+  type AccountKey,
   type ClosedTask,
   type closedStateOf,
+  type MessageStore,
+  parseLocator,
   storeOnlyDeps,
+  type TaskFields,
+  type TaskRole,
+  type TaskState,
   type TasksService,
+  type TaskType,
   tasksService,
-} from "@wirecat/cli-core/services"
-import { type AccountKey, type MessageStore, type TaskState, WORK_TASK_TYPES } from "@wirecat/cli-core/store"
-import type { TaskFields, TaskRole, TaskType, WorkTaskType } from "@wirecat/cli-core/store/areas"
+  WORK_TASK_TYPES,
+  type WorkTaskType,
+} from "@wirecat/cli-core"
 import { APP } from "../app.js"
 import { authorOf } from "../author.js"
-import { isNoteReference } from "../notes/about.js"
+import { isNoteReference } from "../knowledge/notes-about.js"
 import { refuseBareNumber } from "../refs.js"
 import { heldMessage } from "../store/held.js"
 import { type AccountScope, selectAccount } from "../store/scope.js"

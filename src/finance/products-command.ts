@@ -1,10 +1,16 @@
 import type { Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import type { QueryRegistry } from "@wirecat/cli-base/query"
-import { CATALOG_KINDS } from "@wirecat/cli-core"
-import { LOCAL_READ, LOCAL_WRITE, queryTerms, termField, withQuery } from "@wirecat/cli-core/cli"
-import type { MessageStore } from "@wirecat/cli-core/store"
-import type { ProductFilter } from "@wirecat/cli-core/store/areas"
+import {
+  CATALOG_KINDS,
+  LOCAL_READ,
+  LOCAL_WRITE,
+  type MessageStore,
+  type ProductFilter,
+  queryTerms,
+  termField,
+  withQuery,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer } from "../answer.js"
 import { authorOf } from "../author.js"
@@ -59,7 +65,7 @@ interface UpdateOptions {
   json?: boolean
 }
 
-/** `memo products`: what the owner sells or buys, written directly by anyone, as it feeds no total. */
+/** `wcat products`: what the owner sells or buys, written directly by anyone, as it feeds no total. */
 export const productCommands = (program: Command, streams: Streams, env: NodeJS.ProcessEnv): void => {
   const { run } = answers(program, streams, env)
   const products = program
