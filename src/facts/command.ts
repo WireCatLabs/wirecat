@@ -1,8 +1,15 @@
 import type { Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { LOCAL_READ, LOCAL_WRITE, withQuery } from "@wirecat/cli-core/cli"
-import { type Decider, FACT_TYPES, MEMORY_SCOPES, type MessageStore } from "@wirecat/cli-core/store"
-import type { Fact } from "@wirecat/cli-core/store/areas"
+import {
+  type Decider,
+  FACT_TYPES,
+  type Fact,
+  LOCAL_READ,
+  LOCAL_WRITE,
+  MEMORY_SCOPES,
+  type MessageStore,
+  withQuery,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer } from "../answer.js"
 import { byOption, deciderOf, reasonOption, whoRuns } from "../author.js"

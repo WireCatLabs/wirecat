@@ -1,8 +1,13 @@
 import { join } from "node:path"
 import { createRenderer, resolvePaths, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { FETCH, overrideSharedContract, upgradeCommand as sharedUpgradeCommand } from "@wirecat/cli-core/cli"
-import { appUpdate, type UpdateEnvironment } from "@wirecat/cli-core/update"
+import {
+  appUpdate,
+  FETCH,
+  overrideSharedContract,
+  upgradeCommand as sharedUpgradeCommand,
+  type UpdateEnvironment,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { APP } from "./app.js"
 import { loadConfig } from "./config.js"

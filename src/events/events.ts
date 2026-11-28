@@ -1,10 +1,21 @@
 import { CliError } from "@wirecat/cli-base"
 import { dateRange, dayBoundary, type Predicate, type QueryRegistry, timezoneOf } from "@wirecat/cli-base/query"
-import { accountsMeta, type EntryEventType, type EventFilter, type StoredCalendar } from "@wirecat/cli-core/calendar"
-import { listQuery, nativeField, nativeTerms, termField, typedQuery } from "@wirecat/cli-core/cli"
-import { type EventDetails, eventItem } from "@wirecat/cli-core/meetings"
-import { calendarAccounts } from "@wirecat/cli-core/services"
-import type { AccountKey, MessageStore } from "@wirecat/cli-core/store"
+import {
+  type AccountKey,
+  accountsMeta,
+  calendarAccounts,
+  type EntryEventType,
+  type EventDetails,
+  type EventFilter,
+  eventItem,
+  listQuery,
+  type MessageStore,
+  nativeField,
+  nativeTerms,
+  type StoredCalendar,
+  termField,
+  typedQuery,
+} from "@wirecat/cli-core"
 import { listAnswer } from "../answer.js"
 import { accountName } from "../store/source-list.js"
 

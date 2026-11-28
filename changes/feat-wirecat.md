@@ -1,6 +1,6 @@
 ### Changed — may break callers
 
-- **memo is now `wcat`, published as `@wirecat/wirecat`.** The npm package `@wirecat/cli-memo` stops at 0.156.0, and
+- **memo is now `wcat`, published as `@wirecat/wirecat`.** The npm package `@wirecat/cli-memo` stops at 0.157.0, and
   `@wirecat/wirecat` starts at 1.0.0. Install
   the new one with `npm install -g @wirecat/wirecat`. Its program is `wcat-wirecat`, and the `wcat` launcher runs it
   as `wcat <command>`. The `memo` and `wcat-memo` programs are gone, with no alias. The MCP server is named `wirecat`
@@ -23,3 +23,8 @@
 - **`memo mail findings` is `wcat review findings list|show|add`, `memo mail review` is `wcat review mail`, and
   `memo mail subscriptions list` is `wcat review subscriptions list`.** The `mail` group is gone, with no alias. A schedule that ran the old words runs the new ones after the move.
 - **`wcat doctor` no longer checks notes folders**, since the files CLI keeps them.
+- **wcat is built on cli-core 3.0.0 and cli-base 2.1.0, and opens store version 79.** The package no longer carries
+  its own copy of cli-core. Version 79 renames memo's ids in the shared store: memo's bots become `wcat-mcp`,
+  `wcat-findings`, `wcat-mail-findings` and `wcat-scan` (memo's reader becomes the files CLI's `files-reader`), and the
+  bulk mailbox becomes `wcat:bulk`. After that, every WireCat tool on a cli-core before 3.0 refuses the store until it
+  is upgraded.

@@ -1,4 +1,4 @@
-import type { AccountKey, MessageStore } from "@wirecat/cli-core/store"
+import type { AccountKey, MessageStore } from "@wirecat/cli-core"
 
 export interface HeldMessage {
   text: string

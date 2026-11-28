@@ -1,15 +1,17 @@
-import { kindIn } from "@wirecat/cli-core"
-import { refuseOutsideGroup, runGroup } from "@wirecat/cli-core/cli"
 import {
+  type AccountKey,
   entriesOfList,
   type GroupContext,
   inGroupOf,
   keyOf,
+  kindIn,
   listContextOf,
+  type MessageStore,
   type RunGroup,
+  refuseOutsideGroup,
+  runGroup,
   scopeToGroup,
-} from "@wirecat/cli-core/services"
-import type { AccountKey, MessageStore } from "@wirecat/cli-core/store"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { withStore } from "../answer.js"
 import { APP } from "../app.js"

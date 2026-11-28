@@ -1,6 +1,6 @@
 import type { Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { LOCAL_READ, LOCAL_WRITE, settingRows } from "@wirecat/cli-core/cli"
+import { LOCAL_READ, LOCAL_WRITE, settingRows } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer } from "./answer.js"
 import { configPath, migrateConfig, rawConfig, unsetConfigKey, WCAT_SETTINGS } from "./config.js"

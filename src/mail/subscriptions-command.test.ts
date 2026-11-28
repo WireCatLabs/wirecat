@@ -1,4 +1,4 @@
-import { openStore } from "@wirecat/cli-core/store"
+import { openStore } from "@wirecat/cli-core"
 import { beforeEach, expect, it } from "vitest"
 import { businessStore, OWNER } from "../../test/business.js"
 

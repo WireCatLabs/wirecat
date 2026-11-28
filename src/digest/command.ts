@@ -1,7 +1,6 @@
 import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import type { Body } from "@wirecat/cli-core/cli"
-import { LOCAL_READ, parseDuration } from "@wirecat/cli-core/cli"
+import { type Body, LOCAL_READ, parseDuration } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { itemAnswer, withStore } from "../answer.js"
 import { APP } from "../app.js"

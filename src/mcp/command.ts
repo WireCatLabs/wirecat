@@ -1,15 +1,15 @@
 import { join } from "node:path"
 import { CliError, resolvePaths, type Streams } from "@wirecat/cli-base"
 import { annotate, customizeSharedCommand } from "@wirecat/cli-base/commands"
-import type { ServerSystem } from "@wirecat/cli-core/background"
 import {
   type BaseEnvironment,
   environmentOf,
   LOCAL_READ,
   LOCAL_WRITE,
   mcpServerCommand,
+  type ServerSystem,
   sharedCommandTemplate,
-} from "@wirecat/cli-core/cli"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer } from "../answer.js"
 import { APP } from "../app.js"

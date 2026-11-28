@@ -1,14 +1,15 @@
 import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { LOCAL_READ, LOCAL_WRITE } from "@wirecat/cli-core/cli"
-import { parseProposalIds } from "@wirecat/cli-core/services"
 import {
   IDENTITY_LINK_KIND,
   IDENTITY_SPLIT_KIND,
   type LinkEvidence,
+  LOCAL_READ,
+  LOCAL_WRITE,
   type MessageStore,
+  parseProposalIds,
   type Refusal,
-} from "@wirecat/cli-core/store"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer, listAnswer, shortenedBy, withStore } from "../answer.js"
 import { byOption } from "../author.js"

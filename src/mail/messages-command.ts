@@ -1,10 +1,13 @@
 import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { formatLocator, parseLocator } from "@wirecat/cli-core"
-import { LOCAL_READ } from "@wirecat/cli-core/cli"
+import {
+  contextEvidenceFingerprint,
+  formatLocator,
+  LOCAL_READ,
+  type MessageStore,
+  parseLocator,
+} from "@wirecat/cli-core"
 import { ATTACHMENT_CHARS, attachmentsText, hitText, mailOwnText, showMail } from "@wirecat/cli-core/mail"
-import { contextEvidenceFingerprint } from "@wirecat/cli-core/services"
-import type { MessageStore } from "@wirecat/cli-core/store"
 import type { Command } from "commander"
 import { answers, itemAnswer, wholeList, withStore } from "../answer.js"
 import { whole } from "../options.js"

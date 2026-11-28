@@ -18,7 +18,7 @@ import {
   NO_EFFECTS,
   notLocalPaths,
   sharedCommandTemplate,
-} from "@wirecat/cli-core/cli"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { APP } from "../app.js"
 import { SHELL_OVERRIDES } from "../contract-overrides.js"

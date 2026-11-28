@@ -2,9 +2,18 @@ import type { Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import type { QueryRegistry } from "@wirecat/cli-base/query"
 import type { NextStep } from "@wirecat/cli-base/standards"
-import { LOCAL_READ, LOCAL_WRITE, queryTerms, termField, withQuery } from "@wirecat/cli-core/cli"
-import { PERSON_KINDS, type PersonKind } from "@wirecat/cli-core/store"
-import { type ListedPerson, PEOPLE_SORTS, type PeopleSort } from "@wirecat/cli-core/store/areas"
+import {
+  type ListedPerson,
+  LOCAL_READ,
+  LOCAL_WRITE,
+  PEOPLE_SORTS,
+  PERSON_KINDS,
+  type PeopleSort,
+  type PersonKind,
+  queryTerms,
+  termField,
+  withQuery,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer, listAnswer, wholeList, withStore } from "../answer.js"
 import { oneOf, positive } from "../options.js"

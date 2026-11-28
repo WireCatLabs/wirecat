@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { captureStreams, resolvePaths } from "@wirecat/cli-base"
-import type { Ran, ServerSystem } from "@wirecat/cli-core/background"
+import type { Ran, ServerSystem } from "@wirecat/cli-core"
 import { afterEach, describe, expect, it } from "vitest"
 import { envelopeOf } from "../../test/answer.js"
 import { APP } from "../app.js"

@@ -1,5 +1,4 @@
 import type { Streams } from "@wirecat/cli-base"
-import { overrideSharedContract, pagingOf } from "@wirecat/cli-core/cli"
 import {
   createMeetingPassageCommand,
   createMeetingSearchCommand,
@@ -8,7 +7,9 @@ import {
   meetingHitSearchRequest,
   meetingPassageRequest,
   meetingSearchArguments,
-} from "@wirecat/cli-core/meetings/cli"
+  overrideSharedContract,
+  pagingOf,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer, withStore } from "../answer.js"
 import { MEETING_ACCOUNT_HELP, type SourceOptions, sourceOf, sourceOptions } from "../store/source-list.js"

@@ -1,10 +1,19 @@
 import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import type { QueryRegistry } from "@wirecat/cli-base/query"
-import { formatReference, normalizeTag } from "@wirecat/cli-core"
-import { LOCAL_READ, LOCAL_WRITE, notLocalPaths, queryTerms, termField, withQuery } from "@wirecat/cli-core/cli"
-import type { AccountKey, MessageStore } from "@wirecat/cli-core/store"
-import type { StoredTag } from "@wirecat/cli-core/store/areas"
+import {
+  type AccountKey,
+  formatReference,
+  LOCAL_READ,
+  LOCAL_WRITE,
+  type MessageStore,
+  normalizeTag,
+  notLocalPaths,
+  queryTerms,
+  type StoredTag,
+  termField,
+  withQuery,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer, listAnswer, withStore } from "../answer.js"
 import { positive } from "../options.js"

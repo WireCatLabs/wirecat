@@ -2,26 +2,26 @@ import { fileURLToPath } from "node:url"
 import { CliError, createRenderer, type KeyringStore, processStreams, type Streams } from "@wirecat/cli-base"
 import { assertSharedContracts, customizeSharedCommand } from "@wirecat/cli-base/commands"
 import { skillCommand } from "@wirecat/cli-base/skill"
-import { REF_KINDS } from "@wirecat/cli-core"
-import type { ServerSystem } from "@wirecat/cli-core/background"
 import {
   addContractInfo,
   commandWords,
   entityFields,
   environmentOf,
   groupAware,
+  groupLockOf,
   guideCommand,
   installHelp,
   LISTING_ENTITIES,
   liftProfile,
   overrideSharedContract,
   provide,
+  REF_KINDS,
   recordRuns,
   refKinds,
   runsCommand,
+  type ServerSystem,
   skillCommand as sharedSkillCommand,
-} from "@wirecat/cli-core/cli"
-import { groupLockOf } from "@wirecat/cli-core/services"
+} from "@wirecat/cli-core"
 import { Command } from "commander"
 import { actionsCommand } from "./actions/command.js"
 import { agentsCommand } from "./agents/command.js"

@@ -1,4 +1,4 @@
-import { AGENT_INPUT_MAX_CHARS, type AgentInput } from "@wirecat/cli-core/cli"
+import { AGENT_INPUT_MAX_CHARS, type AgentInput } from "@wirecat/cli-core"
 
 const SKILL = "mail-triage"
 

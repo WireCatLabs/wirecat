@@ -1,6 +1,5 @@
 import { annotate } from "@wirecat/cli-base/commands"
-import { LOCAL_WRITE } from "@wirecat/cli-core/cli"
-import type { MessageStore } from "@wirecat/cli-core/store"
+import { LOCAL_WRITE, type MessageStore } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { type answers, itemAnswer } from "../answer.js"
 import { byOption, whoRuns } from "../author.js"

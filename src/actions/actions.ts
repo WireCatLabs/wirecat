@@ -1,11 +1,20 @@
 import { CliError } from "@wirecat/cli-base"
 import type { QueryRegistry } from "@wirecat/cli-base/query"
-import { parseLocator } from "@wirecat/cli-core"
-import { queryTerms, termField, typedQuery } from "@wirecat/cli-core/cli"
-import { MEETING_FINDINGS_KIND } from "@wirecat/cli-core/meetings"
-import { proposalRegistry } from "@wirecat/cli-core/services"
-import { type Decider, EVIDENCE_FINDINGS_KIND, MAIL_FINDINGS_KIND, type MessageStore } from "@wirecat/cli-core/store"
-import { type Author, PROPOSAL_STATUSES, type ProposedAction } from "@wirecat/cli-core/store/areas"
+import {
+  type Author,
+  type Decider,
+  EVIDENCE_FINDINGS_KIND,
+  MAIL_FINDINGS_KIND,
+  MEETING_FINDINGS_KIND,
+  type MessageStore,
+  PROPOSAL_STATUSES,
+  type ProposedAction,
+  parseLocator,
+  proposalRegistry,
+  queryTerms,
+  termField,
+  typedQuery,
+} from "@wirecat/cli-core"
 import { pageOf } from "../page.js"
 import { decisionOf } from "../review/review.js"
 import { type AccountScope, selectAccount } from "../store/scope.js"

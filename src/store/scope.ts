@@ -1,7 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import { parseLocator } from "@wirecat/cli-core"
-import type { AccountKey, MessageStore } from "@wirecat/cli-core/store"
-import type { KnowledgeTarget } from "@wirecat/cli-core/store/areas"
+import { type AccountKey, type KnowledgeTarget, type MessageStore, parseLocator } from "@wirecat/cli-core"
 import { scopedAccounts } from "./group.js"
 import { oneAccountOf, type WriteOptions, writeAccountOf } from "./source-list.js"
 

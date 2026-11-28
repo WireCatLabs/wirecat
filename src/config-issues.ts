@@ -1,4 +1,4 @@
-import { knownPermissionKeys } from "@wirecat/cli-core/cli"
+import { knownPermissionKeys } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { LANE_KEYS } from "./search/lane-gates.js"
 

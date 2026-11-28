@@ -1,5 +1,4 @@
-import { DEAL_KINDS, type DealKind } from "@wirecat/cli-core"
-import { deniedKindsOf, environmentOf, type LeftOut } from "@wirecat/cli-core/cli"
+import { DEAL_KINDS, type DealKind, deniedKindsOf, environmentOf, type LeftOut } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { memoLevels } from "../mcp/permissions.js"
 

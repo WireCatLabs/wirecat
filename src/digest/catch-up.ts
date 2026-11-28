@@ -1,5 +1,5 @@
 import { resolvePaths } from "@wirecat/cli-base"
-import type { LastRun } from "@wirecat/cli-core/background"
+import type { LastRun } from "@wirecat/cli-core"
 import { MESSENGER_TOOLS, type RunChild, runChild, toolBinary } from "../knowledge/messenger-sync.js"
 import { type CatchUpRun, catchUpRuns, writeCatchUp } from "./catch-up-record.js"
 import { schedulesOf } from "./sync-health.js"

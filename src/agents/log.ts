@@ -1,6 +1,5 @@
 import type { QueryRegistry } from "@wirecat/cli-base/query"
-import { queryTerms, termField, typedQuery } from "@wirecat/cli-core/cli"
-import type { MessageStore } from "@wirecat/cli-core/store"
+import { type MessageStore, queryTerms, termField, typedQuery } from "@wirecat/cli-core"
 import { pageOf } from "../page.js"
 
 export const AGENT_LOG_QUERY = {

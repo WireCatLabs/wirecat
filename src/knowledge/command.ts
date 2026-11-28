@@ -3,46 +3,38 @@ import { annotate } from "@wirecat/cli-base/commands"
 import type { QueryRegistry } from "@wirecat/cli-base/query"
 import { timezoneOf } from "@wirecat/cli-base/query"
 import {
+  type AccountKey,
+  answerEntity,
+  type Body,
+  CATEGORIES,
+  type Category,
   DEAL_ROLES,
   ENGAGEMENT_LEVELS,
   type Engagement,
-  ORGANIZATION_ROLES,
-  PROJECT_ROLES,
-  RELATION_KINDS,
-} from "@wirecat/cli-core"
-import {
-  answerEntity,
-  type Body,
+  type KnowledgeRelation,
   LOCAL_READ,
   LOCAL_WRITE,
   listQuery,
+  type MessageStore,
+  ORGANIZATION_KINDS,
+  ORGANIZATION_ROLES,
+  ORGANIZATIONS_QUERY,
+  type Organization,
+  organizationContext,
+  PROJECT_ROLES,
+  PROJECT_TYPES,
+  PROJECTS_QUERY,
+  type Project,
+  proposalRegistry,
+  purposesOf,
   queryTerms,
+  RELATION_KINDS,
+  REMINDERS_QUERY,
+  SCOPES,
   termField,
   typedQuery,
   withQuery,
-} from "@wirecat/cli-core/cli"
-import {
-  CATEGORIES,
-  type Category,
-  organizationContext,
-  proposalRegistry,
-  purposesOf,
-} from "@wirecat/cli-core/services"
-import {
-  type AccountKey,
-  type MessageStore,
-  ORGANIZATIONS_QUERY,
-  PROJECTS_QUERY,
-  REMINDERS_QUERY,
-} from "@wirecat/cli-core/store"
-import {
-  type KnowledgeRelation,
-  ORGANIZATION_KINDS,
-  type Organization,
-  PROJECT_TYPES,
-  type Project,
-  SCOPES,
-} from "@wirecat/cli-core/store/areas"
+} from "@wirecat/cli-core"
 import { type Command, InvalidArgumentError } from "commander"
 import { answers, itemAnswer, listAnswer, shortenedBy, wholeList, withStore } from "../answer.js"
 import { byOption, deciderOf, reasonOption, whoRuns } from "../author.js"

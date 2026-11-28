@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url"
 import { captureStreams } from "@wirecat/cli-base"
-import { checkGuide, loadScenarios, MEMO_SCENARIOS, WIRECAT_TOOLS } from "@wirecat/cli-core/cli"
+import { checkGuide, loadScenarios, MEMO_SCENARIOS, WIRECAT_TOOLS } from "@wirecat/cli-core"
 import { expect, it } from "vitest"
 import { createProgram } from "./program.js"
 

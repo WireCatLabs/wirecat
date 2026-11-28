@@ -1,8 +1,15 @@
 import { CliError } from "@wirecat/cli-base"
-import { type DealKind, kindIn } from "@wirecat/cli-core"
-import { type CrmViewing, crmViewerOf } from "@wirecat/cli-core/crm"
-import type { AccountKey, MessageStore } from "@wirecat/cli-core/store"
-import type { Deal, Pipeline, PipelineReport } from "@wirecat/cli-core/store/areas"
+import {
+  type AccountKey,
+  type CrmViewing,
+  crmViewerOf,
+  type Deal,
+  type DealKind,
+  kindIn,
+  type MessageStore,
+  type Pipeline,
+  type PipelineReport,
+} from "@wirecat/cli-core"
 
 type CopyViewer = NonNullable<CrmViewing["viewer"]>
 type PipelineOptions = NonNullable<Parameters<MessageStore["deals"]["pipeline"]>[1]>
@@ -49,7 +56,7 @@ export const crmViewers = async (store: MessageStore, keys: readonly AccountKey[
 
 /**
  * Whether wcat may show a deal or lead: the owner's own always, a copy's by cli-core's `seenBy` rule, which
- * `@wirecat/cli-core/store` declares but does not export at run time.
+ * `@wirecat/cli-core` declares but does not export at run time.
  */
 const crmSees = (store: MessageStore) => {
   const known = new Map<string, Promise<CopyViewer | undefined>>()

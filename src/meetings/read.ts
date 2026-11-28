@@ -1,7 +1,13 @@
-import { type MeetingHitSearchRequest, type MeetingPassageRequest, meetingHitsList } from "@wirecat/cli-core/meetings"
-import { type MeetingSearchFlags, meetingSearchMeta } from "@wirecat/cli-core/meetings/cli"
-import { readMeetingPassage, searchMeetingHits } from "@wirecat/cli-core/services"
-import type { MessageStore } from "@wirecat/cli-core/store"
+import {
+  type MeetingHitSearchRequest,
+  type MeetingPassageRequest,
+  type MeetingSearchFlags,
+  type MessageStore,
+  meetingHitsList,
+  meetingSearchMeta,
+  readMeetingPassage,
+  searchMeetingHits,
+} from "@wirecat/cli-core"
 import { accountName, oneAccountOf } from "../store/source-list.js"
 
 const account = async (store: MessageStore, env: NodeJS.ProcessEnv, source: string | undefined) => {

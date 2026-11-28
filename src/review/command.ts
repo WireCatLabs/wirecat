@@ -1,9 +1,14 @@
 import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { answerEntity, LOCAL_READ, LOCAL_WRITE, withQuery } from "@wirecat/cli-core/cli"
-import { mailMark } from "@wirecat/cli-core/mail/cli"
-import { parseProposalIds } from "@wirecat/cli-core/services"
-import { SOURCE_REVIEW_KIND } from "@wirecat/cli-core/store"
+import {
+  answerEntity,
+  LOCAL_READ,
+  LOCAL_WRITE,
+  parseProposalIds,
+  SOURCE_REVIEW_KIND,
+  withQuery,
+} from "@wirecat/cli-core"
+import { mailMark } from "@wirecat/cli-core/mail"
 import type { Command } from "commander"
 import * as v from "valibot"
 import { answers, itemAnswer, listAnswer, plainText, withStore } from "../answer.js"

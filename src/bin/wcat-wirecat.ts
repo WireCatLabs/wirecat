@@ -21,7 +21,7 @@ if (wcat.code !== undefined) {
       )
     }
   }
-  const { startCli } = await import("@wirecat/cli-core/cli/start")
+  const { startCli } = await import("@wirecat/cli-core/start")
   const { memoEntry } = await import("../run/entry.js")
   await startCli(memoEntry())
 }

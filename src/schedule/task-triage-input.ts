@@ -1,8 +1,14 @@
 import { parseLucene, validateQuery } from "@wirecat/cli-base/query"
-import { formatLocator, type Message } from "@wirecat/cli-core"
-import { formatMeetingReference } from "@wirecat/cli-core/meetings"
-import { contextEvidenceFingerprint, linkedChatsOf } from "@wirecat/cli-core/services"
-import { type AccountKey, type MessageStore, PROJECTS_QUERY } from "@wirecat/cli-core/store"
+import {
+  type AccountKey,
+  contextEvidenceFingerprint,
+  formatLocator,
+  formatMeetingReference,
+  linkedChatsOf,
+  type Message,
+  type MessageStore,
+  PROJECTS_QUERY,
+} from "@wirecat/cli-core"
 import { schedulesOf } from "../digest/sync-health.js"
 import { digestSchedule } from "../digest/tasks.js"
 import { INPUT_BUDGET } from "./mail-triage-input.js"

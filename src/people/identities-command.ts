@@ -1,8 +1,15 @@
 import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { commandRunId, currentRun, LOCAL_READ, LOCAL_WRITE } from "@wirecat/cli-core/cli"
-import type { IdentityRef, MessageStore, PersonRecord } from "@wirecat/cli-core/store"
-import { parseMergeId } from "@wirecat/cli-core/store/areas"
+import {
+  commandRunId,
+  currentRun,
+  type IdentityRef,
+  LOCAL_READ,
+  LOCAL_WRITE,
+  type MessageStore,
+  type PersonRecord,
+  parseMergeId,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer, withStore } from "../answer.js"
 import { byOption, reasonOption, UNATTENDED, whoRuns } from "../author.js"

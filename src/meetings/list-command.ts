@@ -1,15 +1,16 @@
 import type { Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { accountsMeta } from "@wirecat/cli-core/calendar"
 import {
+  accountsMeta,
   LOCAL_READ,
+  listMeetingEntries,
   MEETINGS_AHEAD_DAYS,
   MEETINGS_LIST_QUERY,
   MEETINGS_RECENT_DAYS,
   meetingListRequest,
+  showMeetingEntry,
   withQuery,
-} from "@wirecat/cli-core/cli"
-import { listMeetingEntries, showMeetingEntry } from "@wirecat/cli-core/services"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer, listAnswer, plainText, withStore } from "../answer.js"
 import { between, oneOf, positive } from "../options.js"

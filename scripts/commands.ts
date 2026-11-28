@@ -1,7 +1,7 @@
 import { resolve } from "node:path"
 import { writeArtifacts } from "@wirecat/cli-base/codegen"
 import { COMMANDS_PAGE_LABELS, commandsPage, describeOptions, describeProgram } from "@wirecat/cli-base/commands"
-import { commandHelpMarkdown, environmentOf, provide } from "@wirecat/cli-core/cli"
+import { commandHelpMarkdown, environmentOf, provide } from "@wirecat/cli-core"
 import { createProgram } from "../dist/program.js"
 
 const root = resolve(import.meta.dirname, "..")

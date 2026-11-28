@@ -2,7 +2,7 @@ import { mkdtempSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { CliError, captureStreams } from "@wirecat/cli-base"
-import { openStore } from "@wirecat/cli-core/store"
+import { openStore } from "@wirecat/cli-core"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { envelopeOf } from "../../test/answer.js"
 import { addFolderNotes } from "../../test/notes.js"
@@ -10,8 +10,8 @@ import { createProgram } from "../program.js"
 
 const failing = vi.hoisted(() => ({ on: false }))
 
-vi.mock("@wirecat/cli-core/store", async (original) => {
-  const actual = await original<typeof import("@wirecat/cli-core/store")>()
+vi.mock("@wirecat/cli-core", async (original) => {
+  const actual = await original<typeof import("@wirecat/cli-core")>()
   return {
     ...actual,
     openStore: async (...args: Parameters<typeof actual.openStore>) => {

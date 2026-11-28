@@ -1,10 +1,18 @@
 import type { Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import type { QueryRegistry } from "@wirecat/cli-base/query"
-import { FINANCE_REVIEWS, INVOICE_DIRECTIONS, SUBSCRIPTION_STATUSES } from "@wirecat/cli-core"
-import { LOCAL_READ, LOCAL_WRITE, queryTerms, termField, withQuery } from "@wirecat/cli-core/cli"
-import type { MessageStore } from "@wirecat/cli-core/store"
-import type { SubscriptionFilter } from "@wirecat/cli-core/store/areas"
+import {
+  FINANCE_REVIEWS,
+  INVOICE_DIRECTIONS,
+  LOCAL_READ,
+  LOCAL_WRITE,
+  type MessageStore,
+  queryTerms,
+  SUBSCRIPTION_STATUSES,
+  type SubscriptionFilter,
+  termField,
+  withQuery,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer } from "../answer.js"
 import { byOption, whoRuns } from "../author.js"

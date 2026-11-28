@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { captureStreams } from "@wirecat/cli-base"
-import { validateSkill } from "@wirecat/cli-core/skill-validation"
+import { validateSkill } from "@wirecat/cli-core/testing"
 import type { Command } from "commander"
 import { expect, it } from "vitest"
 import { completeGlobalInstall, writeLauncher } from "./install/postinstall.js"

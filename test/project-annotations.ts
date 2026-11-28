@@ -1,7 +1,7 @@
 import { copyFileSync, mkdtempSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { openStore } from "@wirecat/cli-core/store"
+import { openStore } from "@wirecat/cli-core"
 
 export const projectAnnotationFixture = async () => {
   const directory = mkdtempSync(join(tmpdir(), "wcat-project-annotations-"))

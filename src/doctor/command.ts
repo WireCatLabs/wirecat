@@ -5,17 +5,19 @@ import { resolvePaths } from "@wirecat/cli-base"
 import { SKILL_TARGETS, skillPath, skillVersion } from "@wirecat/cli-base/skill"
 import {
   appDoctorCommand,
+  chosenTextModel,
+  DEFAULT_TEXT_MODEL,
   DOCTOR_DEEP_OPTION,
   overrideSharedContract,
   privateFiles,
   rootOf,
   runsDirFor,
+  sharedModelsDirectory,
+  storePath,
   storeSummary,
+  textModelsFile,
   withSqliteSidecars,
-} from "@wirecat/cli-core/cli"
-import { chosenTextModel, DEFAULT_TEXT_MODEL, textModelsFile } from "@wirecat/cli-core/services"
-import { sharedModelsDirectory } from "@wirecat/cli-core/speech"
-import { storePath } from "@wirecat/cli-core/store"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { APP } from "../app.js"
 import { inspectConfig } from "../config.js"

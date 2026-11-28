@@ -15,11 +15,11 @@ import {
   type ScheduleLimits,
   scheduleFile,
   slotsOf,
+  type TemplateAddress,
   WEEKDAYS,
   type Weekday,
   type When,
-} from "@wirecat/cli-core/cli"
-import type { TemplateAddress } from "@wirecat/cli-core/store/areas"
+} from "@wirecat/cli-core"
 import { APP } from "../app.js"
 
 /** The digest wcat had before digests had names; its files and brief keep their old places. */

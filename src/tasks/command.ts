@@ -2,24 +2,24 @@ import type { Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import type { QueryRegistry } from "@wirecat/cli-base/query"
 import {
+  closedStateOf,
   dateOrNone,
   LOCAL_READ,
   LOCAL_WRITE,
   listQuery,
   overrideSharedContract,
-  typedQuery,
-  withQuery,
-} from "@wirecat/cli-core/cli"
-import { closedStateOf } from "@wirecat/cli-core/services"
-import {
   PRIORITY_LABELS,
   priorityOf,
+  TASK_ROLES,
+  TASK_SORTS,
   TASK_STATES,
   TASK_TYPES,
+  type TaskRole,
   type TaskState,
+  typedQuery,
   WORK_TASK_TYPES,
-} from "@wirecat/cli-core/store"
-import { TASK_ROLES, TASK_SORTS, type TaskRole } from "@wirecat/cli-core/store/areas"
+  withQuery,
+} from "@wirecat/cli-core"
 import { type Command, InvalidArgumentError } from "commander"
 import { answers, itemAnswer, wholeList, withStore } from "../answer.js"
 import { oneOf, positive, readScope, writeScope } from "../options.js"

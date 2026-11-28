@@ -1,8 +1,13 @@
-import { isFolderProvider, kindIn } from "@wirecat/cli-core"
-import { eventChange } from "@wirecat/cli-core/meetings"
-import { searchNotesQuery } from "@wirecat/cli-core/services"
-import type { AccountKey, MessageStore } from "@wirecat/cli-core/store"
-import type { CrmChange, CrmChangeKind } from "@wirecat/cli-core/store/areas"
+import {
+  type AccountKey,
+  type CrmChange,
+  type CrmChangeKind,
+  eventChange,
+  isFolderProvider,
+  kindIn,
+  type MessageStore,
+  searchNotesQuery,
+} from "@wirecat/cli-core"
 import { crmViewing } from "../store/crm-viewer.js"
 
 /** A part of the agenda read from the store alone: items newest first, cut by the agenda's section limit. */

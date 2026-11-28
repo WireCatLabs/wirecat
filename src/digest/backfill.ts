@@ -15,7 +15,7 @@ import {
   setExitCode,
   slotsOf,
   spentToday,
-} from "@wirecat/cli-core/cli"
+} from "@wirecat/cli-core"
 import { type Command, Option } from "commander"
 import { answers, itemAnswer } from "../answer.js"
 import { APP } from "../app.js"

@@ -1,9 +1,17 @@
 import type { ErrorCode } from "@wirecat/cli-base"
 import { MAX_NEXT_STEPS, type Missing, type StepDefinition, stepOf } from "@wirecat/cli-base/standards"
-import { kindIn } from "@wirecat/cli-core"
-import { allHitItem, coverageGaps, messageHitItem, noteHitItem } from "@wirecat/cli-core/cli"
-import { harderRanking, type NotesFound, type SearchAllFound, type SearchFound } from "@wirecat/cli-core/services"
-import type { AccountKey } from "@wirecat/cli-core/store"
+import {
+  type AccountKey,
+  allHitItem,
+  coverageGaps,
+  harderRanking,
+  kindIn,
+  messageHitItem,
+  type NotesFound,
+  noteHitItem,
+  type SearchAllFound,
+  type SearchFound,
+} from "@wirecat/cli-core"
 import { listAnswer } from "../answer.js"
 import { briefHit } from "./hits.js"
 

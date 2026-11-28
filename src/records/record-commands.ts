@@ -1,10 +1,15 @@
 import { CliError } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { CORE_REASONS, providerNamed, RECORDS_SCHEMA_VERSION } from "@wirecat/cli-core"
-import { LOCAL_READ, LOCAL_WRITE } from "@wirecat/cli-core/cli"
-import { ingest } from "@wirecat/cli-core/services"
-import type { MessageStore } from "@wirecat/cli-core/store"
-import type { MatchRun } from "@wirecat/cli-core/store/areas"
+import {
+  CORE_REASONS,
+  ingest,
+  LOCAL_READ,
+  LOCAL_WRITE,
+  type MatchRun,
+  type MessageStore,
+  providerNamed,
+  RECORDS_SCHEMA_VERSION,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { type answers, itemAnswer } from "../answer.js"
 import { jsonOption } from "../options.js"

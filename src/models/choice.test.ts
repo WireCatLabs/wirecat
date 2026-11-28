@@ -3,13 +3,14 @@ import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { captureStreams } from "@wirecat/cli-base"
-import { textModel, textModelsFile, vectorModelKey } from "@wirecat/cli-core/services"
-import { type MessageStore, openStore } from "@wirecat/cli-core/store"
+import { type MessageStore, openStore, textModel, textModelsFile, vectorModelKey } from "@wirecat/cli-core"
+import { placeEngines } from "@wirecat/cli-core/testing"
 import { afterEach, describe, expect, it } from "vitest"
 import { storeMail } from "../../test/mail-store.js"
 import { createProgram } from "../program.js"
 import { EMBED_PER_RUN, embedMailChunks, embedPerRun } from "../search/embed.js"
 
+const MEANING_ENGINES = ["@wirecat/cli-core-onnx", "@huggingface/tokenizers"] as const
 const fixture = join(import.meta.dirname, "../../test/fixtures/tiny-model")
 const pinned = (name: string) => {
   const bytes = readFileSync(join(fixture, name))
@@ -42,6 +43,7 @@ afterEach(async () => {
 const machine = async (use?: string) => {
   const root = mkdtempSync(join(tmpdir(), "wcat-model-choice-"))
   const env = { ...process.env, WIRECAT_STATE_DIR: root, MESSAGING_STORE: join(root, "store.db") }
+  placeEngines(env, MEANING_ENGINES)
   mkdirSync(join(root, "models", "text"), { recursive: true })
   for (const id of ["tiny-a", "tiny-b"]) symlinkSync(fixture, join(root, "models", "text", id))
   const section = { custom: [tiny("tiny-a"), tiny("tiny-b")], ...(use ? { use } : {}) }

@@ -2,10 +2,18 @@ import { readFileSync } from "node:fs"
 import { join, relative } from "node:path"
 import { resolvePaths, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { isFolderProvider } from "@wirecat/cli-core"
-import { DOCUMENTS_LIST_QUERY, documentListRequest, LOCAL_READ, withQuery } from "@wirecat/cli-core/cli"
-import { type DocumentEntry, listDocumentSources, listDocuments, showDocument } from "@wirecat/cli-core/services"
-import type { MessageStore } from "@wirecat/cli-core/store"
+import {
+  DOCUMENTS_LIST_QUERY,
+  type DocumentEntry,
+  documentListRequest,
+  isFolderProvider,
+  LOCAL_READ,
+  listDocumentSources,
+  listDocuments,
+  type MessageStore,
+  showDocument,
+  withQuery,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer, listAnswer, plainText, withStore } from "../answer.js"
 import { configPath } from "../config.js"

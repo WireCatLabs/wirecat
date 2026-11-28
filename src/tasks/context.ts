@@ -1,6 +1,11 @@
-import { parseLocator } from "@wirecat/cli-core"
-import { type TaskView, taskView } from "@wirecat/cli-core/services"
-import type { AccountKey, MessageStore, PersonRecord } from "@wirecat/cli-core/store"
+import {
+  type AccountKey,
+  type MessageStore,
+  type PersonRecord,
+  parseLocator,
+  type TaskView,
+  taskView,
+} from "@wirecat/cli-core"
 import { isNoteReference } from "../knowledge/notes-about.js"
 import { heldMessage } from "../store/held.js"
 

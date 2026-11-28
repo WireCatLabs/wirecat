@@ -1,10 +1,15 @@
 import { CliError } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import { type NextStep, type StepDefinition, stepOf } from "@wirecat/cli-base/standards"
-import { type Body, LOCAL_WRITE, projectWindowOf } from "@wirecat/cli-core/cli"
-import { type LinkScanResult, scanProjectLinks } from "@wirecat/cli-core/services"
-import type { MessageStore } from "@wirecat/cli-core/store"
-import type { Project } from "@wirecat/cli-core/store/areas"
+import {
+  type Body,
+  type LinkScanResult,
+  LOCAL_WRITE,
+  type MessageStore,
+  type Project,
+  projectWindowOf,
+  scanProjectLinks,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { itemAnswer, withStore } from "../answer.js"
 import { positive } from "../options.js"

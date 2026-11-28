@@ -1,7 +1,12 @@
 import { CliError } from "@wirecat/cli-base"
-import { isFolderProvider } from "@wirecat/cli-core"
-import { type ContextSource, entriesOfList } from "@wirecat/cli-core/services"
-import type { AccountKey, MessageStore, StoredAccount } from "@wirecat/cli-core/store"
+import {
+  type AccountKey,
+  type ContextSource,
+  entriesOfList,
+  isFolderProvider,
+  type MessageStore,
+  type StoredAccount,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { memoListContext, scopedAccounts } from "./group.js"
 

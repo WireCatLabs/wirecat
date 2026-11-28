@@ -1,7 +1,6 @@
 import type { Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { LOCAL_READ, projectWindowOf } from "@wirecat/cli-core/cli"
-import { type ProjectActivity, projectActivity } from "@wirecat/cli-core/services"
+import { LOCAL_READ, type ProjectActivity, projectActivity, projectWindowOf } from "@wirecat/cli-core"
 import { Command } from "commander"
 import { answers, listAnswer, withStore } from "../answer.js"
 import { positive } from "../options.js"

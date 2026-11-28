@@ -1,6 +1,4 @@
-import { byEngagement, standingOf } from "@wirecat/cli-core"
-import { paymentTitle } from "@wirecat/cli-core/meetings"
-import type { MessageStore } from "@wirecat/cli-core/store"
+import { byEngagement, type MessageStore, paymentTitle, standingOf } from "@wirecat/cli-core"
 import { itemAnswer, plainText } from "../answer.js"
 import { factItem } from "../facts/fact.js"
 import { labelsFor, proposerName, reviewItem } from "../review/review.js"

@@ -1,13 +1,14 @@
 import { CliError, type Streams } from "@wirecat/cli-base"
 import {
+  type AccountKey,
   type Messenger,
+  openStore,
   overrideSharedContract,
   provide,
   settingsFor,
   tasksCommand,
   tasksStatsCommand,
-} from "@wirecat/cli-core/cli"
-import { type AccountKey, openStore } from "@wirecat/cli-core/store"
+} from "@wirecat/cli-core"
 import { Command } from "commander"
 import { APP, STORE_CLIENT } from "../app.js"
 import { decisionPolicy } from "../config.js"

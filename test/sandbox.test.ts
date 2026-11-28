@@ -1,5 +1,5 @@
 import { homedir } from "node:os"
-import { storePath } from "@wirecat/cli-core/store"
+import { storePath } from "@wirecat/cli-core"
 import { describe, expect, it } from "vitest"
 import { configPath } from "../src/config.js"
 

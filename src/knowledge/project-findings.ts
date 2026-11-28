@@ -1,6 +1,4 @@
-import { parseMeetingReference } from "@wirecat/cli-core/meetings"
-import type { MessageStore } from "@wirecat/cli-core/store"
-import type { Link } from "@wirecat/cli-core/store/areas"
+import { type Link, type MessageStore, parseMeetingReference } from "@wirecat/cli-core"
 
 export const projectFindings = async (store: MessageStore, project: string, links: Link[]) => {
   const ids = new Set<number>()

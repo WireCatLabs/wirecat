@@ -1,6 +1,12 @@
 import { CliError } from "@wirecat/cli-base"
-import { issueMessage, setupPermissionCeiling } from "@wirecat/cli-core/cli"
-import { CEILING_KEY, type Level, layerPermissions, levelFor } from "@wirecat/cli-core/sends"
+import {
+  CEILING_KEY,
+  issueMessage,
+  type Level,
+  layerPermissions,
+  levelFor,
+  setupPermissionCeiling,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { inspectConfig, loadConfig } from "../config.js"
 import { memoPermissionKeys } from "../config-issues.js"

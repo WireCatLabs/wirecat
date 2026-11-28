@@ -2,8 +2,7 @@ import { spawn } from "node:child_process"
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs"
 import { delimiter, join } from "node:path"
 import { resolvePaths } from "@wirecat/cli-base"
-import { providerNamed } from "@wirecat/cli-core"
-import type { ProjectChatFetcher } from "@wirecat/cli-core/services"
+import { type ProjectChatFetcher, providerNamed } from "@wirecat/cli-core"
 import { InvalidArgumentError } from "commander"
 
 /** Where each WireCat messenger CLI keeps its state, by its command. Which CLI holds a provider is the registry's. */

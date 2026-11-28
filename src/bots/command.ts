@@ -1,9 +1,20 @@
 import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import type { QueryRegistry } from "@wirecat/cli-base/query"
-import { LOCAL_READ, LOCAL_WRITE, queryTerms, termField, withQuery } from "@wirecat/cli-core/cli"
-import { type IdentityRef, SENDER_BOT_PREFIX, senderBotRef } from "@wirecat/cli-core/store"
-import { BOT_SENDS, type BotMove, type BotSends, type SenderBot } from "@wirecat/cli-core/store/areas"
+import {
+  BOT_SENDS,
+  type BotMove,
+  type BotSends,
+  type IdentityRef,
+  LOCAL_READ,
+  LOCAL_WRITE,
+  queryTerms,
+  SENDER_BOT_PREFIX,
+  type SenderBot,
+  senderBotRef,
+  termField,
+  withQuery,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer, listAnswer, withStore } from "../answer.js"
 import { byOption } from "../author.js"

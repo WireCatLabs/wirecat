@@ -1,5 +1,5 @@
 import { fieldsOf, projectFields, type Streams } from "@wirecat/cli-base"
-import { checkJson, type JsonFieldsResolver, liftJson } from "@wirecat/cli-core/cli"
+import { checkJson, type JsonFieldsResolver, liftJson } from "@wirecat/cli-core"
 import type { Command } from "commander"
 
 const commandIn = (root: Command, words: readonly string[]): Command | undefined => {

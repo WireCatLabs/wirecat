@@ -7,11 +7,12 @@ import {
   itemOf,
   type ListInput,
   listOf,
+  type MessageStore,
+  openStore,
   renderAnswer,
   rootOf,
   sealed,
-} from "@wirecat/cli-core/cli"
-import { type MessageStore, openStore } from "@wirecat/cli-core/store"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { STORE_CLIENT } from "./app.js"
 import { decisionPolicy } from "./config.js"

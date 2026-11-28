@@ -2,8 +2,7 @@ import { mkdtempSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { captureStreams } from "@wirecat/cli-base"
-import { openStore } from "@wirecat/cli-core/store"
-import type { EmailInput, MailboxInput } from "@wirecat/cli-core/store/areas"
+import { type EmailInput, type MailboxInput, openStore } from "@wirecat/cli-core"
 import { afterEach, expect, it } from "vitest"
 import { envelopeOf } from "../../test/answer.js"
 import { createProgram } from "../program.js"
@@ -17,7 +16,7 @@ const ANOTHER_AGENT = { AI_AGENT: "codex_synthetic" }
 const LOCKED = { ...AGENT, WCAT_READ_ONLY: "1", WCAT_MAIL_HOLDER: "mail-triage" }
 const NOBODY: Terminal = { present: false }
 const OWNER: Terminal = { present: true }
-const BULK: MailboxInput = { externalId: "memo:bulk", name: "bulk", kind: "bulk" }
+const BULK: MailboxInput = { externalId: "wcat:bulk", name: "bulk", kind: "bulk" }
 const HOUR = 3_600_000
 
 afterEach(() => {

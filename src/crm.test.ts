@@ -4,7 +4,7 @@ import { join } from "node:path"
 import { Client } from "@modelcontextprotocol/client"
 import { InMemoryTransport } from "@modelcontextprotocol/server"
 import { captureStreams } from "@wirecat/cli-base"
-import { syncCrm } from "@wirecat/cli-core/crm"
+import { openStore, syncCrm } from "@wirecat/cli-core"
 import {
   ACME_CALENDAR,
   ACME_MAIL,
@@ -13,8 +13,7 @@ import {
   type AcmeScenario,
   acmeScenario,
   fakeCrmSource,
-} from "@wirecat/cli-core/crm/testing"
-import { openStore } from "@wirecat/cli-core/store"
+} from "@wirecat/cli-core/testing"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { answerOf } from "../test/answer.js"
 import { commandCaller } from "../test/mcp.js"

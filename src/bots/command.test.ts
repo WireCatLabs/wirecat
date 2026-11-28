@@ -1,5 +1,4 @@
-import type { Message } from "@wirecat/cli-core"
-import { openStore } from "@wirecat/cli-core/store"
+import { type Message, openStore } from "@wirecat/cli-core"
 import { beforeEach, expect, it } from "vitest"
 import { AGENT, businessStore, OWNER } from "../../test/business.js"
 

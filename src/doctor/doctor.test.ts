@@ -307,7 +307,7 @@ describe("the update notice", () => {
 
 describe("wcat doctor --deep", () => {
   it("reads every page of the store and every search index, and says the store is whole", async () => {
-    const { openStore } = await import("@wirecat/cli-core/store")
+    const { openStore } = await import("@wirecat/cli-core")
     await (await openStore({ env })).close()
     const report = JSON.parse(await doctor("--deep", "--json"))
     expect(report.item.store.health).toMatchObject({ checked: "deep", ok: true })
@@ -317,7 +317,7 @@ describe("wcat doctor --deep", () => {
   })
 
   it("answers store recover run in JSON, and keeps the old file beside the rebuilt store", async () => {
-    const { openStore } = await import("@wirecat/cli-core/store")
+    const { openStore } = await import("@wirecat/cli-core")
     const store = await openStore({ env })
     await store.notes.addNote({ text: "Synthetic note that survives recovery" })
     await store.close()

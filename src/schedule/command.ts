@@ -1,6 +1,12 @@
 import { annotate } from "@wirecat/cli-base/commands"
-import type { AgentInput, Schedule } from "@wirecat/cli-core/cli"
-import { LOCAL_WRITE, outputFor, overrideSharedContract, scheduleCommandFor } from "@wirecat/cli-core/cli"
+import {
+  type AgentInput,
+  LOCAL_WRITE,
+  outputFor,
+  overrideSharedContract,
+  type Schedule,
+  scheduleCommandFor,
+} from "@wirecat/cli-core"
 import { advancePastSkipped, mailWaiting } from "@wirecat/cli-core/mail"
 import type { Command } from "commander"
 import { withStore } from "../answer.js"

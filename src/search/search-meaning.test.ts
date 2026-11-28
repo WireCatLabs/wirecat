@@ -1,15 +1,27 @@
-import { mkdirSync, mkdtempSync, symlinkSync } from "node:fs"
+import { createHash } from "node:crypto"
+import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { embeddingsService, storedDeps } from "@wirecat/cli-core/services"
-import { type MessageStore, openStore } from "@wirecat/cli-core/store"
+import { embeddingsService, type MessageStore, openStore, storedDeps } from "@wirecat/cli-core"
+import { placeEngines } from "@wirecat/cli-core/testing"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { allAnswer } from "./answers.js"
 import { searchEverywhere } from "./search.js"
 
+const fixture = join(import.meta.dirname, "../../test/fixtures/tiny-model")
+const pinned = (name: string) => {
+  const bytes = readFileSync(join(fixture, name))
+  return {
+    name,
+    url: "https://example.test/tiny",
+    sha256: createHash("sha256").update(bytes).digest("hex"),
+    bytes: bytes.length,
+  }
+}
+
 const tiny = {
-  id: "e5-small",
-  title: "the tiny fixture under the default model's name",
+  id: "tiny",
+  title: "the tiny fixture",
   languages: "test",
   licence: "none",
   dims: 4,
@@ -18,14 +30,8 @@ const tiny = {
   pooling: "mean",
   prefix: { query: "", passage: "" },
   onnx: "onnx/model.onnx",
-  files: [{ name: "onnx/model.onnx", url: "", sha256: "", bytes: 318 }],
+  files: ["onnx/model.onnx", "tokenizer.json", "tokenizer_config.json"].map(pinned),
 }
-
-// vitest.config.ts inlines cli-core for this file, so the swap reaches the model table its services read.
-vi.mock("../../node_modules/@wirecat/cli-core/dist/embeddings/models.js", async (original) => {
-  const real = await original<{ textModel: (id: string) => unknown }>()
-  return { ...real, textModel: (id: string) => (id === "e5-small" ? tiny : real.textModel(id)) }
-})
 
 const account = { provider: "telegram", account: "1" }
 const stores: MessageStore[] = []
@@ -48,7 +54,11 @@ const message = (id: string, text: string) => ({
 
 const download = () => {
   mkdirSync(join(state, "models", "text"), { recursive: true })
-  symlinkSync(join(import.meta.dirname, "../../test/fixtures/tiny-model"), join(state, "models", "text", "e5-small"))
+  symlinkSync(fixture, join(state, "models", "text", "tiny"))
+  mkdirSync(join(state, "config"))
+  writeFileSync(join(state, "config", "config.json"), JSON.stringify({ text_models: { use: "tiny", custom: [tiny] } }))
+  vi.stubEnv("WIRECAT_CONFIG_DIR", join(state, "config"))
+  placeEngines(process.env, ["@wirecat/cli-core-onnx", "@huggingface/tokenizers"])
 }
 
 const setUp = async () => {

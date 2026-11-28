@@ -1,17 +1,21 @@
 import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import { defineQuery } from "@wirecat/cli-base/query"
-import { type IngestError, recordColumns, recordTemplate, TABLE_RECORD_TYPES, type TablePlace } from "@wirecat/cli-core"
 import {
   environmentOf,
+  type IngestError,
   LOCAL_READ,
   LOCAL_WRITE,
   listQuery,
   nativeTerms,
+  recordColumns,
+  recordTemplate,
+  TABLE_RECORD_TYPES,
+  type TablePlace,
   termField,
   typedQuery,
   withQuery,
-} from "@wirecat/cli-core/cli"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer, withStore } from "../answer.js"
 import { importRecords, placeText, type Receipt } from "./input.js"

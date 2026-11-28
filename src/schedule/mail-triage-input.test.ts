@@ -1,4 +1,4 @@
-import type { AgentInput } from "@wirecat/cli-core/cli"
+import type { AgentInput } from "@wirecat/cli-core"
 import { expect, it } from "vitest"
 import { INPUT_BUDGET, mailboxBlock, mailTriageInput } from "./mail-triage-input.js"
 

@@ -1,5 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import type { IdentityLinkRow, IdentitySplitRow, MessageStore } from "@wirecat/cli-core/store"
+import type { IdentityLinkRow, IdentitySplitRow, MessageStore } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { whoRuns } from "../author.js"
 

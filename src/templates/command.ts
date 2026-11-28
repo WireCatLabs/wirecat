@@ -1,5 +1,5 @@
 import type { Streams } from "@wirecat/cli-base"
-import { overrideSharedContract, templatesCommand as sharedTemplatesCommand } from "@wirecat/cli-core/cli"
+import { overrideSharedContract, templatesCommand as sharedTemplatesCommand } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers } from "../answer.js"
 import { APP } from "../app.js"

@@ -1,20 +1,28 @@
 import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import type { QueryRegistry } from "@wirecat/cli-base/query"
-import { DEAL_KINDS, DEAL_ROLES, DEAL_STATUSES, type DealKind, type DealRole } from "@wirecat/cli-core"
 import {
+  type AccountKey,
   baseStagesCommand,
+  DEAL_KINDS,
+  DEAL_ROLES,
+  DEAL_STATUSES,
+  type DealFilter,
+  type DealKind,
+  type DealRole,
+  dealBrief,
+  dealContext,
   LOCAL_READ,
   LOCAL_WRITE,
+  type MessageStore,
+  type Pipeline,
+  type PipelineReport,
   queryTerms,
   storedProfilesFor,
   termField,
   withQuery,
   writesWithOf,
-} from "@wirecat/cli-core/cli"
-import { dealBrief, dealContext } from "@wirecat/cli-core/services"
-import type { AccountKey, MessageStore } from "@wirecat/cli-core/store"
-import type { DealFilter, Pipeline, PipelineReport } from "@wirecat/cli-core/store/areas"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer, openMemoStore, shortenedBy, wholeList, withStore } from "../answer.js"
 import { APP } from "../app.js"

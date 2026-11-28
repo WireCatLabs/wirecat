@@ -2,19 +2,24 @@ import type { Streams } from "@wirecat/cli-base"
 import { CliError } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import type { QueryRegistry } from "@wirecat/cli-base/query"
-import { commandWords, grantsAuthority, LOCAL_READ, LOCAL_WRITE, queryTerms, withQuery } from "@wirecat/cli-core/cli"
 import {
   addGroupMember,
+  commandWords,
   deleteAccountGroup,
   type GroupMembership,
+  grantsAuthority,
+  LOCAL_READ,
+  LOCAL_WRITE,
   listAccountGroups,
+  type MessageStore,
   moveGroupMember,
+  queryTerms,
   removeGroupMember,
   renameAccountGroup,
   setAccountScope,
   setChatScope,
-} from "@wirecat/cli-core/services"
-import type { MessageStore } from "@wirecat/cli-core/store"
+  withQuery,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer, listAnswer, withStore } from "../answer.js"
 import { APP } from "../app.js"

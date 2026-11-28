@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events"
 import { PassThrough } from "node:stream"
-import { startCli } from "@wirecat/cli-core/cli/start"
+import { startCli } from "@wirecat/cli-core/start"
 import { describe, expect, it } from "vitest"
 import { memoEntry } from "./entry.js"
 

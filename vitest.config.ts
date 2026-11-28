@@ -1,6 +1,4 @@
-import { configDefaults, defineConfig } from "vitest/config"
-
-const MEANING = "src/search/search-meaning.test.ts"
+import { defineConfig } from "vitest/config"
 
 export default defineConfig({
   // Oxc does not resolve TypeScript package exports; tsc still checks the project configs.
@@ -26,18 +24,6 @@ export default defineConfig({
         test: {
           name: "memo",
           include: ["src/**/*.test.ts", "test/**/*.test.ts", "scripts/**/*.test.ts"],
-          exclude: [...configDefaults.exclude, MEANING],
-        },
-      },
-      // Its vi.mock swaps cli-core's model table for the tiny fixture, which reaches cli-core only when it is inlined;
-      // inlined, cli-core is transformed on first import, which takes seconds on a busy machine.
-      {
-        extends: true,
-        test: {
-          name: "meaning",
-          include: [MEANING],
-          testTimeout: 60_000,
-          server: { deps: { inline: ["@wirecat/cli-core"] } },
         },
       },
     ],

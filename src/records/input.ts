@@ -6,21 +6,19 @@ import {
   envelopeOfCsv,
   envelopeOfText,
   type IngestError,
-  isVcard,
-  TABLE_RECORD_TYPES,
-  TableError,
-  type TablePlace,
-  type VcardIssue,
-} from "@wirecat/cli-core"
-import {
   type IngestReceipt,
   type IngestVcardOptions,
   ingest,
   ingestLines,
   ingestVcard,
+  isVcard,
   jsonlLines,
-} from "@wirecat/cli-core/services"
-import type { MessageStore } from "@wirecat/cli-core/store"
+  type MessageStore,
+  TABLE_RECORD_TYPES,
+  TableError,
+  type TablePlace,
+  type VcardIssue,
+} from "@wirecat/cli-core"
 import { sourceOf } from "./mapping.js"
 
 /** `vcard` holds the converter's notices, each `card` counted from 1. */

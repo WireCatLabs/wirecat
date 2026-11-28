@@ -1,4 +1,4 @@
-import type { MessageStore } from "@wirecat/cli-core/store"
+import type { MessageStore } from "@wirecat/cli-core"
 
 export interface DocumentContext {
   ref: string

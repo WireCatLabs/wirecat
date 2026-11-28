@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { captureStreams } from "@wirecat/cli-base"
-import { openStore } from "@wirecat/cli-core/store"
+import { openStore } from "@wirecat/cli-core"
 import { beforeAll, expect, it } from "vitest"
 import { answerOf } from "../../test/answer.js"
 import { copyProjectAnnotationFixture, projectAnnotationFixture } from "../../test/project-annotations.js"

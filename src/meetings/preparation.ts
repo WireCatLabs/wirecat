@@ -1,12 +1,12 @@
 import { CliError } from "@wirecat/cli-base"
-import { createUpcomingMeetingReader } from "@wirecat/cli-core/meetings"
 import {
   type ContextSource,
   createMeetingPreparationService,
+  createUpcomingMeetingReader,
   entriesOfList,
   type MeetingPreparationRequest,
-} from "@wirecat/cli-core/services"
-import type { MessageStore } from "@wirecat/cli-core/store"
+  type MessageStore,
+} from "@wirecat/cli-core"
 import { accountName, oneAccountOf } from "../store/source-list.js"
 
 const communicationSource = async (store: MessageStore, env: NodeJS.ProcessEnv, id: string) => {

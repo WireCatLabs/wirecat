@@ -2,10 +2,13 @@ import { CliError, configFilePath, resolvePaths, saveConfigFile } from "@wirecat
 import {
   type ConfigIssue,
   checkConfigText,
+  DEFAULT_DECISION_POLICY,
+  type DecisionPolicy,
   type DeclaredSetting,
   issueMessage,
   KEEP_RUNS_FOR_DAYS,
   KEEP_SUCCESSFUL_RUNS_FOR_DAYS,
+  onThisComputer,
   RUNS_SIZE_LIMIT_MB,
   readConfigFile,
   readConfigText,
@@ -15,11 +18,8 @@ import {
   settingPathOf,
   withoutSetting,
   withSettingDefaults,
-} from "@wirecat/cli-core/cli"
-import type { BulkTriage } from "@wirecat/cli-core/mail"
-import { bulkTriageOf, MAIL_BULK_SETTINGS } from "@wirecat/cli-core/mail/cli"
-import { onThisComputer } from "@wirecat/cli-core/models"
-import { DEFAULT_DECISION_POLICY, type DecisionPolicy } from "@wirecat/cli-core/store"
+} from "@wirecat/cli-core"
+import { type BulkTriage, bulkTriageOf, MAIL_BULK_SETTINGS } from "@wirecat/cli-core/mail"
 import type { Command } from "commander"
 import * as v from "valibot"
 import { memoPermissionKeys } from "./config-issues.js"

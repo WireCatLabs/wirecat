@@ -1,5 +1,4 @@
-import { rootOf } from "@wirecat/cli-core/cli"
-import { type Level, levelFor } from "@wirecat/cli-core/sends"
+import { type Level, levelFor, rootOf } from "@wirecat/cli-core"
 import type { Command } from "commander"
 
 const granted = new WeakMap<Command, Record<string, Level>>()

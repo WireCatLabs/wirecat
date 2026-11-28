@@ -5,7 +5,7 @@ import {
   readOnlyLockOf,
   readOnlyRefusal,
   setupPermissionCeiling,
-} from "@wirecat/cli-core/cli"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { APP } from "./app.js"
 

@@ -11,7 +11,7 @@ import {
   queryTerms,
   termField,
   withQuery,
-} from "@wirecat/cli-core/cli"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import * as v from "valibot"
 import { answers, itemAnswer, listAnswer } from "../answer.js"

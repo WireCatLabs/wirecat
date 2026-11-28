@@ -1,5 +1,5 @@
 import { metaOf } from "@wirecat/cli-base/commands"
-import { openStore } from "@wirecat/cli-core/store"
+import { openStore } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 import { EXAMPLES } from "./examples.js"

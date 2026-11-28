@@ -1,4 +1,4 @@
-import type { MessageStore } from "@wirecat/cli-core/store"
+import type { MessageStore } from "@wirecat/cli-core"
 import { listReview, type ReviewItem } from "../review/review.js"
 import { type Scheduled, schedulesOf } from "./sync-health.js"
 import { digestSchedule } from "./tasks.js"

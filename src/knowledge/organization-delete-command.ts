@@ -1,7 +1,6 @@
 import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { LOCAL_WRITE } from "@wirecat/cli-core/cli"
-import type { OrganizationErasure } from "@wirecat/cli-core/store/areas"
+import { LOCAL_WRITE, type OrganizationErasure } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer, withStore } from "../answer.js"
 import { byOption } from "../author.js"

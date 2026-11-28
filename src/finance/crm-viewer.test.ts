@@ -2,15 +2,14 @@ import { mkdtempSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { captureStreams } from "@wirecat/cli-base"
-import { syncCrm } from "@wirecat/cli-core/crm"
+import { openStore, syncCrm } from "@wirecat/cli-core"
 import {
   exampleDeal,
   exampleOrganization,
   examplePerson,
   type FakeCrmSourceOptions,
   fakeCrmSource,
-} from "@wirecat/cli-core/crm/testing"
-import { openStore } from "@wirecat/cli-core/store"
+} from "@wirecat/cli-core/testing"
 import { expect, it } from "vitest"
 import { envelopeOf } from "../../test/answer.js"
 import { sideOf } from "../people/review-context.js"

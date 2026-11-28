@@ -1,4 +1,4 @@
-import { type RowShape, rowShapeOf, rowsOfEntity } from "@wirecat/cli-core/cli"
+import { type RowShape, rowShapeOf, rowsOfEntity } from "@wirecat/cli-core"
 import type { Command } from "commander"
 
 const sender = { field: ["sender_is_me", "sender_name"], tag: "me" } as const

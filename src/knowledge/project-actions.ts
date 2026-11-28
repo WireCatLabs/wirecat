@@ -1,14 +1,17 @@
 import { CliError } from "@wirecat/cli-base"
-import { type FindingsInput, paymentTitle } from "@wirecat/cli-core/meetings"
 import {
   contextEvidenceFingerprint,
+  type Decider,
   documentPassage,
+  type EvidenceFindingsBatch,
   excerpt,
+  type FindingsInput,
+  type MessageStore,
+  type Project,
+  paymentTitle,
   proposalRegistry,
   storedNeighbours,
-} from "@wirecat/cli-core/services"
-import type { Decider, EvidenceFindingsBatch, MessageStore } from "@wirecat/cli-core/store"
-import type { Project } from "@wirecat/cli-core/store/areas"
+} from "@wirecat/cli-core"
 import { decideBatch } from "../actions/actions.js"
 import { decideOne, decisionOf } from "../review/review.js"
 

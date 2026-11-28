@@ -14,7 +14,7 @@ export const search: readonly SharedContractOverride[] = [
     command: ["search"],
     field: "description",
     before:
-      "find things by text: one resource when you know it (messages, notes), or search all across messages and notes; for mail, the separate memo CLI: memo search mail",
+      "find things by text: one resource when you know it (messages, notes), or search all across messages and notes; for mail, wcat: wcat search mail",
     after: "search messages, mail, notes, memories and people; search all when unsure where",
     reason:
       "wcat searches imported accounts, mail and native notes without a live messenger; its scope, ranking and output controls are explicit provider differences.",
@@ -410,7 +410,7 @@ export const search: readonly SharedContractOverride[] = [
     command: ["search", "notes"],
     field: "description",
     before:
-      "search the notes — written in memo, or imported from a notes folder — by words and, with the local text model, by meaning; each hit says which found it and what it links to",
+      "search the notes — written in wcat, or imported from a notes folder — by words and, with the local text model, by meaning; each hit says which found it and what it links to",
     after: "native notes by words and, with the local model, meaning",
     reason:
       "wcat searches imported accounts, mail and native notes without a live messenger; its scope, ranking and output controls are explicit provider differences.",
@@ -432,7 +432,7 @@ export const search: readonly SharedContractOverride[] = [
         required: true,
         variadic: true,
         description:
-          'strict Lucene query: words, "phrases", AND/OR/NOT, tag:, source:internal (written in memo) or source:file (from a notes folder) and date ranges',
+          'strict Lucene query: words, "phrases", AND/OR/NOT, tag:, source:internal (written in wcat) or source:file (from a notes folder) and date ranges',
       },
     ],
     after: [
@@ -453,7 +453,7 @@ export const search: readonly SharedContractOverride[] = [
       {
         flags: "--source <accounts>",
         description:
-          "only these notes accounts, separated by commas: notes:internal for notes written in memo, notes:<folder id> as a hit shows it, notes, documents or group:<name>",
+          "only these notes accounts, separated by commas: notes:internal for notes written in wcat, notes:<folder id> as a hit shows it, notes, documents or group:<name>",
         takes_value: true,
         mandatory: false,
       },

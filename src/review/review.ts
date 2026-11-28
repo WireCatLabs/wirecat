@@ -1,16 +1,22 @@
 import { CliError } from "@wirecat/cli-base"
 import type { QueryRegistry } from "@wirecat/cli-base/query"
 import { type StepDefinition, stepOf } from "@wirecat/cli-base/standards"
-import { queryTerms, type RefSummary, refLabel, termField } from "@wirecat/cli-core/cli"
-import { showMail } from "@wirecat/cli-core/mail"
-import type { Decided, Decision, ProposalFilter, ProposalRow } from "@wirecat/cli-core/services"
 import {
+  type Decided,
   type Decider,
+  type Decision,
   type MessageStore,
+  type ProposalFilter,
+  type ProposalRow,
   type Proposer,
+  queryTerms,
+  type RefSummary,
+  refLabel,
   SOURCE_REVIEW_KIND,
   type SourceReviewPayload,
-} from "@wirecat/cli-core/store"
+  termField,
+} from "@wirecat/cli-core"
+import { showMail } from "@wirecat/cli-core/mail"
 import { proposalsOf, reviewOf } from "../store/guard.js"
 import { canonicalProject } from "../vocabulary/project.js"
 import { REVIEW_KINDS, type ReviewRow, reviewRegistry } from "./kinds.js"

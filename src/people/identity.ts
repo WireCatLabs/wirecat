@@ -1,6 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import { pickPerson } from "@wirecat/cli-core"
-import type { IdentityRef, MessageStore, PersonRecord } from "@wirecat/cli-core/store"
+import { type IdentityRef, type MessageStore, type PersonRecord, pickPerson } from "@wirecat/cli-core"
 import { withOwner } from "./owner.js"
 
 const parsed = (reference: string): { provider: string; who: string } => {

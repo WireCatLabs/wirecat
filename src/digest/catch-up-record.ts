@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { resolvePaths, writeSecurely } from "@wirecat/cli-base"
-import type { LastRun } from "@wirecat/cli-core/background"
+import type { LastRun } from "@wirecat/cli-core"
 import { APP } from "../app.js"
 
 /** One sync schedule a digest's catch-up ran, as `<app>/<schedule>`; the tool's own `last.json` never hears of it. */

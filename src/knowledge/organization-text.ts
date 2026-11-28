@@ -1,4 +1,4 @@
-import type { OrganizationContext } from "@wirecat/cli-core/services"
+import type { OrganizationContext } from "@wirecat/cli-core"
 import { timezone } from "../answer.js"
 import { touchLine } from "../context/command.js"
 import { coverageLines, sectionLines } from "./business-text.js"

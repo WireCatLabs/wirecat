@@ -1,22 +1,27 @@
 import { CliError } from "@wirecat/cli-base"
-import { type DealKind, isUsable } from "@wirecat/cli-core"
-import { mailOwnText } from "@wirecat/cli-core/mail"
 import {
+  type AccountKey,
   type CanonicalPersonContext,
   type ContextMessage,
   type Coverage,
   calendarAccounts,
   canonicalPersonContext,
+  type DealKind,
   HISTORY_MAX,
+  isUsable,
+  type Link,
+  type MessageStore,
+  type Note,
   type PersonBusiness,
   type PersonContext,
   type PersonHistory,
+  type PersonRecord,
   personBusiness,
   personContext,
   personHistory,
-} from "@wirecat/cli-core/services"
-import type { AccountKey, MessageStore, PersonRecord } from "@wirecat/cli-core/store"
-import type { Link, Note, RelationListItem } from "@wirecat/cli-core/store/areas"
+  type RelationListItem,
+} from "@wirecat/cli-core"
+import { mailOwnText } from "@wirecat/cli-core/mail"
 import { holdsFolder, type NotesAbout, notesAbout } from "../knowledge/notes-about.js"
 import { withOwner } from "../people/owner.js"
 import { crmViewersAll, crmViewingAll } from "../store/crm-viewer.js"

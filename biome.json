@@ -29,8 +29,28 @@
                     "message": "only src/mcp serves MCP; commands and services do not know the protocol"
                   },
                   {
-                    "group": ["@wirecat/cli-core/sqlite-runtime"],
+                    "group": ["@wirecat/cli-core/start"],
                     "message": "the SQLite runtime is chosen once, at the entry point"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/run/entry.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@modelcontextprotocol/**"],
+                    "message": "only src/mcp serves MCP; commands and services do not know the protocol"
                   }
                 ]
               }
@@ -49,7 +69,7 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["@wirecat/cli-core/sqlite-runtime"],
+                    "group": ["@wirecat/cli-core/start"],
                     "message": "the SQLite runtime is chosen once, at the entry point"
                   }
                 ]

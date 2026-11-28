@@ -36,7 +36,7 @@ const loadedAtStart = (bin: string) => {
 describe("starting wcat", () => {
   it("**answers a bare --version without cli-core's command tree**: it was 1,000 of 1,050 files", () => {
     const packages = loadedAtStart(join(import.meta.dirname, "bin", "wcat-wirecat.ts"))
-    expect(packages).not.toContain("@wirecat/cli-core/cli")
-    expect(packages).toContain("@wirecat/cli-core/cli/start")
+    expect(packages).not.toContain("@wirecat/cli-core")
+    expect(packages).toContain("@wirecat/cli-core/start")
   })
 })

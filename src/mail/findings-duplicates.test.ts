@@ -1,5 +1,5 @@
+import type { MessageStore } from "@wirecat/cli-core"
 import type { MailFinding } from "@wirecat/cli-core/mail"
-import type { MessageStore } from "@wirecat/cli-core/store"
 import { expect, it } from "vitest"
 import { withoutDuplicates } from "./findings-duplicates.js"
 

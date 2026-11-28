@@ -1,6 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import { type GroupGuard, groupGuardOf, lockedRegistry, proposalRegistry } from "@wirecat/cli-core/services"
-import type { MessageStore } from "@wirecat/cli-core/store"
+import { type GroupGuard, groupGuardOf, lockedRegistry, type MessageStore, proposalRegistry } from "@wirecat/cli-core"
 import { APP } from "../app.js"
 import { reviewRegistry } from "../review/kinds.js"
 import { groupScopeOf } from "./group.js"

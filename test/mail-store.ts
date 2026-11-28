@@ -1,5 +1,5 @@
+import type { MessageStore } from "@wirecat/cli-core"
 import { headersOf, type Listed, type MailSource, syncMail } from "@wirecat/cli-core/mail"
-import type { MessageStore } from "@wirecat/cli-core/store"
 
 /** A synthetic email, as the tests write one. */
 export interface FakeEmail {

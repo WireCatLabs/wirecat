@@ -4,13 +4,14 @@ import { MAX_NEXT_STEPS } from "@wirecat/cli-base/standards"
 import {
   type Body,
   FETCH,
+  gatherStoredProject,
   parseDuration,
   projectAnswerParts,
   projectCutoffTime,
   projectEvidenceText,
   projectWindowOf,
-} from "@wirecat/cli-core/cli"
-import { gatherStoredProject, purposeList } from "@wirecat/cli-core/services"
+  purposeList,
+} from "@wirecat/cli-core"
 import { type Command, Option } from "commander"
 import { itemAnswer, withStore } from "../answer.js"
 import { collect, positive, whole } from "../options.js"

@@ -1,5 +1,5 @@
+import type { MessageStore } from "@wirecat/cli-core"
 import type { MailFinding, MailFindingsInput } from "@wirecat/cli-core/mail"
-import type { MessageStore } from "@wirecat/cli-core/store"
 
 export const DUPLICATE_REASON = "findings.duplicate"
 

@@ -1,10 +1,18 @@
 import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import type { QueryRegistry } from "@wirecat/cli-base/query"
-import { FINANCE_REVIEWS, ORDER_PURPOSES, ORDER_STATUSES } from "@wirecat/cli-core"
-import { LOCAL_READ, LOCAL_WRITE, queryTerms, termField, withQuery } from "@wirecat/cli-core/cli"
-import type { MessageStore } from "@wirecat/cli-core/store"
-import type { OrderFilter } from "@wirecat/cli-core/store/areas"
+import {
+  FINANCE_REVIEWS,
+  LOCAL_READ,
+  LOCAL_WRITE,
+  type MessageStore,
+  ORDER_PURPOSES,
+  ORDER_STATUSES,
+  type OrderFilter,
+  queryTerms,
+  termField,
+  withQuery,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer } from "../answer.js"
 import { byOption, whoRuns } from "../author.js"

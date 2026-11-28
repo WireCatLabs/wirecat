@@ -14,8 +14,14 @@ import {
 } from "node:fs"
 import { dirname, join } from "node:path"
 import { isMovedRun, type KeyringStore, type Paths, resolvePaths, systemKeyring } from "@wirecat/cli-base"
-import { type ServerSystem, thisMachine } from "@wirecat/cli-core/background"
-import { pauseSchedule, readSchedule, type Schedule, writeSchedule } from "@wirecat/cli-core/cli"
+import {
+  pauseSchedule,
+  readSchedule,
+  type Schedule,
+  type ServerSystem,
+  thisMachine,
+  writeSchedule,
+} from "@wirecat/cli-core"
 import { APP } from "../app.js"
 import { applyAuto, autoState, unitDir } from "../run/auto.js"
 import { replaceMemoSkill } from "./skill.js"

@@ -2,15 +2,17 @@ import { CliError } from "@wirecat/cli-base"
 import type { QueryRegistry } from "@wirecat/cli-base/query"
 import {
   FINANCE_REVIEWS,
+  type FinancePayment,
   INVOICE_DIRECTIONS,
   INVOICE_STATUSES,
+  type Invoice,
+  type MessageStore,
   MONEY_DIRECTIONS,
   minorUnits,
   moneyOf,
+  queryTerms,
+  termField,
 } from "@wirecat/cli-core"
-import { queryTerms, termField } from "@wirecat/cli-core/cli"
-import type { MessageStore } from "@wirecat/cli-core/store"
-import type { FinancePayment, Invoice } from "@wirecat/cli-core/store/areas"
 import { pageOf } from "../page.js"
 import { canonicalProject } from "../vocabulary/project.js"
 

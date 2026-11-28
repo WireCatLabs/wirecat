@@ -1,7 +1,5 @@
 import { timezoneOf } from "@wirecat/cli-base/query"
-import { listQuery, typedQuery } from "@wirecat/cli-core/cli"
-import type { FindingsInput } from "@wirecat/cli-core/meetings"
-import type { MessageStore } from "@wirecat/cli-core/store"
+import { type FindingsInput, listQuery, type MessageStore, typedQuery } from "@wirecat/cli-core"
 import { taskProposals } from "../digest/task-proposals.js"
 import { DUPLICATE_REASON, type Duplicate } from "../mail/findings-duplicates.js"
 import { TASKS_LIST_QUERY } from "./list.js"

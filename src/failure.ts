@@ -9,7 +9,7 @@ import {
   type Streams,
 } from "@wirecat/cli-base"
 import { metaOf } from "@wirecat/cli-base/commands"
-import { agentResult, failureContext, judgedEffects, storeDamaged } from "@wirecat/cli-core/cli"
+import { agentResult, failureContext, judgedEffects, storeDamaged } from "@wirecat/cli-core"
 import { type Command, CommanderError } from "commander"
 import { ValiError } from "valibot"
 import { APP } from "./app.js"

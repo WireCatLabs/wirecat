@@ -1,9 +1,12 @@
 import { CliError, isCliError } from "@wirecat/cli-base"
 import { parseLucene, type QueryNode } from "@wirecat/cli-base/query"
-import { type DealKind, parseLocator } from "@wirecat/cli-core"
-import { demotedSenders, lowerSuspicious, searchMail } from "@wirecat/cli-core/mail"
 import {
+  type AccountKey,
+  type DealKind,
+  type MessageStore,
   meaningLane,
+  type Note,
+  parseLocator,
   plainQuery,
   questionLookup,
   RESOURCES_SEARCHED,
@@ -14,9 +17,8 @@ import {
   searchNotesOf,
   searchNotesQuery,
   searchStore,
-} from "@wirecat/cli-core/services"
-import type { AccountKey, MessageStore } from "@wirecat/cli-core/store"
-import type { Note } from "@wirecat/cli-core/store/areas"
+} from "@wirecat/cli-core"
+import { demotedSenders, lowerSuspicious, searchMail } from "@wirecat/cli-core/mail"
 import { APP } from "../app.js"
 import { keyDocuments, keyFirst, projectOf } from "../knowledge/key-documents.js"
 import { crmViewers as viewersOf } from "../store/crm-viewer.js"

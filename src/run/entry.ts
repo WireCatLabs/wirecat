@@ -1,5 +1,5 @@
 import { errorObjectOf, exitCodeOfError, processStreams, renderError } from "@wirecat/cli-base"
-import type { CliEntry, EntryContext } from "@wirecat/cli-core/cli/start"
+import type { CliEntry, EntryContext } from "@wirecat/cli-core/start"
 import type { Command } from "commander"
 import { APP } from "../app.js"
 import { interactiveOf } from "../terminal.js"

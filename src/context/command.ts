@@ -1,7 +1,6 @@
 import type { Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { LOCAL_READ } from "@wirecat/cli-core/cli"
-import type { ContextEvent, ContextMessage, Touch } from "@wirecat/cli-core/services"
+import { type ContextEvent, type ContextMessage, LOCAL_READ, type Touch } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer, shortenedBy, timezone, withStore } from "../answer.js"
 import { beforeOf, sinceOf } from "../digest/command.js"

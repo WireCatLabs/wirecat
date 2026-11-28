@@ -1,5 +1,5 @@
 import type { KeyringStore, Streams } from "@wirecat/cli-base"
-import { modelCatalogueCommand } from "@wirecat/cli-core/cli"
+import { modelCatalogueCommand } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers } from "../answer.js"
 import { APP } from "../app.js"

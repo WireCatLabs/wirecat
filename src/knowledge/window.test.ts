@@ -1,4 +1,4 @@
-import { projectWindowOf as windowOf } from "@wirecat/cli-core/cli"
+import { projectWindowOf as windowOf } from "@wirecat/cli-core"
 import { afterEach, expect, it } from "vitest"
 
 const processZone = process.env.TZ

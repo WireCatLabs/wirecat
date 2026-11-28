@@ -1,4 +1,4 @@
-import type { MessageStore } from "@wirecat/cli-core/store"
+import type { MessageStore } from "@wirecat/cli-core"
 
 /**
  * Which of a mailbox's emails come from a known sender: one whose person has other identities, or an address the

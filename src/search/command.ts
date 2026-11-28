@@ -1,11 +1,17 @@
 import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate, customizeSharedCommand } from "@wirecat/cli-base/commands"
 import { parseLucene } from "@wirecat/cli-base/query"
-import { environmentOf, LOCAL_READ, sharedCommandTemplate, shownOf } from "@wirecat/cli-core/cli"
+import {
+  environmentOf,
+  LOCAL_READ,
+  levelFor,
+  type MessageStore,
+  RESOURCES_SEARCHED,
+  type SearchedResource,
+  sharedCommandTemplate,
+  shownOf,
+} from "@wirecat/cli-core"
 import { hitText } from "@wirecat/cli-core/mail"
-import { levelFor } from "@wirecat/cli-core/sends"
-import { RESOURCES_SEARCHED, type SearchedResource } from "@wirecat/cli-core/services"
-import type { MessageStore } from "@wirecat/cli-core/store"
 import { type Command, InvalidArgumentError } from "commander"
 import { answers, shortenedBy, withStore } from "../answer.js"
 import { APP } from "../app.js"

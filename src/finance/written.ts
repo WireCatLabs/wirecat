@@ -1,5 +1,5 @@
 import { CliError } from "@wirecat/cli-base"
-import type { MessageStore } from "@wirecat/cli-core/store"
+import type { MessageStore } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { byOption } from "../author.js"
 import { jsonOption } from "../options.js"

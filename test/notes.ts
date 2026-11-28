@@ -1,6 +1,4 @@
-import { contextEvidenceFingerprint } from "@wirecat/cli-core/services"
-import { openStore } from "@wirecat/cli-core/store"
-import type { Note } from "@wirecat/cli-core/store/areas"
+import { contextEvidenceFingerprint, type Note, openStore } from "@wirecat/cli-core"
 import { subjectOf } from "../src/people/subject.js"
 
 /**

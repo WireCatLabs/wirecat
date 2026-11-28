@@ -1,4 +1,4 @@
-import type { readMeetingPreparation } from "@wirecat/cli-core/cli"
+import type { readMeetingPreparation } from "@wirecat/cli-core"
 
 type Preparation = Awaited<ReturnType<typeof readMeetingPreparation>>["item"]
 

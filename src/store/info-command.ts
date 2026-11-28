@@ -9,7 +9,7 @@ import {
   storeInfo,
   storeRecoveryCheck,
   storeRecoveryRun,
-} from "@wirecat/cli-core/cli"
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers } from "../answer.js"
 import { VERSION } from "../version.js"

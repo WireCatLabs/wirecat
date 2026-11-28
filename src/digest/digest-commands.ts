@@ -2,7 +2,6 @@ import { existsSync } from "node:fs"
 import { CliError } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import type { QueryRegistry } from "@wirecat/cli-base/query"
-import { type ServerSystem, thisMachine } from "@wirecat/cli-core/background"
 import {
   agentSchedule,
   type BaseEnvironment,
@@ -27,13 +26,15 @@ import {
   runScheduleNow,
   type Schedule,
   type ScheduleSite,
+  type ServerSystem,
   scheduleName,
   setExitCode,
   slotsOfAt,
   termField,
+  thisMachine,
   withQuery,
   writeSchedule,
-} from "@wirecat/cli-core/cli"
+} from "@wirecat/cli-core"
 import { type Command, Option } from "commander"
 import { itemAnswer, wholeList, withStore } from "../answer.js"
 import { APP } from "../app.js"

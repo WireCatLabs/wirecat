@@ -1,9 +1,8 @@
 import { mkdtempSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { syncCrm } from "@wirecat/cli-core/crm"
-import { ACME_PORTAL, acmeScenario, fakeCrmSource } from "@wirecat/cli-core/crm/testing"
-import { type AccountKey, openStore } from "@wirecat/cli-core/store"
+import { type AccountKey, openStore, syncCrm } from "@wirecat/cli-core"
+import { ACME_PORTAL, acmeScenario, fakeCrmSource } from "@wirecat/cli-core/testing"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { memoIn } from "../../test/memo.js"
 

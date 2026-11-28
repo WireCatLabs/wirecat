@@ -1,4 +1,4 @@
-import { type AgentInput, readOnlyLockOf } from "@wirecat/cli-core/cli"
+import { type AgentInput, readOnlyLockOf } from "@wirecat/cli-core"
 import { APP } from "../app.js"
 import { type CatchUpOptions, catchUp } from "./catch-up.js"
 import { DIGEST_AGENDA, isDigest, runsDigestSkill, windowFlags } from "./digests.js"

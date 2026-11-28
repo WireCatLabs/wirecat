@@ -1,5 +1,5 @@
 import { annotate, metaOf } from "@wirecat/cli-base/commands"
-import { hasSharedContract, overrideSharedContract } from "@wirecat/cli-core/cli"
+import { hasSharedContract, overrideSharedContract } from "@wirecat/cli-core"
 import type { Command } from "commander"
 
 export const EXAMPLES: Readonly<Record<string, readonly string[]>> = {

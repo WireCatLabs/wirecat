@@ -1,8 +1,15 @@
 import { CliError, isCliError, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { parseReference, type RefKindName } from "@wirecat/cli-core"
-import { LOCAL_READ, openOf, type ProfilesFor, type RefOpen, type RefSummary } from "@wirecat/cli-core/cli"
-import type { MessageStore } from "@wirecat/cli-core/store"
+import {
+  LOCAL_READ,
+  type MessageStore,
+  openOf,
+  type ProfilesFor,
+  parseReference,
+  type RefKindName,
+  type RefOpen,
+  type RefSummary,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, shortenedBy, wholeList, withStore } from "../answer.js"
 import { profileFor } from "../knowledge/messenger-sync.js"
