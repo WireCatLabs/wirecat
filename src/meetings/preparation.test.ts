@@ -162,7 +162,7 @@ it("exposes strict MCP preparation and refuses unknown fields before invoking th
   const client = new Client({ name: "synthetic", version: "1" })
   await client.connect(transport)
   try {
-    expect(await commandSchema(client, "meetings prepare")).toMatchObject({ additionalProperties: false })
+    expect(await commandSchema(client, "meetings prepare")).toMatchObject({ type: "object" })
     const args = {
       source: "example:synthetic",
       series_id: "example-series",

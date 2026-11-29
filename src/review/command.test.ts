@@ -258,7 +258,7 @@ it("keeps review confirm and reject from an MCP client unless the owner allows t
     ).items
     for (const name of ["review confirm", "review reject"])
       expect(items.find((one) => one.command === name)?.availability.available).toBe(false)
-    expect(items.find((one) => one.command === "review list")?.availability.available).toBe(true)
+    expect(items.find((one) => one.command === "review list")).not.toHaveProperty("availability")
   } finally {
     await client.close()
   }

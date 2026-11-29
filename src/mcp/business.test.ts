@@ -49,9 +49,11 @@ it("keeps wallets update, which sets the opening balance, from an MCP client, an
     const items = (found.structuredContent as { items: Listed[] }).items
     const one = (command: string) => items.find((item) => item.command === command)
     expect(one("wallets update")?.availability).toMatchObject({ available: false, permission: "wallets.update" })
-    expect(one("wallets add")?.availability.available).toBe(true)
+    // A command the agent may run without asking carries no availability.
+    expect(one("wallets add")).not.toHaveProperty("availability")
     expect(one("records check")).toMatchObject({ writes: true })
-    expect(one("records delete")).toMatchObject({ writes: true, availability: { available: true } })
+    expect(one("records delete")).toMatchObject({ writes: true })
+    expect(one("records delete")).not.toHaveProperty("availability")
     expect(one("records link")).toBeUndefined()
   } finally {
     await client.close()
