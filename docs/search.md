@@ -30,7 +30,7 @@ Quote the matching text, show the source of each result and tell me what you cou
 ```
 
 Your agent picks the search, reads the matching text and shows you the sources. You can check each
-one with `files notes show` or in the original app.
+one with `wcat show <ref>`, which gives a note's or document's text, or in the original app.
 
 ## Choose where to search
 
@@ -212,7 +212,7 @@ so add the counts up across `--cursor` runs.
 
 A document hit includes short paragraphs around the first paragraph naming a searched word. They
 help locate the passage; they do not establish that a conclusion is supported. If `oversized` lists
-a document, gathering did not read its text: open its returned reference with `files notes show` when
+a document, gathering did not read its text: open its returned reference with `wcat show` when
 needed. Keep the unread source in the result rather than calling that evidence absent.
 
 If `units` reports a pending meeting index, run `wcat search meetings` for the same account through

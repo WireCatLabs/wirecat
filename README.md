@@ -180,7 +180,7 @@ More: [technical docs](#technical-docs) · [wcat on wirecat.dev](https://wirecat
 
 Notes and documents belong to the [files](https://github.com/WireCatLabs/files-cli) CLI: `files folders add`, `files sync`, `files notes add` and the
 rest. wcat reads what it stored: `wcat search notes`, `wcat context`, `wcat tags` and `wcat tasks` see those notes,
-and `wcat show note:<id>` names the `files notes show` command that opens one. `wcat sync` runs `wcat-files sync`
+and `wcat show note:<id>` gives a note's text, the first 2000 characters unless `--max-chars` asks for more. `wcat sync` runs `wcat-files sync`
 when the files CLI is on PATH.
 
 More: [notes on wirecat.dev](https://wirecat.dev/en/docs/files)

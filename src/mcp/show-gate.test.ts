@@ -13,6 +13,7 @@ import { createProgram } from "../program.js"
 import { createMemoServer } from "./server.js"
 
 interface Shown {
+  missing?: { field: string; why: string }[]
   items?: { ref: string; title: string | null; open: { line: string | null } }[]
   error?: { code: string; details?: { permission?: string } }
 }
@@ -134,3 +135,20 @@ it("refuses wcat show of a product, contract, subscription, wallet or transactio
       error: { code: "permission_error", details: { permission: `${group}.show` } },
     })
 }, 30_000)
+
+it("gives an agent a note's text only while the command that reads it is allowed", async () => {
+  const env = await ownerStore()
+  const store = await openStore({ env })
+  const note = await store.notes.addNote({ title: "Dock plan", text: "ZANZI dock budget" })
+  await store.close()
+  const allowed = await shown(env, [note.ref])
+  expect(JSON.stringify(allowed.items)).toContain("ZANZI dock budget")
+  for (const key of ["search.notes", "search"]) {
+    const withheld = await shown(env, [note.ref], [`${key}=deny`])
+    expect(withheld.items?.[0]?.title).toBe("Dock plan")
+    expect(JSON.stringify(withheld)).not.toContain("ZANZI")
+    expect(withheld).toMatchObject({
+      missing: [{ field: "text", why: `${note.ref}: wcat's MCP server denies search.notes` }],
+    })
+  }
+})

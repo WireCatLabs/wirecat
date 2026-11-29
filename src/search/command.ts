@@ -13,7 +13,7 @@ import {
 } from "@wirecat/cli-core"
 import { hitText } from "@wirecat/cli-core/mail"
 import { type Command, InvalidArgumentError } from "commander"
-import { answers, shortenedBy, withStore } from "../answer.js"
+import { answers, readsText, shortenedBy, withStore } from "../answer.js"
 import { APP } from "../app.js"
 import { whoRuns } from "../author.js"
 import { SHELL_OVERRIDES } from "../contract-overrides.js"
@@ -186,7 +186,8 @@ tracker finds issues, projects and comments a tracker CLI such as linear synced;
             crmNotes: crmNotes(store),
           }
         })
-        if (!options.json) {
+        // An answer read as JSON carries all of this in meta.accounts and missing.
+        if (readsText(command, options.json, streams)) {
           for (const { why } of leftOut) streams.diagnostic(`${why}\n`)
           streams.diagnostic(
             `searched: ${answer.accounts.map(({ provider, account }) => `${provider}:${account}`).join(", ") || "nothing"}\n`,
@@ -202,7 +203,10 @@ tracker finds issues, projects and comments a tracker CLI such as linear synced;
         }
         print(
           options.json,
-          shortenedBy(answer.crmNotes, allAnswer(answer, options.limit, options.exact, leftOut)),
+          shortenedBy(
+            answer.crmNotes,
+            allAnswer(answer, options.limit, options.exact, leftOut, options.source !== undefined),
+          ),
           [
             ...answer.items.map((item) => `${"key" in item ? "key  " : ""}${item.kind}  ${item.ref}\n  ${item.text}`),
             ...answer.tasks.map((task) => `task  task:${task.id}  ${task.kind}  ${task.source}`),
@@ -320,11 +324,13 @@ For an agent: read with --compact, one line per hit with its reference. Never wr
           timezone?: string
           json?: boolean
         },
+        command: Command,
       ) => {
         const answer = await withStore(env, (store) => searchNotes(store, env, words.join(" "), options))
-        if (answer.meaning_skipped && !options.json)
-          streams.diagnostic(`Searched by words only: ${answer.meaning_skipped}\n`)
-        for (const { source, reason } of answer.skipped) streams.diagnostic(`${source} not searched: ${reason}\n`)
+        if (readsText(command, options.json, streams)) {
+          if (answer.meaning_skipped) streams.diagnostic(`Searched by words only: ${answer.meaning_skipped}\n`)
+          for (const { source, reason } of answer.skipped) streams.diagnostic(`${source} not searched: ${reason}\n`)
+        }
         const { limit, page, json, ...rest } = options
         print(
           json,
@@ -358,9 +364,9 @@ For an agent: read with --compact, one line per hit with its reference. Never wr
       "\n--json: the list is items, each a person: ref (person:<id>, or contact:<provider>/<id> for one never linked)," +
         " name, identities (provider, account, id, name, username, alias) and aliases; meta.accounts names what was read.",
     )
-    .action(async (words: string[], options: { limit: number; source?: string; json?: boolean }) => {
+    .action(async (words: string[], options: { limit: number; source?: string; json?: boolean }, command: Command) => {
       const found = await withStore(env, (store) => searchPeople(store, env, words, options))
-      if (!options.json)
+      if (readsText(command, options.json, streams))
         streams.diagnostic(
           `searched: ${found.accounts.map(({ provider, account }) => `${provider}:${account}`).join(", ") || "nothing"}\n`,
         )

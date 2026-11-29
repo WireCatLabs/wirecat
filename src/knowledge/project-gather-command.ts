@@ -168,7 +168,7 @@ export const projectGatherCommand = (
         ),
         projectEvidenceText(found, {
           sync: (chat, at) => syncHint(chat, at, env, chosen),
-          showDocument: "wcat notes show",
+          showDocument: "wcat show",
         }),
       )
     })

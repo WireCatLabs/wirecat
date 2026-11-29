@@ -41,7 +41,7 @@ wcat context <person> [options]
 
 ## `wcat show`
 
-what any reference names, and the command that opens it
+what any reference names, and the command that opens it; a note or document with its text
 
 ```sh
 wcat show <ref> [options]
@@ -53,6 +53,7 @@ wcat show <ref> [options]
 
 | Option | What it does |
 |---|---|
+| `--max-chars <n>` | characters of a note's or document's text at most, 1–200000. Default: `2000`. |
 | `--json` | print JSON; --json=ref,title keeps only those fields. |
 
 **Example:** `wcat show chat:max/500/-1001 document:413`, `wcat show note:12 msg:telegram/1/77/42 --json`, `wcat show contract:2 invoice:4 --json`

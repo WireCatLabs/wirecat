@@ -22,7 +22,7 @@
       "path": [
         "show"
       ],
-      "summary": "what any reference names, and the command that opens it",
+      "summary": "what any reference names, and the command that opens it; a note or document with its text",
       "effects": {
         "remote": "none",
         "local": "read"

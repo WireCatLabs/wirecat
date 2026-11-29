@@ -7,6 +7,7 @@ import {
   type Streams,
 } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
+import { type StepDefinition, stepOf } from "@wirecat/cli-base/standards"
 import {
   FETCH,
   markStoreDamaged,
@@ -99,6 +100,35 @@ const text = (run: ImportRun): string =>
       : []),
     ...(run.sourceCheckFailed ? [`memories follow sources not checked: ${run.sourceCheckFailed.reason}`] : []),
   ].join("\n") || "Nothing to sync: the mail CLI brings mail in, and files folders add brings in notes."
+
+const PEOPLE_REVIEW: StepDefinition = {
+  id: "people.review",
+  kind: "command",
+  command: "people review",
+  args: [],
+  why: "{count} new matches of people wait for the owner",
+}
+
+const SOURCE_REVIEW: StepDefinition = {
+  id: "review.memory-sources",
+  kind: "command",
+  command: "review list",
+  args: [{ name: "query", required: true }],
+  why: "{count} memories whose sources changed wait for review",
+}
+
+/** The text's pointers, as steps: an answer read as JSON has no text. */
+const syncSteps = (run: ImportRun) => [
+  ...(run.people?.proposed ? [stepOf(PEOPLE_REVIEW, { values: { count: run.people.proposed } })] : []),
+  ...(run.sourceCheck?.raised
+    ? [
+        stepOf(SOURCE_REVIEW, {
+          args: { query: "kind:memory_source_review" },
+          values: { count: run.sourceCheck.raised },
+        }),
+      ]
+    : []),
+]
 
 const enrichmentLine = (run: EnrichmentReport): string =>
   `enrichment: ${run.enriched} of ${run.sent} records sent${run.provider ? ` to ${run.provider} ${run.model}` : ""}` +
@@ -223,13 +253,16 @@ export const syncCommand = (
     const run: ImportRun = { notes: [], failed: [] }
     let filesEnrichment: EnrichmentReport | undefined
     const startedAt = Date.now()
-    const answer = () =>
-      itemAnswer(run, {
+    const answer = () => {
+      const next = syncSteps(run)
+      return itemAnswer(run, {
+        ...(next.length ? { next } : {}),
         meta: {
           complete: run.failed.length === 0,
           ...(run.failed.length ? { issues: issuesOf(run.failed) } : {}),
         },
       })
+    }
     if (synced.has("notes")) {
       halt()
       const files: FilesSync = await filesSync(env, { embed: options.embed, signal: stop })
