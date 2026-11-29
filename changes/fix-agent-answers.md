@@ -16,10 +16,11 @@
   so an agent opened each note a second time. The first 2000 characters come with the reference; `--max-chars`
   asks for more, and a cut text has a `show.whole` next step that reads all of it. A document's text is marked
   `untrusted`, as its title is.
-- **A command that shows one record takes its reference as `ref` too.** `documents show`, `messages show`,
-  `people show`, `organizations show`, `projects annotations show`, `review show` and the business `show` commands
-  take `--ref`, and `ref` over MCP, as the same value as their own argument, which keeps its name. Agents called
-  `documents show` with `ref` 55 times in one evaluation run.
+- **Over MCP, a command that shows one record takes its reference as `ref` too.** `documents show`,
+  `messages show`, `people show`, `organizations show`, `projects annotations show`, `review show` and the business
+  `show` commands take `ref` as the same value as their own argument, which keeps its name. Agents called
+  `documents show` with `ref` 55 times in one evaluation run. The command line takes the argument, as before.
+  `records show` now takes its `record` over MCP at all; the server left it out.
 - **`wcat sync` names its pointers as next steps.** New people matches give a `people review` step and memories
   whose sources changed a `review list kind:memory_source_review` step, so a JSON answer says what the text says.
 

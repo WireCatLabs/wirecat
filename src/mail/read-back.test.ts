@@ -79,7 +79,6 @@ describe("mail imported into the mail tables reads back through wcat", () => {
     expect(shown.text).toContain("The roadmap review moves to Friday.")
     expect(shown.attachments).toEqual([expect.objectContaining({ name: "minutes.txt", text_cut: true })])
     expect(shown.attachments[0].text).not.toContain("endmark")
-    expect(await run(["messages", "show", "--ref", LOCATOR], env)).toEqual(shown)
     const whole = await run(["messages", "show", LOCATOR, "--full"], env)
     expect(whole.attachments[0].text).toMatch(/endmark$/)
     await expect(run(["messages", "show", "msg:telegram/1/2/3"], env)).rejects.toMatchObject({

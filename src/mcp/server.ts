@@ -6,6 +6,7 @@ import * as v from "valibot"
 import { APP, STORE_CLIENT } from "../app.js"
 import { mcpFailure } from "../failure.js"
 import { readOnly } from "../read-only.js"
+import { refAliased } from "../ref-alias.js"
 import { VERSION } from "../version.js"
 import { commandCatalogue, type ProgramFactory } from "./catalogue.js"
 import { memoLevels, OWNER_PERMISSIONS, refuseUnknownPermissions } from "./permissions.js"
@@ -56,7 +57,7 @@ export const createMemoServer = (
   }
   const commands: Record<string, McpCommand> = {}
   for (const tool of catalogue.tools) {
-    const input = v.strictObject(tool.input.entries)
+    const { input, args: named } = refAliased(catalogue.program, tool.path, v.strictObject(tool.input.entries))
     commands[tool.command] = {
       availability: () => {
         try {
@@ -82,7 +83,7 @@ export const createMemoServer = (
         let result: CallToolResult
         try {
           const current = allowed(tool.path, tool.writes)
-          const run = await catalogue.run(tool.path, v.parse(input, args), current, overrides)
+          const run = await catalogue.run(tool.path, named(v.parse(input, args)), current, overrides)
           result =
             "error" in run
               ? agentResult(mcpErrorResult(run.error))

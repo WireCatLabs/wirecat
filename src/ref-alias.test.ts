@@ -5,14 +5,13 @@ import { Client } from "@modelcontextprotocol/client"
 import { InMemoryTransport } from "@modelcontextprotocol/server"
 import { captureStreams } from "@wirecat/cli-base"
 import { expect, it } from "vitest"
-import { answerOf } from "../test/answer.js"
 import { commandCaller, commandSchema } from "../test/mcp.js"
 import { addFolderNotes } from "../test/notes.js"
 import { createMemoServer, INSTRUCTIONS } from "./mcp/server.js"
 import { createProgram } from "./program.js"
 import { REF_ALIASED } from "./ref-alias.js"
 
-const setUp = async () => {
+const setUp = () => {
   const dir = mkdtempSync(join(tmpdir(), "wcat-ref-alias-"))
   const env: NodeJS.ProcessEnv = {
     ...process.env,
@@ -20,40 +19,47 @@ const setUp = async () => {
     WCAT_CONFIG_DIR: join(dir, "config"),
     WCAT_STATE_DIR: join(dir, "state"),
   }
-  const run = async (...args: string[]) => {
-    const streams = captureStreams()
-    process.exitCode = 0
-    await createProgram({ streams, env, terminal: { present: true } })
-      .exitOverride()
-      .parseAsync(args, { from: "user" })
-    return streams.stdout.join("")
-  }
-  return { env, run }
+  return { env }
 }
 
-const failure = (done: Promise<unknown>) =>
-  done.then(
-    () => undefined,
-    (error: { code?: string; message?: string }) => `${error.code}: ${error.message}`,
-  )
+it("takes ref over MCP for the reference of every command that names it otherwise, and never --ref on the command line", async () => {
+  const { env } = setUp()
+  const program = createProgram({ env, streams: captureStreams() })
 
-it("takes --ref for the reference of every command that names it otherwise, and refuses the two that differ", async () => {
-  const { run } = await setUp()
-  for (const path of REF_ALIASED) {
-    const words = path.split(" ")
-    const positional = await failure(run(...words, "nosuch:1", "--json"))
-    expect(await failure(run(...words, "--ref", "nosuch:1", "--json")), path).toBe(positional)
-    expect(await failure(run(...words, "nosuch:1", "--ref", "nosuch:2")), path).toMatch(/not both/)
-    expect(await failure(run(...words)), path).toMatch(/missing required argument/)
+  const [server, transport] = InMemoryTransport.createLinkedPair()
+  await createMemoServer(env, createProgram).connect(server)
+  const client = new Client({ name: "synthetic-agent", version: "1" })
+  await client.connect(transport)
+  try {
+    const call = await commandCaller(client)
+    for (const path of REF_ALIASED) {
+      const command = path
+        .split(" ")
+        .reduce((at, word) => at.commands.find((one) => one.name() === word) ?? at, program)
+      expect(
+        command.options.map((option) => option.long),
+        path,
+      ).not.toContain("--ref")
+      const name = command.registeredArguments[0]?.name().replaceAll("-", "_") as string
+      const schema = (await commandSchema(client, path)) as { properties: Record<string, unknown> }
+      expect(Object.keys(schema.properties), path).toEqual(expect.arrayContaining([name, "ref"]))
+      const byName = JSON.stringify((await call(path, { [name]: "nosuch:1" })).structuredContent)
+      expect(JSON.stringify((await call(path, { ref: "nosuch:1" })).structuredContent), path).toBe(byName)
+      expect(
+        JSON.stringify((await call(path, { [name]: "nosuch:1", ref: "nosuch:2" })).structuredContent),
+        path,
+      ).toMatch(/not both/)
+      expect(JSON.stringify((await call(path, {})).structuredContent), path).toMatch(/or \\"ref\\" is required/)
+    }
+  } finally {
+    await client.close()
   }
 })
 
-it("opens a document by --ref, and by ref over MCP, as by its own argument", async () => {
-  const { env, run } = await setUp()
+it("opens a document by ref over MCP, as by its own argument", async () => {
+  const { env } = setUp()
   const { notes } = await addFolderNotes(env, { "Shared/brief.md": "Dock budget brief.\n" })
   const ref = notes[0]?.ref as string
-  const byName = answerOf(await run("documents", "show", ref, "--json"))
-  expect(answerOf(await run("documents", "show", "--ref", ref, "--json"))).toEqual(byName)
 
   const [server, transport] = InMemoryTransport.createLinkedPair()
   await createMemoServer(env, createProgram).connect(server)

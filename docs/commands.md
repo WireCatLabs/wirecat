@@ -103,19 +103,18 @@ wcat documents tree [options]
 one document: a part of its text, its tags, the people it names and its meetings
 
 ```sh
-wcat documents show [document] [options]
+wcat documents show <document> [options]
 ```
 
 | Argument | | What it is |
 |---|---|---|
-| `document` | optional | document:<id>, from documents list; give it here or as --ref. |
+| `document` | required | document:<id>, from documents list. |
 
 | Option | What it does |
 |---|---|
 | `--cursor <cursor>` | the character its text starts at: where the last read ended. Default: `0`. |
 | `--max-chars <n>` | characters of text at most, 1–200000. Default: `20000`. |
 | `--json` | print JSON; --json=ref,text keeps only those fields. |
-| `--ref <ref>` | the same as <document>. |
 
 **Example:** `wcat documents show document:12 --cursor 20000 --max-chars 20000 --json`
 
@@ -128,12 +127,12 @@ stored messenger messages and emails
 one stored message or email whole, with optional stored neighbours
 
 ```sh
-wcat messages show [message] [options]
+wcat messages show <message> [options]
 ```
 
 | Argument | | What it is |
 |---|---|---|
-| `message` | optional | the msg:provider/account/chat/message reference a search gives; give it here or as --ref. |
+| `message` | required | the msg:provider/account/chat/message reference a search gives. |
 
 | Option | What it does |
 |---|---|
@@ -142,7 +141,6 @@ wcat messages show [message] [options]
 | `--full` | whole attachment text, not the first 4000 characters of each, and the HTML and AMP versions of the body. |
 | `--trimmed` | each email's own text, without quoted earlier mail or the signature — for an agent's reads. |
 | `--json` | print JSON; --json=id,title keeps only those fields. |
-| `--ref <ref>` | the same as <message>. |
 
 **Example:** `wcat messages show 'msg:email/me%40example.com/thread/42' --before-n 2 --after-n 2`
 
@@ -259,17 +257,16 @@ wcat people check <name> [options]
 one person: their identities by source with the accounts that saw each, merges and open matches
 
 ```sh
-wcat people show [who] [options]
+wcat people show <who> [options]
 ```
 
 | Argument | | What it is |
 |---|---|---|
-| `who` | optional | person:<uid>, or <messenger>:<name or id> of an identity of the person; give it here or as --ref. |
+| `who` | required | person:<uid>, or <messenger>:<name or id> of an identity of the person. |
 
 | Option | What it does |
 |---|---|
 | `--json` | print JSON; --json=id,title keeps only those fields. |
-| `--ref <ref>` | the same as <who>. |
 
 **Example:** `wcat people show person:12`, `wcat people show telegram:Lena --json`
 
@@ -553,17 +550,16 @@ wcat bots list [query] [options]
 one bot: its identities, organization and counts, and every move between it and a person, oldest first
 
 ```sh
-wcat bots show [bot] [options]
+wcat bots show <bot> [options]
 ```
 
 | Argument | | What it is |
 |---|---|---|
-| `bot` | optional | bot:<id> as bots list prints it; give it here or as --ref. |
+| `bot` | required | bot:<id> as bots list prints it. |
 
 | Option | What it does |
 |---|---|
 | `--json` | print JSON; --json=id,title keeps only those fields. |
-| `--ref <ref>` | the same as <bot>. |
 
 **Example:** `wcat bots show bot:3`, `wcat bots show bot:3 --json`
 
@@ -1249,17 +1245,16 @@ wcat organizations delete <organization> [options]
 one organization by its id or organization:<id>, without its relationships, notes and tags
 
 ```sh
-wcat organizations show [organization] [options]
+wcat organizations show <organization> [options]
 ```
 
 | Argument | | What it is |
 |---|---|---|
-| `organization` | optional | its id or organization:<id>; give it here or as --ref. |
+| `organization` | required | its id or organization:<id>. |
 
 | Option | What it does |
 |---|---|
 | `--json` | print JSON; --json=id,title keeps only those fields. |
-| `--ref <ref>` | the same as <organization>. |
 
 **Example:** `wcat organizations show organization:1`
 
@@ -1591,18 +1586,17 @@ selected project aliases, facts and generic links; not a full backup
 read selected project annotations without creating a file; not a full backup
 
 ```sh
-wcat projects annotations show [project] [options]
+wcat projects annotations show <project> [options]
 ```
 
 | Argument | | What it is |
 |---|---|---|
-| `project` | optional | the project's id, key, exact name or alias; give it here or as --ref. |
+| `project` | required | the project's id, key, exact name or alias. |
 
 | Option | What it does |
 |---|---|
 | `--max-read-bytes <bytes>` | source input byte budget, at most 4194304. |
 | `--json` | print the standard JSON answer. |
-| `--ref <ref>` | the same as <project>. |
 
 **Example:** `wcat projects annotations show HRB --max-read-bytes 1048576 --json`
 
@@ -3245,18 +3239,17 @@ wcat pipelines list [query] [options]
 one pipeline's funnel: per stage the open deals or leads in it, how many reached it, and the share that went on to the next stage; then won, lost and the win rate
 
 ```sh
-wcat pipelines show [pipeline] [options]
+wcat pipelines show <pipeline> [options]
 ```
 
 | Argument | | What it is |
 |---|---|---|
-| `pipeline` | optional | pipeline:<id>, or a name only one pipeline has; give it here or as --ref. |
+| `pipeline` | required | pipeline:<id>, or a name only one pipeline has. |
 
 | Option | What it does |
 |---|---|
 | `--since-time <time>` | count only deals or leads made since this day, such as 2026-09-01. |
 | `--json` | print JSON; --json=ref,title keeps only those fields. |
-| `--ref <ref>` | the same as <pipeline>. |
 
 **Returns:** pipeline — id, ref, name, kind, account, external_id, stages, created_at, and 9 more; every field: wcat commands info pipelines show
 
@@ -3856,17 +3849,16 @@ wcat products list [query] [options]
 one product or service with its price, unit, supplier and stock code
 
 ```sh
-wcat products show [product] [options]
+wcat products show <product> [options]
 ```
 
 | Argument | | What it is |
 |---|---|---|
-| `product` | optional | product:<id>; give it here or as --ref. |
+| `product` | required | product:<id>. |
 
 | Option | What it does |
 |---|---|
 | `--json` | print JSON; --json=ref,title keeps only those fields. |
-| `--ref <ref>` | the same as <product>. |
 
 **Example:** `wcat products show product:4`
 
@@ -3951,17 +3943,16 @@ wcat contracts list [query] [options]
 one contract with its dates, renewal and the last day to give notice
 
 ```sh
-wcat contracts show [contract] [options]
+wcat contracts show <contract> [options]
 ```
 
 | Argument | | What it is |
 |---|---|---|
-| `contract` | optional | contract:<id>; give it here or as --ref. |
+| `contract` | required | contract:<id>. |
 
 | Option | What it does |
 |---|---|
 | `--json` | print JSON; --json=ref,title keeps only those fields. |
-| `--ref <ref>` | the same as <contract>. |
 
 **Example:** `wcat contracts show contract:2`
 
@@ -4057,17 +4048,16 @@ wcat subscriptions list [query] [options]
 one subscription with its parties, dates, current price and every price it had
 
 ```sh
-wcat subscriptions show [subscription] [options]
+wcat subscriptions show <subscription> [options]
 ```
 
 | Argument | | What it is |
 |---|---|---|
-| `subscription` | optional | subscription:<id>; give it here or as --ref. |
+| `subscription` | required | subscription:<id>. |
 
 | Option | What it does |
 |---|---|
 | `--json` | print JSON; --json=ref,title keeps only those fields. |
-| `--ref <ref>` | the same as <subscription>. |
 
 **Example:** `wcat subscriptions show subscription:5`
 
@@ -4220,18 +4210,17 @@ wcat wallets list [query] [options]
 one wallet with its balance, and beside it what is pending or proposed and not counted yet; for an imported wallet whose opening balance you have not set, source_says gives the one its source sent
 
 ```sh
-wcat wallets show [wallet] [options]
+wcat wallets show <wallet> [options]
 ```
 
 | Argument | | What it is |
 |---|---|---|
-| `wallet` | optional | wallet:<id>; give it here or as --ref. |
+| `wallet` | required | wallet:<id>. |
 
 | Option | What it does |
 |---|---|
 | `--until-time <time>` | the balance up to and including this day, such as 2026-10-31; today when left out. |
 | `--json` | print JSON; --json=ref,title keeps only those fields. |
-| `--ref <ref>` | the same as <wallet>. |
 
 **Example:** `wcat wallets show wallet:2`, `wcat wallets show wallet:2 --until-time 2026-10-31`
 
@@ -4312,17 +4301,16 @@ wcat transactions list [query] [options]
 one transaction with its wallet, payment, splits and what is not categorized
 
 ```sh
-wcat transactions show [transaction] [options]
+wcat transactions show <transaction> [options]
 ```
 
 | Argument | | What it is |
 |---|---|---|
-| `transaction` | optional | transaction:<id>; give it here or as --ref. |
+| `transaction` | required | transaction:<id>. |
 
 | Option | What it does |
 |---|---|
 | `--json` | print JSON; --json=ref,title keeps only those fields. |
-| `--ref <ref>` | the same as <transaction>. |
 
 **Example:** `wcat transactions show transaction:12`
 
@@ -4577,18 +4565,17 @@ wcat records link <record> <ref> [options]
 one record as its source said it: its fields, the records it names, the records that name it (incoming, the first 100) and the entry made from it
 
 ```sh
-wcat records show [record] [options]
+wcat records show <record> [options]
 ```
 
 | Argument | | What it is |
 |---|---|---|
-| `record` | optional | <type>:<external_id> as the source names it, such as organization:client or custom:quote:Q-7; give it here or as --ref. |
+| `record` | required | <type>:<external_id> as the source names it, such as organization:client or custom:quote:Q-7. |
 
 | Option | What it does |
 |---|---|
 | `--account <account>` | the source, <provider>:<account> as the envelope's source names it, such as sheet:rentals. |
 | `--json` | print JSON; --json=fields,relations,incoming,entity keeps only those fields. |
-| `--ref <ref>` | the same as <record>. |
 
 **Example:** `wcat records show custom:quote:Q-7 --account example-erp:demo`, `wcat records show organization:client --account sheet:rentals --json`
 
@@ -5053,12 +5040,12 @@ wcat review list [query] [options]
 one proposal with its titles, signals and the text around each piece of evidence; a memory_source_review also shows each source as it was cited and as it is now, and the command for each decision
 
 ```sh
-wcat review show [id] [options]
+wcat review show <id> [options]
 ```
 
 | Argument | | What it is |
 |---|---|---|
-| `id` | optional | the proposal's id, as review lists it: 17070, fact:512, memory:88, link:17, payment:4, close:Q-15; give it here or as --ref. |
+| `id` | required | the proposal's id, as review lists it: 17070, fact:512, memory:88, link:17, payment:4, close:Q-15. |
 
 | Option | What it does |
 |---|---|
@@ -5067,7 +5054,6 @@ wcat review show [id] [options]
 | `--before-n <n>` | messages or document paragraphs before the evidence, at most 5. Default: `2`. |
 | `--after-n <n>` | messages or document paragraphs after the evidence, at most 5. Default: `2`. |
 | `--compact` | one line, as review prints it. |
-| `--ref <ref>` | the same as <id>. |
 
 **Example:** `wcat review show 17079`, `wcat review show 17080 --brief --json`
 
@@ -5251,7 +5237,7 @@ wcat review mail [query] [options]
 
 **Returns:** message summary — ref, chat_id, timestamp, sender_name, sender_is_me, outgoing, text, attachments, and 4 more; every field: wcat commands info review mail
 
-**Next usually:** `wcat messages show [message]`
+**Next usually:** `wcat messages show <message>`
 
 **Example:** `wcat review mail --holder mail-triage --source email:work --json`, `wcat review mail --unanswered 1d --source email:personal`, `wcat review mail 'date>2h' --source email:me@example.com`
 
@@ -6105,7 +6091,7 @@ wcat search messages <query> [options]
 
 **Returns:** message hit — ref, timestamp, sender_name, sender_is_me, chat_title, excerpt, matched_in, score, and 9 more; every field: wcat commands info search messages
 
-**Next usually:** `wcat messages show [message]`
+**Next usually:** `wcat messages show <message>`
 
 **Example:** `wcat search messages 'friday meeting has:voice'`
 
@@ -6134,7 +6120,7 @@ wcat search mail <query> [options]
 
 **Returns:** message hit — ref, timestamp, sender_name, sender_is_me, chat_title, excerpt, matched_in, score, and 9 more; every field: wcat commands info search mail
 
-**Next usually:** `wcat messages show [message]`
+**Next usually:** `wcat messages show <message>`
 
 **Example:** `wcat search mail 'mailbox:important budget' --source email:me@example.com`
 
