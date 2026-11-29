@@ -6089,7 +6089,7 @@ wcat search messages <query> [options]
 | `--brief` | each message as reference, time, sender and excerpt only. |
 | `--full` | each message with its whole text; --json still gives the excerpt. |
 
-**Returns:** message hit — ref, timestamp, sender_name, sender_is_me, chat_title, excerpt, matched_in, score, and 9 more; every field: wcat commands info search messages
+**Returns:** message hit — ref, timestamp, sender_name, sender_is_me, chat_title, excerpt, matched_in, score, and 10 more; every field: wcat commands info search messages
 
 **Next usually:** `wcat messages show <message>`
 
@@ -6118,7 +6118,7 @@ wcat search mail <query> [options]
 | `--source <accounts>` | the mailboxes to search (default: every one): email:<address>, email or group:<name>. |
 | `--plain-order` | best first by the words alone, without moving mail from suspicious senders down. |
 
-**Returns:** message hit — ref, timestamp, sender_name, sender_is_me, chat_title, excerpt, matched_in, score, and 9 more; every field: wcat commands info search mail
+**Returns:** message hit — ref, timestamp, sender_name, sender_is_me, chat_title, excerpt, matched_in, score, and 10 more; every field: wcat commands info search mail
 
 **Next usually:** `wcat messages show <message>`
 
