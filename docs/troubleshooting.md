@@ -25,8 +25,9 @@ see on the screen in the list, then follow its steps. If nothing helps, give you
 ## `wcat: command not found`
 
 wcat is not installed, or the terminal was opened before you installed it. Close the terminal, open a
-new one and run `wcat --help`. If it still fails, install wcat again:
-`npm install -g @wirecat/wirecat` ([installation](installation.md)).
+new one and run `wcat --help`. With pnpm, `wcat` appears after the first start of a WireCat tool: run
+`wcat-wirecat --help` once. If it still fails, install wcat again: `pnpm add -g @wirecat/wirecat`
+([installation](installation.md)).
 
 ## A note or file does not appear in search
 
@@ -88,7 +89,7 @@ when it refuses.
 | `source.unsupported` | No reader takes this kind of file or page | Save it as PDF, Word or plain text and add that file |
 | `source.no-text` | The file, page or pasted text holds no text | Add a file that holds text, or paste the text with `files sources add -` |
 | `source.unreadable` | The reader could not read it: damaged or locked | Open it, save it again or as PDF or plain text, and add that |
-| `source.engine-missing` | The reader for this kind of file is not installed | Reinstall wcat: `npm install -g @wirecat/wirecat` |
+| `source.engine-missing` | The reader for this kind of file is not installed | Reinstall wcat: `pnpm add -g @wirecat/wirecat` |
 | `source.too-large` | Over 10 GiB (`MESSAGING_ATTACHMENT_MAX_MIB`), or larger than its reader reads | Add a smaller part, or save only its text and add that |
 | `source.url-refused` | Not an `http` or `https` address on the public internet: `localhost`, a home network address, a `file:` link, a link with a user name or password, or a redirect from `https` to plain `http` | Give the address of a public page |
 | `source.url-status` | The site answered with an error, such as 404 | Check the address in a browser; if it opens only for you, save the page as a file and add it |

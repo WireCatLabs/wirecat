@@ -14,7 +14,7 @@ lists the steps for each provider, such as the IMAP setting and the app password
 which you can revoke at any time).
 
 ```sh
-npm install -g @wirecat/mail-cli
+pnpm add -g @wirecat/mail-cli
 mail personal session start --address me@example.com
 mail personal sync
 mail personal status

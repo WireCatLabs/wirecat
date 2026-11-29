@@ -102,14 +102,14 @@ Graphiti, Cognee), or a hosted memory service for a product you build.
 Paste this into your agent:
 
 ```text prompt
-Install wcat with npm install -g @wirecat/wirecat and wcat skill install --for all. Then help me add a folder of notes I choose, import it, and search it for a word I give you with the source of each result.
+Install wcat with pnpm add -g @wirecat/wirecat and wcat-wirecat skill install --for all. Then help me add a folder of notes I choose, import it, and search it for a word I give you with the source of each result.
 ```
 
 Or in a terminal. Replace `/path/to/notes` with a folder on your computer:
 
 ```sh
-npm install -g @wirecat/wirecat
-wcat skill install --for all       # puts wcat's skill where your agents read it
+pnpm add -g @wirecat/wirecat       # or: npm install -g @wirecat/wirecat
+wcat-wirecat skill install --for all  # the agent skill; this first start also adds `wcat`
 files folders add /path/to/notes    # Obsidian format when it is a vault
 wcat sync --only notes             # reads the notes, their links and tags
 wcat search notes budget

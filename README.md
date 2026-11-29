@@ -48,18 +48,17 @@ is missing, so this search used words only. `--json` returns structured results 
 You need Node.js 22.16+ or 24+ (not 23). wcat is tested on Linux; macOS and Windows are not tested yet.
 
 ```sh
-npm install -g @wirecat/wirecat
-wcat skill install --for all      # puts wcat's skill where your agents read it
-npm install -g @wirecat/files-cli  # notes and documents come from the files CLI
+pnpm add -g @wirecat/wirecat @wirecat/files-cli  # files brings in notes and documents
+wcat-wirecat skill install --for all              # the agent skill; this first start also adds `wcat`
 files folders add /path/to/notes   # your notes folder; Obsidian format when it is a vault
 wcat sync                          # runs files sync, embeds stored mail, links people; run again after edits
 wcat search notes "budget"
 ```
 
-A global install does not install the agent skill; run `wcat skill install --for all` above.
-npm 11.17 and later warn about install scripts not covered by `allowScripts`; with npm 11 the scripts still run.
-npm 12 blocks them instead. Run the `npm install -g --allow-scripts=…` command npm prints under the warning;
-it allows only the packages it names, once. On Windows, open a new terminal if `wcat` is not found.
+pnpm keeps one copy of each package for all WireCat tools. npm works too:
+`npm install -g @wirecat/wirecat @wirecat/files-cli`. A global install does not install the agent skill, and pnpm
+does not run wcat's install script, so the second line does both. On Windows, open a new terminal if `wcat` is not
+found.
 
 That is all notes need. wcat runs `wcat-files sync` itself when the files CLI is installed. Then add more context:
 
@@ -73,8 +72,8 @@ That is all notes need. wcat runs `wcat-files sync` itself when the files CLI is
 - **Your agent:** `wcat skill install --for all` puts wcat's skill where Claude Code, Codex and Gemini CLI read
   it; `wcat skill show` prints it.
 
-Or ask your agent: "Help me install wcat with `npm install -g @wirecat/wirecat` and
-`wcat skill install --for all`, read `wcat --help`, then help me connect a notes folder I choose with the files CLI."
+Or ask your agent: "Help me install wcat with `pnpm add -g @wirecat/wirecat @wirecat/files-cli` and
+`wcat-wirecat skill install --for all`, read `wcat --help`, then help me connect a notes folder I choose with the files CLI."
 
 More: [installation](https://github.com/WireCatLabs/wirecat/blob/main/docs/installation.md) ·
 [install wcat on wirecat.dev](https://wirecat.dev/en/docs/wcat/installation)
@@ -335,7 +334,7 @@ More: [search](https://github.com/WireCatLabs/wirecat/blob/main/docs/search.md)
 
 - **Searched by words only:** the local meaning model is not downloaded. Install it through tg, max or wa;
   they share the model folder. Without it, word search still works ([search by meaning](docs/search.md)).
-- **`wcat sync --only notes` fails with `files.not-installed`:** install the files CLI, `npm install -g @wirecat/files-cli`.
+- **`wcat sync --only notes` fails with `files.not-installed`:** install the files CLI, `pnpm add -g @wirecat/files-cli`.
 - **A name is refused:** two people share it; use one of the ids it lists.
 - **`wcat answers create` asks for a scope:** add `--all`, or `--source`.
 - **An empty search:** the store holds nothing that matches — not proof that it never happened. Try the
