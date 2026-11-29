@@ -10,6 +10,7 @@ import {
   type MessageStore,
   openStore,
   renderAnswer,
+  resolveOutput,
   rootOf,
   sealed,
 } from "@wirecat/cli-core"
@@ -19,6 +20,7 @@ import { decisionPolicy } from "./config.js"
 import { snakeKeys } from "./output.js"
 import { rowOf, sectionRowOf } from "./rows.js"
 import { crmNotes } from "./store/crm-viewer.js"
+import { terminalOf } from "./terminal.js"
 
 export const itemAnswer = <T>(value: T, extra?: Parameters<typeof itemOf>[1]) => itemOf(snakeKeys(value), extra)
 
@@ -88,6 +90,17 @@ const compactView = (command: Command, full: boolean) => (kept: Body) => {
   )
 }
 
+/**
+ * cli-core's rule for every CLI: `--json`, or a pipe, gets JSON; a person at a terminal gets text. wcat's terminal is
+ * the one `createProgram` was handed, so a test stands for either.
+ */
+export const formatOf = (command: Command, json: boolean | undefined, streams: Streams) =>
+  resolveOutput({ json: json === true, tty: terminalOf(command).present, streams }).format
+
+/** A person reads this run's answer as text, so notes about the search may go to stderr beside it. */
+export const readsText = (command: Command, json: boolean | undefined, streams: Streams) =>
+  command.optsWithGlobals<{ compact?: boolean }>().compact !== true && formatOf(command, json, streams) === "pretty"
+
 /** The answer is judged by the command that ran — whether it may be partial — so the root remembers it. */
 export const trackAnswers = (program: Command): void => {
   currentRun()
@@ -108,19 +121,19 @@ export const trackAnswers = (program: Command): void => {
 }
 
 /**
- * Prints answers through cli-core's renderer: the whole envelope for `--json`, one line per item for `--compact`,
- * otherwise `text`, or plain lines where a command has no text view.
+ * Prints answers through cli-core's renderer: the whole envelope for `--json` or a pipe, one line per item for
+ * `--compact`, otherwise `text`, or plain lines where a command has no text view.
  */
 export const answers = (program: Command, streams: Streams, env: NodeJS.ProcessEnv) => {
   const print = (json: boolean | undefined, body: Body, text?: string, asked?: boolean): void => {
-    const format = json ? "json" : "pretty"
     const root = rootOf(program)
     const leaf = running.get(root) ?? root
     const { compact = asked, full } = leaf.optsWithGlobals<{ compact?: boolean; full?: boolean }>()
-    const renderer = createRenderer({ format, color: false, streams })
-    for (const note of noted.get(body) ?? []) renderer.note(note)
     // In compact form the next steps are # lines on stdout; printing them again on stderr would say them twice.
     const drawn = compact === true && !json
+    const format = drawn ? "pretty" : formatOf(leaf, json, streams)
+    const renderer = createRenderer({ format, color: false, streams })
+    for (const note of noted.get(body) ?? []) renderer.note(note)
     renderAnswer(
       leaf,
       { renderer: drawn ? { ...renderer, note: () => undefined } : renderer, format, streams },

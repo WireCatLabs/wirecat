@@ -563,7 +563,7 @@ describe("wcat people scan", () => {
     expect(synced.people).toEqual({ merged: 0, proposed: 0, skipped: 0 })
   })
 
-  it("points wcat sync's text at people review", async () => {
+  it("points wcat sync at people review, in its text and as a next step", async () => {
     const store = await openStore({ env })
     await store.people.savePeople({ provider: "bitrix24", account: "acme" }, [
       { id: "c1", name: "Kai B", phone: "+7 900 555-00-00" },
@@ -573,7 +573,19 @@ describe("wcat people scan", () => {
     ])
     await store.close()
 
-    expect(await raw({}, NOBODY, "sync", "--only", "people")).toContain("wcat people review")
+    expect(JSON.parse(await raw({}, NOBODY, "sync", "--only", "people")).next).toEqual([
+      expect.objectContaining({ step: "people.review", command: "people review" }),
+    ])
+
+    const again = await openStore({ env })
+    await again.people.savePeople({ provider: "bitrix24", account: "acme" }, [
+      { id: "c3", name: "Ana B", phone: "+7 900 555-11-11" },
+    ])
+    await again.people.savePeople({ provider: "amocrm", account: "acme" }, [
+      { id: "c4", name: "Ana C", phone: "+79005551111" },
+    ])
+    await again.close()
+    expect(await raw({}, OWNER, "sync", "--only", "people")).toContain("wcat people review")
   })
 })
 

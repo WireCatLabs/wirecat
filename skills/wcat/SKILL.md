@@ -29,7 +29,7 @@ wcat reads the local store tg and max write, plus the owner's notes and imported
    are coverage, not absence.
 3. Read the dates: a later message can replace an earlier one, and a suggestion is not a decision.
 4. Cite each record by its reference exactly as printed (`msg:…`, `note:…`, `document:…`, `meeting:…`).
-   A line cut short opens with `wcat show <ref>`, which names the command that reads it whole.
+   A line cut short opens with `wcat show <ref>`: a note's text, or the command that reads it.
 
 A client, person or deal: a ref from `wcat search people <name>` or `wcat deals list`, then topic `search`.
 A project: `wcat projects context <key>`, then `wcat projects status <key> --compact`. One kind only:
