@@ -34,7 +34,7 @@ export const meetings: readonly SharedContractOverride[] = [
   {
     command: ["meetings", "list"],
     field: "description",
-    before: "meetings, newest first: the service's and the stored ones, kept in the store",
+    before: "meetings, newest first: the stored ones and the service's, which it never stores",
     after: "meetings, calls and calendar events of every account as one row per real meeting, latest start first",
     reason: REASON,
   },
@@ -188,8 +188,7 @@ export const meetings: readonly SharedContractOverride[] = [
     before: [
       {
         flags: "--backend <archive|server|both>",
-        description:
-          "where to read: the store (archive), the service (server), or both, kept in the store (default: both)",
+        description: "where to read: the store (archive), the service (server), or both, never stored (default: both)",
         takes_value: true,
         mandatory: false,
       },
@@ -309,8 +308,7 @@ export const meetings: readonly SharedContractOverride[] = [
     before: [
       {
         flags: "--backend <archive|server|both>",
-        description:
-          "where to read: the store (archive), the service (server), or both, kept in the store (default: both)",
+        description: "where to read: the store (archive), the service (server), or both, never stored (default: both)",
         takes_value: true,
         mandatory: false,
       },
