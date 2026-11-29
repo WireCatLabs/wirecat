@@ -59,11 +59,11 @@ wcat-wirecat skill install --for all   # the agent skill; this first start also 
 ```
 
 pnpm keeps one copy of each package for all WireCat tools. It installs only versions published at least a day ago,
-and `minimumReleaseAgeExclude` lifts that wait for WireCat's own packages. pnpm does not run install scripts, and the
-`wcat` command is written by the first start of `wcat-wirecat` or of any other WireCat tool. npm and Bun work too:
-`npm install -g @wirecat/wirecat` or `bun add -g @wirecat/wirecat`, then the same second line. npm 11.17 and later
-warn that wcat's install script is not covered by `allowScripts`. The warning is harmless: npm 11 still runs it, and
-the second line does what it does. On Windows, open a new terminal if `wcat` is not found.
+and `minimumReleaseAgeExclude` lifts that wait for WireCat's own packages. wcat has no install script, so the install
+adds only `wcat-wirecat`. The `wcat` command is written by the first command of `wcat-wirecat` or of any other
+WireCat tool; `--version` alone does not count, it answers without starting the tool. npm and Bun work too:
+`npm install -g @wirecat/wirecat` or `bun add -g @wirecat/wirecat`, then the same second line. On Windows, open a new
+terminal if `wcat` is not found.
 
 To try it without installing (Node.js still runs it):
 
@@ -112,8 +112,7 @@ WhatsApp, and [mail](mail.md) for email. wcat searches them as soon as they are 
 
 **Your agent's skill.** `wcat skill install --for all` puts wcat's skill where Claude Code
 (`~/.claude/skills/wcat/`) and Codex or Gemini CLI (`~/.agents/skills/wcat/`) read it; `--for claude` or
-`--for agents` installs it for one. `wcat skill show` prints it. A global npm install does the same only when
-`WCAT_INSTALL_AGENT` names where: `all`, `claude`, `codex`, `cursor` or `gemini`; unset or `none`, it installs no skill.
+`--for agents` installs it for one. `wcat skill show` prints it. Installing the package does not install the skill.
 
 ## Windows
 

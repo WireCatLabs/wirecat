@@ -19,3 +19,9 @@ it("builds the shipped WireCat manifest from wcat's own commands, identity and p
   expect(WCAT.permissionOf?.(["facts", "remove"])).toBe("facts.remove")
   expect(WCAT.permissionOf?.([])).toBeNull()
 })
+
+// pnpm 10 and later and npm 12 skip a package's install scripts unless the owner approves them, and warn.
+it("declares no install script, so a global install runs nothing and warns about nothing", () => {
+  const { scripts } = JSON.parse(readFileSync(new URL("package.json", root), "utf8"))
+  expect(Object.keys(scripts).filter((name) => /^(pre|post)?install$/.test(name))).toEqual([])
+})

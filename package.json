@@ -22,7 +22,6 @@
     "contracts/wirecat.json",
     "scenarios",
     "skills",
-    "install",
     "README.md",
     "LICENSE",
     "THIRD_PARTY_NOTICES"
@@ -38,7 +37,6 @@
     "lint:commands": "node --experimental-strip-types scripts/sandboxed.ts cli-dev lint --cli dist/bin/wcat-wirecat.js --budget 32",
     "release:check": "cli-dev changelog level && pnpm lint && pnpm typecheck && pnpm test && pnpm build && node --experimental-strip-types scripts/commands.ts --check && pnpm lint:commands && pnpm secrets:scan",
     "prepare": "lefthook install || true",
-    "postinstall": "node install/postinstall.mjs",
     "secrets:scan": "gitleaks git --no-banner --redact .",
     "prepublishOnly": "pnpm build",
     "standards:check": "node config/wirecat/check.mjs",
