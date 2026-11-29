@@ -159,5 +159,5 @@ notes, people (`context`), organizations, projects, tasks, facts, memories, mess
 pipelines, products, contracts, subscriptions, wallets, transactions and events (`events.show`).
 
 Supported commands stay visible with their current availability. Saved permission changes take effect
-on existing connections too. `wcat mcp serve --permission notes.edit=deny` tightens one key for that server
+on existing connections too. `wcat mcp serve --permission memories.add=deny` tightens one key for that server
 without changing the file; an override that loosens any saved key is refused.

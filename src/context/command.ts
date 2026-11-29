@@ -132,7 +132,7 @@ export const contextText = ({
     "",
     "",
     ...(notes.about.length === 0
-      ? ["Note about them  none — wcat notes links add <identity> <path>"]
+      ? ["Note about them  none — files notes links add <identity> <path>"]
       : ["Notes about them", ...notes.about.map(noteLine)]),
     ...(notes.linking.length === 0 ? [] : ["Notes linking them", ...notes.linking.map(noteLine)]),
     ...(notes.throughNotes.length === 0

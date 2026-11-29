@@ -44,7 +44,7 @@ export const configCommand = (program: Command, streams: Streams, env: NodeJS.Pr
 
   annotate(config.command("unset"), { effects: LOCAL_WRITE })
     .description("remove one setting from the config file, even one wcat does not know")
-    .argument("<key>", "the setting's dotted path, as wcat doctor names it, e.g. permissions.notes.edit")
+    .argument("<key>", "the setting's dotted path, as wcat doctor names it, e.g. permissions.memories.add")
     .option("--json", "print JSON; --json=id,title keeps only those fields")
     .addHelpText(
       "after",

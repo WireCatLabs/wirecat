@@ -23,17 +23,17 @@ wcat uses cli-core's shared MCP surface. It lists three tools:
 
 | Tool | What it does |
 |---|---|
-| `memo_tools_search` | Find commands by words and inspect their arguments and answer shape; no query lists the full catalogue with current availability |
-| `memo_read` | Run a reading command by its CLI path |
-| `memo_write` | Run a writing command by its CLI path; permissions are checked before execution |
+| `wcat_tools_search` | Find commands by words and inspect their arguments and answer shape; no query lists the full catalogue with current availability |
+| `wcat_read` | Run a reading command by its CLI path |
+| `wcat_write` | Run a writing command by its CLI path; permissions are checked before execution |
 
-For example, find a note reader with `memo_tools_search {"query":"notes show"}`, then call
-`memo_read {"command":"notes show","arguments":{"note":"note:12"}}`.
+For example, find a message reader with `wcat_tools_search {"query":"messages show"}`, then call
+`wcat_read {"command":"messages show","arguments":{"message":"msg:telegram/1/77/42"}}`.
 Arguments use the CLI's positional names and snake_case options. Unknown arguments are refused.
 The commands run the CLI itself in-process, using the same services, answers and errors.
 
 Set `permissions` in wcat's [configuration](configuration.md#permissions) to limit what an app can do.
-A dotted command path is a key, such as `notes.edit`; a parent key such as `notes` covers its commands.
+A dotted command path is a key, such as `memories.add`; a parent key such as `memories` covers its commands.
 `deny` marks a command unavailable in discovery, `readonly` permits reads, and `ask` or `allow` permits writes. Over MCP, `ask` runs
 without a terminal question; approval prompts depend on the client app. Writes without a saved level use `ask`.
 Commands that change source folders need `mcp.authority`, which defaults to `deny`.
@@ -47,7 +47,7 @@ events, CRM, business data and tracker issues. A transcript hit's `next` step op
 `search.meetings` or `meetings.passage` is `deny` or `ask`, search all leaves meetings out and says so in `missing`: a
 hit the agent may not open unasked is not handed to it.
 
-`wcat mcp serve --permission notes.edit=deny` makes a saved permission stricter for one server; repeat the option
+`wcat mcp serve --permission memories.add=deny` makes a saved permission stricter for one server; repeat the option
 for more keys. It cannot loosen the saved permissions, including more specific keys.
 `WCAT_READ_ONLY=1` marks every writing command unavailable and refuses writes on an existing connection.
 Discovery retains blocked commands with current `availability` and the reason, as cli-core does.
@@ -62,7 +62,7 @@ the lock fails closed. These commands run under it:
 | reads | `context`, `show`, `messages show`, `search all`, `messages`, `mail`, `notes` and `people` |
 | groups | `groups list`; `groups add`, `remove` and `move` are refused |
 | CRM | every `deals` and `leads` command, every `organizations` command, `pipelines list` and `pipelines show` |
-| people and notes | `people list`, `people add`, `notes list`, `notes show` |
+| people | `people list`, `people add` |
 | your own | every `memories`, `facts`, `actions`, `review` and `tasks` command; `projects list`, `add`, `context`, `status` and `key-documents` |
 | labels and links | `tags add`, `tags remove`, `relationships list`, `relationships add`, `relationships roles list` |
 | server | `mcp serve` |

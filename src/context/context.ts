@@ -275,7 +275,7 @@ const withNotesAndTasks = async (
   if ((await store.notes.folders()).length + (await store.notes.documentsAccounts()).length === 0)
     notRead.push({
       source: "notes",
-      reason: "no folder of notes — wcat folders add <path>, then wcat sync --only notes",
+      reason: "no folder of notes — files folders add <path>, then files sync",
     })
   if (!messages.person.identities.some((identity) => identity.provider === "email"))
     notRead.push({
