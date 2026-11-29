@@ -4,6 +4,19 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.0.0 — 29.11.2026
+
+### Fixed
+
+- **A global install runs no install script.** pnpm 10 and later answered `pnpm add -g @wirecat/wirecat` with
+  "Ignored build scripts … Run pnpm approve-builds -g", and npm 12 blocks the script with a warning. The script
+  only wrote the `wcat` command and, when asked, the agent skill. `wcat-wirecat skill install --for all` does both,
+  as the install steps already said.
+
+### Removed
+
+- **`WCAT_INSTALL_AGENT`.** It asked the install script for the agent skill; `wcat skill install --for all` installs it.
+
 ## 2.0.0 — 29.11.2026
 
 ### Added
