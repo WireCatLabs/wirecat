@@ -155,6 +155,8 @@ export const commandCatalogue = (env: NodeJS.ProcessEnv, createProgram: ProgramF
     authority,
     keyOf,
     program,
+    /** The entity a command declares it answers with, which decides whether an agent's read of it goes out lean. */
+    entityOf: (path: readonly string[]) => byPath.get(keyOf(path))?.output?.entity,
     run: async (
       path: readonly string[],
       input: Record<string, unknown>,

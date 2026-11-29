@@ -16,11 +16,16 @@
   so an agent opened each note a second time. The first 2000 characters come with the reference; `--max-chars`
   asks for more, and a cut text has a `show.whole` next step that reads all of it. A document's text is marked
   `untrusted`, as its title is.
+- **A command that shows one record takes its reference as `ref` too.** `documents show`, `messages show`,
+  `people show`, `organizations show`, `projects annotations show`, `review show` and the business `show` commands
+  take `--ref`, and `ref` over MCP, as the same value as their own argument, which keeps its name. Agents called
+  `documents show` with `ref` 55 times in one evaluation run.
 - **`wcat sync` names its pointers as next steps.** New people matches give a `people review` step and memories
   whose sources changed a `review list kind:memory_source_review` step, so a JSON answer says what the text says.
 
 ### Fixed
 
-- **The MCP server tells an agent to open a note with `show`.** Its instructions named `notes show`, which wcat no
-  longer has. The server now answers through the same function as cli-core's servers, so each next step is judged
-  safe to run or not by the command it names.
+- **The MCP server tells an agent to open a note with `show`, and names each argument.** Its instructions named
+  `notes show`, which wcat no longer has, and no argument names. The server now answers through cli-core's
+  `answered`: each next step is judged by the command it names, and a read of records (messages, notes, documents,
+  deals…) goes out without its empty fields, as every cli-core server answers.
