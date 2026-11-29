@@ -177,7 +177,7 @@ const storedKeysOf = async (store: MessageStore, env: NodeJS.ProcessEnv, value: 
 const noStoredAccount = (value: string) =>
   new CliError(
     "not_found",
-    `${value} names no stored account; notes written with wcat notes add belong to none — name a notes folder ` +
+    `${value} names no stored account; notes written with files notes add belong to none — name a notes folder ` +
       "(notes:<id>), a mailbox or a messenger account",
   )
 

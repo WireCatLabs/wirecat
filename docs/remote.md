@@ -61,7 +61,7 @@ wcat mcp server status   # running, port, connector address, the current login c
 wcat mcp server stop     # stops only a server that `mcp server start` started
 ```
 
-The code is kept beside the token file (`mcp-http/memo.lock`, mode 600) and renews every ten minutes; a server
+The code is kept beside the token file (`mcp-http/wcat.lock`, mode 600) and renews every ten minutes; a server
 started this way does not write it to its log. WireCat Desktop shows the same status under Tools → wcat → MCP server.
 
 ## Connect the app
@@ -72,7 +72,7 @@ enter the current code printed in your terminal. A successful login issues a tok
 wcat prints a new code for the next connection. Keep these codes out of messages and public logs.
 
 Ask the app to discover wcat's commands and search for a known synthetic or non-private note.
-It should offer `memo_tools_search`, `memo_read` and `memo_write`. Open a returned source before
+It should offer `wcat_tools_search`, `wcat_read` and `wcat_write`. Open a returned source before
 using it as evidence. An app that cannot read the results should report that limit.
 
 The tunnel and the app are installed separately from wcat.
@@ -85,7 +85,7 @@ through the same server. n8n has no file on your computer to name, so it gives t
 In n8n, add an MCP Client node. Set **Server Transport** to HTTP Streamable and **MCP Endpoint URL** to the
 connector address. Choose OAuth2 with **Use Dynamic Client Registration** on, and type the current login code on
 the page that opens ([n8n's MCP credential](https://docs.n8n.io/integrations/builtin/credentials/mcp/)). Then call
-the `memo_write` tool with the command and its arguments; `input` holds the envelope:
+the `wcat_write` tool with the command and its arguments; `input` holds the envelope:
 
 ```json
 {
@@ -149,7 +149,7 @@ wcat mcp revoke --json
 
 Revocation also affects a running server: existing tokens stop working and apps must log in again.
 It does not disconnect a messenger or remove notes and mail. Token hashes and client registrations
-live under wcat's state folder in `mcp-http/memo.json`; raw tokens are not stored there. Revocation
+live under wcat's state folder in `mcp-http/wcat.json`; raw tokens are not stored there. Revocation
 uses that state folder, so run it with the same environment as the server.
 
 ## If connection fails

@@ -183,7 +183,7 @@ export const REASONS: ErrorReason[] = defineReasons([
   {
     reason: "folder.unbound",
     code: "configuration_error",
-    message: "the notes folder {path} has no folder id; wcat folders add or wcat folders update gives it one",
+    message: "the notes folder {path} has no folder id; files folders add or files folders update gives it one",
     details: ["path"],
   },
   { reason: "folder.not-found", code: "not_found", message: "the store has no such folder of notes", details: [] },
@@ -202,7 +202,7 @@ export const REASONS: ErrorReason[] = defineReasons([
   {
     reason: "notes.folder-missing",
     code: "not_found",
-    message: "the notes folder {path} is missing — connect its disk; if it moved, wcat folders update <id> <new path>",
+    message: "the notes folder {path} is missing — connect its disk; if it moved, files folders update <id> <new path>",
     details: ["path"],
   },
   {
@@ -294,7 +294,7 @@ export const REASONS: ErrorReason[] = defineReasons([
   {
     reason: "reader.none-chosen",
     code: "configuration_error",
-    message: "no reader is chosen for sources; the owner picks one with wcat sources readers set <reader>",
+    message: "no reader is chosen for sources; the owner picks one with files sources readers set <reader>",
     details: ["readers"],
   },
   {
@@ -312,7 +312,7 @@ export const REASONS: ErrorReason[] = defineReasons([
   {
     reason: "reader.unavailable",
     code: "configuration_error",
-    message: "the chosen reader cannot read now; wcat sources readers says why and what fixes it",
+    message: "the chosen reader cannot read now; files sources readers list says why and what fixes it",
     details: [],
   },
   {
@@ -325,7 +325,7 @@ export const REASONS: ErrorReason[] = defineReasons([
   {
     reason: "reader.model-missing",
     code: "configuration_error",
-    message: "the reader needs a model the owner names; wcat sources readers set <reader> --model <model>",
+    message: "the reader needs a model the owner names; files sources readers set <reader> --model <model>",
     details: [],
   },
   {

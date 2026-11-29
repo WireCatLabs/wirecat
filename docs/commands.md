@@ -6613,7 +6613,7 @@ wcat config unset <key> [options]
 
 | Argument | | What it is |
 |---|---|---|
-| `key` | required | the setting's dotted path, as wcat doctor names it, e.g. permissions.notes.edit. |
+| `key` | required | the setting's dotted path, as wcat doctor names it, e.g. permissions.memories.add. |
 
 | Option | What it does |
 |---|---|

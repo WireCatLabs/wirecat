@@ -167,7 +167,7 @@ wcat search all 'budget'
 ```
 
 Mail sent to many — newsletters, notices, mailing lists, anything with a List-Id, List-Unsubscribe or
-`Precedence: bulk` header — is in the mailbox `bulk` (`memo:bulk`), so `NOT mailbox:bulk` leaves it out when it
+`Precedence: bulk` header — is in the mailbox `bulk` (`wcat:bulk`), so `NOT mailbox:bulk` leaves it out when it
 crowds a search. It is not left out by default: bills, bookings and other notices from companies carry the same
 headers. `--source email:<address>` names one mailbox; `--source email:a@example.com,email:b@example.com` searches
 both.
