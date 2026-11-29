@@ -4,8 +4,8 @@ Install wcat in a few minutes and check that it runs. Installing logs in nowhere
 reads none of your notes or mail. wcat reads a folder only after you add it and run `wcat sync`, and syncing on a
 timer is a separate step that you turn on with `wcat jobs start`.
 
-You need Node.js, the program that runs wcat, on Linux. npm downloads the package **`@wirecat/wirecat`** and puts
-the **`wcat`** command on your computer. A skill, a short set of instructions, then tells your AI agent how to use
+You need Node.js, the program that runs wcat, on Linux. pnpm or npm downloads the package **`@wirecat/wirecat`** and
+puts the **`wcat`** command on your computer. A skill, a short set of instructions, then tells your AI agent how to use
 wcat. wcat keeps text in the local store, one database file on your computer that it shares with
 [tg](https://github.com/WireCatLabs/tg-cli), [max](https://github.com/WireCatLabs/max-cli) and the other WireCat
 tools.
@@ -25,7 +25,7 @@ tools.
 
 ## What it needs
 
-- **Node.js 22.16+ (the 22.x line) or 24+**, with npm. Node.js 23 is not supported. If you do not have it, ask your
+- **Node.js 22.16+ (the 22.x line) or 24+**, with pnpm or npm. Node.js 23 is not supported. If you do not have it, ask your
   agent to help, or get it from [nodejs.org](https://nodejs.org). The command also runs under **Bun**.
 - Linux. macOS and Windows are not tested yet.
 - About 250 MB of disk for the install. Most of it is shared WireCat code: charts, speech recognition and audio
@@ -46,23 +46,24 @@ Each source needs one more thing, and only when you use it:
 **The easiest way: ask your agent.**
 
 ```text prompt
-Install wcat with npm install -g @wirecat/wirecat, then run wcat skill install --for all.
-Check Node.js and npm first and help me set them up if needed.
+Install wcat with pnpm add -g @wirecat/wirecat, then run wcat-wirecat skill install --for all.
+Check Node.js and pnpm first and help me set them up if needed.
 Then run wcat --version and wcat --help and tell me if it works.
 ```
 
 **Or install it yourself:**
 
 ```sh
-npm install -g @wirecat/wirecat
-wcat skill install --for all     # puts wcat's skill where your agents read it
+pnpm add -g @wirecat/wirecat --config.minimumReleaseAgeExclude='@wirecat/*'
+wcat-wirecat skill install --for all   # the agent skill; this first start also adds the `wcat` command
 ```
 
-npm 11.17 and later warn about install scripts not covered by `allowScripts`; with npm 11 the scripts still run.
-npm 12 blocks them instead. Run the `npm install -g --allow-scripts=…` command npm prints under the warning;
-it allows only the packages it names, once. Then run `wcat skill install --for all` to install the agent skill.
-On Windows, open a new terminal if `wcat` is not found. With pnpm or Bun, `pnpm add -g @wirecat/wirecat` or
-`bun add -g @wirecat/wirecat`, then the same `wcat skill install --for all`.
+pnpm keeps one copy of each package for all WireCat tools. It installs only versions published at least a day ago,
+and `minimumReleaseAgeExclude` lifts that wait for WireCat's own packages. pnpm does not run install scripts, and the
+`wcat` command is written by the first start of `wcat-wirecat` or of any other WireCat tool. npm and Bun work too:
+`npm install -g @wirecat/wirecat` or `bun add -g @wirecat/wirecat`, then the same second line. npm 11.17 and later
+warn that wcat's install script is not covered by `allowScripts`. The warning is harmless: npm 11 still runs it, and
+the second line does what it does. On Windows, open a new terminal if `wcat` is not found.
 
 To try it without installing (Node.js still runs it):
 
@@ -209,7 +210,7 @@ Removing wcat takes away the command, not your data. Do it in this order:
 
 ```sh
 wcat jobs stop                       # if you turned on the timer: removes it while wcat still exists
-npm uninstall -g @wirecat/wirecat   # or pnpm remove -g, or bun remove -g
+pnpm remove -g @wirecat/wirecat    # or npm uninstall -g, or bun remove -g
 rm -rf ~/.claude/skills/wcat ~/.agents/skills/wcat   # the agent skill
 rm -rf ~/.config/wcat ~/.local/share/wcat ~/.cache/wcat   # wcat's settings, state and cache
 ```
