@@ -55,6 +55,12 @@ describe("wcat people list", () => {
       { id: "chat-101", title: null, kind: "dialog", unreadCount: 0, lastMessageAt: null, participantsCount: 2 },
     ])
     await store.roster.saveMembers(tg, "chat-101", ["101"])
+    await store.messages.saveMessages(
+      tg,
+      "chat-101",
+      [{ ...message("4", "1", "Owner"), chatId: "chat-101", timestamp: "2026-09-09T08:00:00Z", outgoing: true }],
+      { via: "test" },
+    )
     await store.people.savePeople(tg, [{ id: "301", name: "CZECH AIRLINES" }])
     await store.close()
   }
