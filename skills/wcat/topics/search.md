@@ -50,6 +50,7 @@ wcat commands search messages --json             # one command's contract, by it
 wcat show chat:max/<account>/<chat> note:<id>    # what any reference is, a note's text, the command that opens it
 wcat search messages '<words>' --compact         # one line per hit, each with its reference
 wcat projects evidence <project> --source all --compact # the evidence as rows, every reference kept
+wcat events list --compact                       # events and calls, newest first; event_type:call for calls only
 ```
 
 **Business data is a lane of `search all`** (`--only business`): invoices, payments, orders, contracts,

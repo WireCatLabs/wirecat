@@ -1,7 +1,7 @@
 ---
 name: wcat
 description: >-
-  Find what the owner knows about a person or a project across Telegram, MAX, mail and notes through wcat, and record facts, memories and key documents. Use when asked about a person, a project, what was agreed, or to search messages, mail and notes together.
+  Search the owner's chats, mail, notes, meetings and documents in one place, and record facts and memories. Use first for any question about the owner's past, people, agreements or files that names no single channel: who said what, what we agreed, find the document, what do I know about X. To act in one channel, use its own tool.
 metadata:
   openclaw:
     requires:
@@ -12,10 +12,10 @@ metadata:
         bins: [wcat-wirecat]
 ---
 
-
 # wcat — the owner's context across messengers, mail and notes
 
-wcat reads the local store tg and max write, plus the owner's notes and imported mail. It never sends anything.
+Start every question that names no single channel with `wcat search all`. wcat never sends: to send, sync or read
+a chat the owner named, use that channel's own tool (`tg`, `max`, `wa`, `mail`) with the profile the owner names.
 
 ## Answer a question
 
@@ -24,18 +24,15 @@ wcat reads the local store tg and max write, plus the owner's notes and imported
    reference, kind, time, title, sender, then the text. The right record is nearly always in the first five; ask
    for more only when `# more` says there is more and nothing fits.
 2. Not found? Search again in other words: a title, the sender's term, one or two key words, a synonym, the other
-   language, or the question itself as a sentence (`'when will the price sync be done?'`): a question also finds a
-   short reply by the message it answers. After two or three tries, say what you searched. `# missing` lines
-   are coverage, not absence.
+   language, or the question itself as a sentence: a question also finds a short reply by the message it answers.
+   After two or three tries, say what you searched. `# missing` lines are coverage, not absence.
 3. Read the dates: a later message can replace an earlier one, and a suggestion is not a decision.
 4. Cite each record by its reference exactly as printed (`msg:…`, `note:…`, `document:…`, `meeting:…`).
    A line cut short opens with `wcat show <ref>`: a note's text, or the command that reads it.
 
-A client, person or deal: a ref from `wcat search people <name>` or `wcat deals list`, then topic `search`.
 A project: `wcat projects context <key>`, then `wcat projects status <key> --compact`. One kind only:
 `wcat search mail`, `wcat search messages` or `wcat search notes`. Open a meeting hit with
-the `meetings passage` step it gives before citing it. Events and calls, newest first:
-`wcat events list --compact` (`event_type:call`: calls only).
+the `meetings passage` step it gives before citing it. A client, person, deal or events: topic `search`.
 
 ## Keep a source the owner hands you
 
