@@ -1,13 +1,12 @@
 import { type CallToolResult, McpServer } from "@modelcontextprotocol/server"
 import { CliError, mcpErrorResult } from "@wirecat/cli-base"
 import { agentResult, judgedTargets, type Level, openStore, UNTRUSTED_INSTRUCTION } from "@wirecat/cli-core"
-import { callingAgent, type McpCommand, registerCommands } from "@wirecat/cli-core/mcp"
+import { answered, callingAgent, type McpCommand, registerCommands } from "@wirecat/cli-core/mcp"
 import * as v from "valibot"
 import { APP, STORE_CLIENT } from "../app.js"
 import { mcpFailure } from "../failure.js"
 import { readOnly } from "../read-only.js"
 import { VERSION } from "../version.js"
-import { answered } from "./answered.js"
 import { commandCatalogue, type ProgramFactory } from "./catalogue.js"
 import { memoLevels, OWNER_PERMISSIONS, refuseUnknownPermissions } from "./permissions.js"
 
@@ -28,6 +27,9 @@ export const INSTRUCTIONS = [
   "Every command call is logged without its arguments.",
   UNTRUSTED_INSTRUCTION,
 ].join("\n")
+
+// The agent passes this snapshot back to `projects annotations check`: without its empty fields the check refuses it.
+const WHOLE_READS = new Set(["projects annotations show"])
 
 export const createMemoServer = (
   env: NodeJS.ProcessEnv,
@@ -85,7 +87,14 @@ export const createMemoServer = (
           const current = allowed(tool.path, tool.writes)
           const run = await catalogue.run(tool.path, v.parse(input, args), current, overrides)
           result =
-            "error" in run ? agentResult(mcpErrorResult(run.error)) : answered(run.result as object, undefined, targets)
+            "error" in run
+              ? agentResult(mcpErrorResult(run.error))
+              : answered(
+                  run.result as object,
+                  undefined,
+                  targets,
+                  tool.writes || WHOLE_READS.has(tool.command) ? undefined : {},
+                )
         } catch (error) {
           result = mcpFailure(error)
         }
