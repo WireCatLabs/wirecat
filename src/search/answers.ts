@@ -5,7 +5,6 @@ import {
   allHitItem,
   coverageGaps,
   harderRanking,
-  kindIn,
   messageHitItem,
   type NotesFound,
   noteHitItem,
@@ -25,23 +24,36 @@ const named = (accounts: readonly Account[]) => [
 ]
 
 /** A source the search could not read is an issue, as in cli-core's searches; the sentence goes to a person. */
-const metaOf = (
-  accounts: readonly Account[],
-  skipped: readonly { code: ErrorCode; source?: string; resource?: string; why?: string }[] = [],
-  heldInPart = false,
-) => {
-  const issues = skipped.map((one) => ({
+type Skip = { code: ErrorCode; source?: string; resource?: string; why?: string }
+
+const issuesOf = (skipped: readonly Skip[]) =>
+  skipped.map((one) => ({
     code: one.code,
     // The output standard takes a dotted reason only, as cli-core's search all does.
     ...(one.why && /^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)+$/u.test(one.why) ? { reason: one.why } : {}),
     source: one.source ?? one.resource ?? "",
   }))
+
+const metaOf = (accounts: readonly Account[], skipped: readonly Skip[] = [], heldInPart = false) => {
+  const issues = issuesOf(skipped)
   return {
     accounts: named(accounts),
     ...(heldInPart ? { complete: false } : {}),
     ...(issues.length ? { issues } : {}),
   }
 }
+
+/**
+ * What a person reads as `<source> not searched: <reason>`: an issue keeps only a dotted reason, so the words go here.
+ * A kind `--source` named no account of was left out on purpose: `meta.issues` lists it, `missing` does not.
+ */
+const notSearched = (
+  skipped: readonly { code: ErrorCode; reason: string; source?: string; resource?: string }[],
+  narrowed = false,
+): Missing[] =>
+  skipped
+    .filter(({ resource, code }) => !(narrowed && resource !== undefined && code === "not_found"))
+    .map((one) => ({ field: "items", why: `${one.resource ?? one.source ?? ""} not searched: ${one.reason}` }))
 
 /** Meaning not searched because the model is missing is a gap; `--exact` leaving it out is not. */
 const meaningMissed = (why: string | undefined, exact = false): Missing[] =>
@@ -109,14 +121,6 @@ const meetingsMissed = (found: SearchAllFound): Missing[] => [
     why: `${provider}:${account}: meetings saved since its search index was last built are not found yet`,
     step: MEETINGS_INDEX.id,
   })),
-  // A kind `--source` named no account of was left out on purpose: `meta.issues` lists it, `missing` does not.
-  ...found.skipped
-    .filter(({ resource, source, code }) =>
-      resource === undefined
-        ? kindIn(source.split(":")[0] ?? "") === "meetings"
-        : resource === "meetings" && code !== "not_found",
-    )
-    .map(({ resource, source, reason }) => ({ field: "items", why: `${source ?? resource} not searched: ${reason}` })),
 ]
 
 /** What `--harder` did, for a person: reordered and at what cost, or the plain order and why. */
@@ -144,6 +148,8 @@ export const allAnswer = (
   exact = false,
   /** Kinds the permissions kept out of the search, each with why. */
   leftOut: readonly { why: string }[] = [],
+  /** `--source` chose the accounts. */
+  narrowed = false,
 ) => {
   const archive = coverageGaps({ coverage: found.coverage }, found.items.length)
   const next = found.items.flatMap((item) => {
@@ -179,6 +185,7 @@ export const allAnswer = (
     missing: [
       ...meetingsMissed(found),
       ...leftOut.map(({ why }) => ({ field: "items", why })),
+      ...notSearched(found.skipped, narrowed),
       ...archive.missing,
       ...meaningMissed(found.notes?.meaningSkipped, exact),
       ...messagesMeaningMissed(found.messages?.meaningSkipped),
@@ -230,7 +237,12 @@ export const kindAnswer = (
 }
 
 /** `search notes`, CLI and MCP alike; `args` reruns the same search for the next page. */
-export const notesAnswer = (found: NotesFound, limit: number, page: number, args: Record<string, unknown> = {}) =>
+export const notesAnswer = (
+  { skipped = [], ...found }: NotesFound & { skipped?: readonly { code: ErrorCode; source: string; reason: string }[] },
+  limit: number,
+  page: number,
+  args: Record<string, unknown> = {},
+) =>
   listAnswer("search notes", {
     items: found.items.map(noteHitItem),
     limit,
@@ -238,5 +250,6 @@ export const notesAnswer = (found: NotesFound, limit: number, page: number, args
     page,
     ...(found.total ? { total: found.total } : {}),
     args,
-    missing: meaningMissed(found.meaning_skipped, args.exact === true),
+    missing: [...notSearched(skipped), ...meaningMissed(found.meaning_skipped, args.exact === true)],
+    ...(skipped.length ? { meta: { issues: issuesOf(skipped) } } : {}),
   })

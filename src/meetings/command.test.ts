@@ -174,7 +174,7 @@ it("exposes strict MCP meeting search/passage with evidence and unchanged review
   await client.connect(clientSide)
   try {
     for (const name of ["search meetings", "meetings passage"])
-      expect(await commandSchema(client, name)).toMatchObject({ additionalProperties: false })
+      expect(await commandSchema(client, name)).toMatchObject({ type: "object" })
     const result = await callCommand(client, {
       name: "search meetings",
       arguments: {

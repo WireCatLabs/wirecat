@@ -337,8 +337,11 @@ it("covers every runnable command with a tool or a named exclusion", async () =>
   const { client } = await connected()
   try {
     const catalogue = await client.callTool({ name: "wcat_tools_search", arguments: {} })
+    // The listing gives the CLI's own upkeep commands in one line of a group.
     const names = new Set(
-      (catalogue.structuredContent as { items: { command: string }[] }).items.map(({ command }) => command),
+      (catalogue.structuredContent as { items: { command?: string; commands?: string[] }[] }).items.flatMap(
+        ({ command, commands }) => (command ? [command] : (commands ?? [])),
+      ),
     )
     const runnable = flatten(describeProgram(createProgram({ env }))).filter(
       (info) => info.commands.length === 0 || info.runnable === true,
@@ -592,14 +595,21 @@ it("lets an agent run a schedule the owner made, but not make, stop, remove or e
   const { client } = await connected()
   try {
     const found = await client.callTool({ name: "wcat_tools_search", arguments: {} })
-    const items = (found.structuredContent as { items: { command: string; availability: { available: boolean } }[] })
-      .items
+    const items = (
+      found.structuredContent as {
+        items: { command?: string; group?: string; commands?: string[]; availability?: { available: boolean } }[]
+      }
+    ).items
     const availability = (command: string) => items.find((item) => item.command === command)?.availability
-    for (const command of ["schedule list", "schedule run"])
-      expect(availability(command), command).toMatchObject({ available: true })
+    // A listed command has its own line or is a name in a group's line (`service`, `api`), wherever cli-core puts it.
+    const listed = items.flatMap((item) => (item.command ? [item.command] : (item.commands ?? [])))
+    for (const command of ["schedule list", "schedule run"]) {
+      expect(listed, command).toContain(command)
+      expect(availability(command), command).toBeUndefined()
+    }
     for (const command of ["schedule command", "schedule agent", "schedule remove", "schedule pause"])
       expect(availability(command), command).toMatchObject({ available: false, permission: "mcp.authority" })
-    expect(items.find((item) => item.command === "schedule exec")).toBeUndefined()
+    expect(listed).not.toContain("schedule exec")
   } finally {
     await client.close()
   }
@@ -611,14 +621,14 @@ it("updates blocked command availability after an explicit authority grant witho
     const discovery = async () => client.callTool({ name: "wcat_tools_search", arguments: { query: "groups add" } })
     const available = async () =>
       (await discovery()).structuredContent as {
-        items: { command: string; availability: { available: boolean; permission?: string } }[]
+        items: { command: string; availability?: { available: boolean; permission?: string } }[]
       }
     expect((await available()).items.find((item) => item.command === "groups add")?.availability).toMatchObject({
       available: false,
       permission: "mcp.authority",
     })
     updateConfig((config) => ({ ...config, permissions: { "mcp.authority": "allow" } }), env)
-    expect((await available()).items.find((item) => item.command === "groups add")?.availability.available).toBe(true)
+    expect((await available()).items.find((item) => item.command === "groups add")).not.toHaveProperty("availability")
     const result = await call("groups add", { group: "work", source: "telegram:1" })
     expect(result.structuredContent).not.toMatchObject({ error: { code: "permission_error" } })
   } finally {

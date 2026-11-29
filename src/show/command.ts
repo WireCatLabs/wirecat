@@ -1,5 +1,6 @@
 import { CliError, isCliError, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
+import { type NextStep, type StepDefinition, stepOf } from "@wirecat/cli-base/standards"
 import {
   LOCAL_READ,
   type MessageStore,
@@ -14,11 +15,38 @@ import type { Command } from "commander"
 import { answers, shortenedBy, wholeList, withStore } from "../answer.js"
 import { profileFor } from "../knowledge/messenger-sync.js"
 import { grantedLevel } from "../mcp/granted.js"
+import { between } from "../options.js"
 import { imported, readSourced, recordsHidden, type SourcesOf, sourcesOf, sourcesText } from "../records/sources.js"
 import { refuseBareNumber } from "../refs.js"
 import { crmNotes } from "../store/crm-viewer.js"
 
 const MAX_REFS = 100
+
+/**
+ * A note's text comes with it, so an agent cites it without opening it again (199 second opens in 150 agent runs);
+ * a longer one is cut here, and the step reads the rest.
+ */
+export const SHOWN_CHARS = 2000
+const MAX_CHARS = 200_000
+
+const SHOW_WHOLE: StepDefinition = {
+  id: "show.whole",
+  kind: "command",
+  command: "show",
+  args: [
+    { name: "ref", required: true },
+    { name: "max_chars", required: true },
+  ],
+  why: "the whole text of {ref}",
+}
+
+/** The wcat command that reads each kind's text: an MCP client denied it gets the title without the text. */
+const TEXT_KEYS: Record<string, string> = { note: "search.notes", document: "documents.show" }
+
+const textDenied = (command: Command | undefined, kind: string): string | undefined => {
+  const key = TEXT_KEYS[kind]
+  return key !== undefined && command !== undefined && grantedLevel(command, key) === "deny" ? key : undefined
+}
 
 /** The kinds a bare number could name: every kind whose store id is a number. */
 const NUMBERED = ["note", "document", "person", "organization", "project", "task", "fact", "memory"] as const
@@ -113,6 +141,10 @@ export interface Shown {
   untrusted?: string[]
   /** Business data only: the source records it came from and those that name it. */
   sources?: SourcesOf
+  /** A note's or document's text, at most `max_chars` of it; `text_length` is the whole text's. */
+  text?: string
+  text_length?: number
+  has_more?: boolean
 }
 
 const profilesFor =
@@ -136,6 +168,7 @@ export const showReferences = async (
   env: NodeJS.ProcessEnv,
   texts: readonly string[],
   command?: Command,
+  maxChars = SHOWN_CHARS,
 ): Promise<Shown[]> => {
   if (texts.length > MAX_REFS) throw new CliError("validation_error", `at most ${MAX_REFS} references at once`)
   for (const text of texts) await refuseBareNumber(store, text, NUMBERED)
@@ -171,6 +204,8 @@ export const showReferences = async (
   })
   const withRecords = command === undefined || !recordsHidden(command)
   for (const one of shown) {
+    if (one.state === "available" && TEXT_KEYS[one.kind] !== undefined && !textDenied(command, one.kind))
+      Object.assign(one, await textOf(store, one, maxChars))
     const entity = one.state === "available" ? await readSourced(store, one.kind, one.ref)?.catch(hidden) : undefined
     if (entity === null) {
       Object.assign(one, { title: null, in: null, at: null, state: "unavailable" })
@@ -185,6 +220,30 @@ export const showReferences = async (
   return shown
 }
 
+/** Counted in code points, as `documents show` counts them, so a cut never splits a character. */
+const textOf = async (store: MessageStore, one: Shown, maxChars: number): Promise<Partial<Shown>> => {
+  const note = await store.notes.note(one.ref).catch((error: unknown) => {
+    if (isCliError(error) && error.code === "not_found") return undefined
+    throw error
+  })
+  if (note === undefined) return { state: "unavailable" }
+  const whole = Array.from(note.text)
+  return {
+    text: whole.slice(0, maxChars).join(""),
+    text_length: whole.length,
+    has_more: whole.length > maxChars,
+    // Whoever wrote a document's text, or the system it came from, is not the owner.
+    ...(one.untrusted ? { untrusted: [...one.untrusted, "text"] } : {}),
+  }
+}
+
+const wholeSteps = (items: readonly Shown[]): NextStep[] =>
+  items.flatMap((one) =>
+    one.has_more
+      ? [stepOf(SHOW_WHOLE, { args: { ref: one.ref, max_chars: Math.min(MAX_CHARS, one.text_length ?? 0) } })]
+      : [],
+  )
+
 const minute = (at: string | null) => (at === null ? null : at.slice(0, 16).replace("T", " "))
 
 const blockOf = (one: Shown): string =>
@@ -194,23 +253,38 @@ const blockOf = (one: Shown): string =>
     `  open: ${one.open.line ?? "none"}`,
     ...(one.open.why === null ? [] : [`        ${one.open.why}`]),
     ...(one.sources === undefined ? [] : sourcesText(one.ref, one.sources)),
+    ...(one.text === undefined
+      ? []
+      : ["", one.text, ...(one.has_more ? [`  … ${one.text_length} characters in all`] : [])]),
   ].join("\n")
 
 export const showCommand = (program: Command, streams: Streams, env: NodeJS.ProcessEnv): void => {
   const { print } = answers(program, streams, env)
   annotate(program.command("show"), { effects: LOCAL_READ, partial: true })
-    .description("what any reference names, and the command that opens it")
+    .description("what any reference names, and the command that opens it; a note or document with its text")
     .argument("<ref...>", "1 to 100 references any WireCat CLI printed: chat:, msg:, note:, document:, person:, task:…")
+    .option(
+      "--max-chars <n>",
+      `characters of a note's or document's text at most, 1–${MAX_CHARS}`,
+      between(1, MAX_CHARS),
+      SHOWN_CHARS,
+    )
     .option("--json", "print JSON; --json=ref,title keeps only those fields")
-    .action(async (refs: string[], options: { json?: boolean }, command: Command) => {
+    .action(async (refs: string[], options: { json?: boolean; maxChars: number }, command: Command) => {
       const { items, notes } = await withStore(env, async (store) => ({
-        items: await showReferences(store, env, refs, command),
+        items: await showReferences(store, env, refs, command, options.maxChars),
         notes: crmNotes(store),
       }))
       const gone = items.filter((one) => one.state !== "available")
+      const withheld = items.flatMap((one) => {
+        const key = one.state === "available" ? textDenied(command, one.kind) : undefined
+        return key === undefined ? [] : [{ field: "text", why: `${one.ref}: wcat's MCP server denies ${key}` }]
+      })
       const body = shortenedBy(notes, wholeList("show", items))
-      if (gone.length > 0) {
-        body.missing = gone.map((one) => ({ field: "state", why: `${one.ref} is ${one.state}` }))
+      const next = wholeSteps(items)
+      if (next.length > 0) body.next = [...next, ...(body.next ?? [])]
+      if (gone.length > 0 || withheld.length > 0) {
+        body.missing = [...gone.map((one) => ({ field: "state", why: `${one.ref} is ${one.state}` })), ...withheld]
         body.meta = { ...body.meta, complete: false }
       }
       print(options.json, body, items.map(blockOf).join("\n"))

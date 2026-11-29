@@ -47,7 +47,7 @@ wcat search all '<words>' --only meetings --json  # every meeting account; next 
 wcat search messages 'content:invoice' --json    # inside files
 wcat search mail '<words>' --source email:<name> --json # add NOT mailbox:bulk when newsletters crowd it
 wcat commands search messages --json             # one command's contract, by its path
-wcat show chat:max/<account>/<chat> note:<id>    # what any reference is, and the command that opens it
+wcat show chat:max/<account>/<chat> note:<id>    # what any reference is, a note's text, the command that opens it
 wcat search messages '<words>' --compact         # one line per hit, each with its reference
 wcat projects evidence <project> --source all --compact # the evidence as rows, every reference kept
 ```
@@ -60,8 +60,8 @@ leads are their own lane. When the owner denies `business.list` to the MCP serve
 `meta.issues` says so; `--only business` is then refused.
 
 Cite each result by its reference (`msg:…`, `note:…`, `document:…`) so the owner can open it.
-`wcat show <ref>` tells what any reference is and the command that opens it; a bare number is refused with the
-reference it may mean. Read with `--compact`: one line per item, every reference kept, paging and next steps as `#`
+`wcat show <ref>` tells what any reference is and the command that opens it, and gives a note's or document's text
+(the first 2000 characters; its next step reads the rest); a bare number is refused with the reference it may mean. Read with `--compact`: one line per item, every reference kept, paging and next steps as `#`
 lines; `--json` when you need the fields. Never write message, mail or note text to a file.
 
 Use `--before-time <ISO timestamp with UTC offset>` (MCP `before_time`) to repeat an exact exclusive end time;

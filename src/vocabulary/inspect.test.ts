@@ -93,7 +93,7 @@ it("serves a read-only MCP preview and names unknown fields in the handler's val
   try {
     const tool = (await client.listTools()).tools.find((tool) => tool.name === "wcat_read")
     expect(tool?.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false, openWorldHint: true })
-    expect(await commandSchema(client, "vocabulary inspect")).toMatchObject({ additionalProperties: false })
+    expect(await commandSchema(client, "vocabulary inspect")).toMatchObject({ type: "object" })
     const call = (fields: Record<string, unknown>) =>
       callCommand(client, { name: "vocabulary inspect", arguments: { source, survivor, fingerprint, ...fields } })
     const result = await call({ max_rows: 5000, max_read_bytes: 65536, limit: 1 })

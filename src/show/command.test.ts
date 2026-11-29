@@ -6,8 +6,9 @@ import { openStore } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { expect, it } from "vitest"
 import { answerOf, envelopeOf } from "../../test/answer.js"
-import { addNote } from "../../test/notes.js"
+import { addFolderNotes, addNote } from "../../test/notes.js"
 import { createProgram } from "../program.js"
+import { SHOWN_CHARS } from "./command.js"
 
 const setUp = async () => {
   const root = mkdtempSync(join(tmpdir(), "wcat-show-"))
@@ -180,4 +181,56 @@ it("prints one line per item with --compact, keeping each reference, and refuses
 
   await expect(run("facts", "list", "--compact", "--json")).rejects.toMatchObject({ code: "validation_error" })
   await expect(run("search", "messages", "budget", "--brief", "--compact")).rejects.toThrow(/pick one/)
+})
+
+it("gives a note's text with it and cuts a long one, with the step that reads the rest", async () => {
+  const { json, env } = await setUp()
+  const short = await addNote(env, "Harbour plan draft", { title: "Harbour plan" })
+  const long = await addNote(env, `${"é".repeat(SHOWN_CHARS)}tail`, { title: "Long plan" })
+
+  const shown = await json("show", short.ref, long.ref)
+  expect(shown.items[0]).toMatchObject({ ref: short.ref, text: "Harbour plan draft", text_length: 18, has_more: false })
+  expect(shown.items[1]).toMatchObject({ text_length: SHOWN_CHARS + 4, has_more: true })
+  expect(shown.items[1].text).toBe("é".repeat(SHOWN_CHARS))
+  expect(shown.next).toEqual([
+    expect.objectContaining({ step: "show.whole", args: { ref: long.ref, max_chars: SHOWN_CHARS + 4 } }),
+  ])
+
+  const whole = await json("show", long.ref, "--max-chars", String(SHOWN_CHARS + 4))
+  expect(whole.items[0]).toMatchObject({ text: `${"é".repeat(SHOWN_CHARS)}tail`, has_more: false })
+  expect(whole.next).toBeUndefined()
+})
+
+it("marks a document's text as written by someone else, and prints the text to a person", async () => {
+  const { json, run, env } = await setUp()
+  const { notes } = await addFolderNotes(env, { "Shared/brief.md": "Dock budget brief.\n" })
+  const ref = notes[0]?.ref as string
+  expect(ref).toMatch(/^document:/)
+  const [item] = (await json("show", ref)).items
+  expect(item.text).toBe("Dock budget brief.")
+  expect(item.untrusted).toContain("text")
+  expect((await run("show", ref)).stdout).toContain("Dock budget brief.")
+})
+
+it("answers a pipe in JSON as every CLI does, and a terminal in text", async () => {
+  const { env } = await setUp()
+  const note = await addNote(env, "Harbour plan draft", { title: "Harbour plan" })
+  const at = async (present: boolean, ...args: string[]) => {
+    const streams = captureStreams()
+    await createProgram({ streams, env, terminal: { present } }).exitOverride().parseAsync(args, { from: "user" })
+    return { stdout: streams.stdout.join(""), stderr: streams.stderr.join("") }
+  }
+  const piped = await at(false, "show", note.ref)
+  expect(envelopeOf(piped.stdout).items[0]).toMatchObject({ ref: note.ref, text: "Harbour plan draft" })
+  const found = await at(false, "search", "all", "harbour")
+  const all = envelopeOf(found.stdout)
+  expect(all.meta.accounts).toContain("telegram:1")
+  expect(all.meta.issues).toContainEqual({ code: "not_found", source: "mail" })
+  expect(all.missing).toContainEqual({ field: "items", why: expect.stringMatching(/^mail not searched: no mail/) })
+  expect(found.stderr).not.toMatch(/searched:|by words only/)
+  expect((await at(false, "show", note.ref, "--compact")).stdout).toMatch(new RegExp(`^${note.ref} · `, "m"))
+
+  const typed = await at(true, "search", "all", "harbour")
+  expect(typed.stdout).not.toMatch(/^\{/)
+  expect(typed.stderr).toMatch(/^searched: telegram:1/m)
 })
