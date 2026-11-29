@@ -4,6 +4,19 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 1.1.0 — 29.11.2026
+
+### Fixed
+
+- **The install steps show pnpm first**, `pnpm add -g @wirecat/wirecat`, with npm as the alternative. pnpm does not
+  run wcat's install script, so the second step is now `wcat-wirecat skill install --for all`: it installs the agent
+  skill, and this first start adds the `wcat` command.
+- **Hints name the files CLI for notes folders, sources and their readers.** An error about a notes folder or a
+  source reader, `context`'s line for a person with no note, and the account error for notes said `wcat folders`,
+  `wcat sources` or `wcat notes`. Those commands moved to `files` in 1.0.0, so the hints now say `files folders`,
+  `files sources readers` and `files notes`.
+- **The skill's MCP topic opens a cited note with `show`.** wcat has no `notes show` since 1.0.0.
+
 ## 1.0.0 — 28.11.2026
 
 ### Changed — may break callers
