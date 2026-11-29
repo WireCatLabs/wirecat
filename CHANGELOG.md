@@ -4,6 +4,18 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.1.0 — 29.11.2026
+
+### Fixed
+
+- **The agent skill is now the first stop for any question about the owner's past, people, agreements or files that
+  names no channel**: who said what, what was agreed, find the document, what do I know about someone. It starts with
+  `wcat search all` and sends an agent to the channel's own tool (`tg`, `max`, `wa`, `mail`) only to send, sync or
+  read a chat the owner named. The channel tools' skills now start only for requests about their own channel.
+- **`wcat-wirecat --version` adds the `wcat` command.** Built with cli-base 3.0.0, whose bundle loader starts the tool
+  after it prints the version, so the first start that `upgrade` and Desktop run after an install leaves `wcat` in
+  place. The installation page no longer says `--version` alone does not count. Uses `@wirecat/cli-core` 3.3.0.
+
 ## 3.0.0 — 29.11.2026
 
 ### Fixed
