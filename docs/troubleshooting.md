@@ -13,14 +13,16 @@ see on the screen in the list, then follow its steps. If nothing helps, give you
 6. An import deleted nothing and printed a warning
 7. "no mail account"
 8. "wcat sync no longer imports mail"
-9. Adding a source
-10. Reading a source for facts
-11. A note edit is refused
-12. A person's context is empty or missing something
-13. "give --account", "give --source" or "names 2 accounts; give one"
-14. Data from an older version is missing
-15. Help shows every command instead of one
-16. Still stuck
+9. A `memo mail` command from an older guide
+10. The mail agent adds no envelope rules
+11. Adding a source
+12. Reading a source for facts
+13. A note edit is refused
+14. A person's context is empty or missing something
+15. "give --account", "give --source" or "names 2 accounts; give one"
+16. Data from an older version is missing
+17. Help shows every command instead of one
+18. Still stuck
 
 ## `wcat: command not found`
 
@@ -78,6 +80,30 @@ data. Check that the folder or disk is there, then import again.
 The config still has wcat's old `mail` settings, which nothing reads. `wcat doctor` names the mailboxes they list:
 sync each with `mail <profile> session start --address <address>`, then `mail <profile> sync`. The mail wcat
 imported stays in the store. `wcat config unset mail` removes the old settings and the message.
+
+<a id="commands-that-moved-to-mail" />
+
+## A `memo mail` command from an older guide
+
+Memo, wcat's former name, once read mailboxes itself. wcat does not, and its mailbox commands are now commands of the
+separate [mail](mail.md#bring-mail-in-with-mail) program. `personal` stands for your `mail` profile, the name you gave
+the mailbox; `mail session list` lists them.
+
+| Older command | Run instead |
+|---|---|
+| `memo mail add …` | `mail personal session start --address me@example.com`, then `mail personal sync` |
+| `memo mail check …` | `mail personal account check` |
+| `memo mail inspect …` | `mail personal account inspect`, same options, no account |
+| `memo mail rules list\|add\|remove\|apply\|export\|import …` | `mail personal rules list\|add\|remove\|apply\|export\|import …`, same options, no account |
+| `memo mail delete …` | `mail personal messages delete --rules` (a preview; `--yes` moves the mail) |
+| `memo mail restore …` | `mail personal messages restore --run 12`; the old run ids work there |
+| `memo mail runs list …` | `mail doctor`, which names the runs that stopped part way or whose Gmail Trash empties soon; every run is a file in wcat's state folder under `mail-trash/personal/` |
+
+## The mail agent adds no envelope rules
+
+A mail-triage schedule saved by an older version lets the agent run only `wcat`, so it cannot add envelope rules
+(`mail personal rules add`). Run the `wcat schedule agent mail-triage …` line from [the mail agent](mail.md#an-agent-that-reads-new-mail-and-proposes-tasks)
+again to replace it.
 
 ## Adding a source
 

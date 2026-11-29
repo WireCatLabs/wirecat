@@ -131,7 +131,7 @@ More: [connect your AI agent](https://wirecat.dev/en/docs/agents) ·
    page, an email, a message.
 3. **Links, not guesses.** Notes link to people and records; identities are never merged because a name
    matches.
-4. **wcat leaves your sources untouched.** wcat never changes a mailbox or a notes folder; [Gmail cleanup](docs/mail.md#commands-that-moved-to-mail)
+4. **wcat leaves your sources untouched.** wcat never changes a mailbox or a notes folder; [Gmail cleanup](docs/mail.md#bring-mail-in-with-mail)
    is a command of the separate `mail` program, and notes are the files CLI's. Tags live in the store.
 5. **Review and delegation are recorded.** Memories and outbound actions an agent suggests wait for
    your confirmation. Project decisions can be delegated or left to the owner. wcat never sends anything.
