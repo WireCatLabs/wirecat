@@ -34,11 +34,13 @@ wcat people check ivan petrov             # before adding a person: who already 
    «Notifications» or «Рассылка». Bots are not people, so `people list` never shows them: see [Bots](#bots).
 3. **organization**: an account an organization owns, a shared address such as `info@`, or a legal form or company
    word in the name (ООО, LLC, Airlines, Hotel, Team…).
-4. **person**: a readable name and a tie to you: a one-to-one chat or a group of at most 10 they are in or wrote in,
-   mail you wrote to them, a meeting, a CRM deal or lead whose owner is your CRM user (link that user to yourself with
-   `wcat people link`), a CRM's own users, or your phone's address book.
-5. **stranger**: a readable name and no tie, such as authors seen only in big groups and CRM contacts with no deal of
-   yours.
+4. **person**: a readable name and a tie to you: a one-to-one chat where you wrote at least once (or one with no
+   message from them yet), a group of at most 10 they are in or wrote in, mail you wrote to them, a meeting, a CRM deal
+   or lead whose owner is your CRM user (link that user to yourself with `wcat people link`), a CRM's own users, your
+   phone's address book, or an alias or a private note you set on them.
+5. **stranger**: a readable name and no tie, such as authors seen only in big groups, CRM contacts with no deal of
+   yours, and someone who writes to you in a private chat you never answered. Your first reply there makes them a
+   person.
 6. **unsorted**: no readable name.
 
 `kind:person` is the default; `kind:all` lists every kind. The answer's `next` step `people.kinds` says how many each
