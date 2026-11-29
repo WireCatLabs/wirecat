@@ -25,7 +25,7 @@ an email.
   into the folder you name and never overwrite a file you edited. Selected annotation exports create
   a new private file at the path you choose, as described below.
 - **Mail**: wcat never opens a mailbox, sends mail or changes one. Syncing and
-  [Gmail cleanup](mail.md#commands-that-moved-to-mail) are commands of the separate `mail` program.
+  [Gmail cleanup](mail.md#bring-mail-in-with-mail) are commands of the separate `mail` program.
 - **Tags** leave your files, Gmail labels and mailbox flags as they are.
 
 ## What wcat adds stays on your computer
