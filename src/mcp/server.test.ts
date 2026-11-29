@@ -597,20 +597,19 @@ it("lets an agent run a schedule the owner made, but not make, stop, remove or e
     const found = await client.callTool({ name: "wcat_tools_search", arguments: {} })
     const items = (
       found.structuredContent as {
-        items: { command?: string; commands?: string[]; availability?: { available: boolean } }[]
+        items: { command?: string; group?: string; commands?: string[]; availability?: { available: boolean } }[]
       }
     ).items
     const availability = (command: string) => items.find((item) => item.command === command)?.availability
-    // A command the agent may run without asking is a name in the upkeep group's line, with no availability.
-    const service = items.find((item) => item.commands)?.commands ?? []
+    // A listed command has its own line or is a name in a group's line (`service`, `api`), wherever cli-core puts it.
+    const listed = items.flatMap((item) => (item.command ? [item.command] : (item.commands ?? [])))
     for (const command of ["schedule list", "schedule run"]) {
-      expect(service, command).toContain(command)
+      expect(listed, command).toContain(command)
       expect(availability(command), command).toBeUndefined()
     }
     for (const command of ["schedule command", "schedule agent", "schedule remove", "schedule pause"])
       expect(availability(command), command).toMatchObject({ available: false, permission: "mcp.authority" })
-    expect(items.find((item) => item.command === "schedule exec")).toBeUndefined()
-    expect(service).not.toContain("schedule exec")
+    expect(listed).not.toContain("schedule exec")
   } finally {
     await client.close()
   }

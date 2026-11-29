@@ -74,7 +74,8 @@ it("opens a document by --ref, and by ref over MCP, as by its own argument", asy
     }
     expect(INSTRUCTIONS).toContain("meetings passage {reference}")
     expect(JSON.stringify(await commandSchema(client, "documents show"))).toContain('"ref"')
-    expect(JSON.stringify(await commandSchema(client, "meetings show"))).not.toContain('"ref"')
+    // cli-core 3.2 takes ref over MCP for its own show commands, meetings show among them.
+    expect(JSON.stringify(await commandSchema(client, "meetings show"))).toContain('"ref"')
   } finally {
     await client.close()
   }
