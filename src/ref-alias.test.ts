@@ -22,6 +22,7 @@ const setUp = () => {
   return { env }
 }
 
+// Five MCP calls for each of 14 commands: about 7 s on a CI runner.
 it("takes ref over MCP for the reference of every command that names it otherwise, and never --ref on the command line", async () => {
   const { env } = setUp()
   const program = createProgram({ env, streams: captureStreams() })
@@ -54,7 +55,7 @@ it("takes ref over MCP for the reference of every command that names it otherwis
   } finally {
     await client.close()
   }
-})
+}, 30_000)
 
 it("opens a document by ref over MCP, as by its own argument", async () => {
   const { env } = setUp()
