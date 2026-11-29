@@ -73,9 +73,20 @@ export const plainText = (body: Body, command?: Command): string => {
   return compactText(rest as Body, rowOf(command), { timezone: timezone() }, sectionRowOf)
 }
 
+/**
+ * What a search could not read is mostly the same on every search (chats never fetched, records with no vectors yet),
+ * and an agent read those lines as a reason to search again. A compact search keeps them only to explain an empty
+ * answer; `--json` keeps them in `missing` and `meta`.
+ */
+const rowsAndPaging = (body: Body, shortened: boolean): Body => {
+  if (!("items" in body) || body.items.length === 0) return body
+  const { missing: _, ...rest } = body
+  return (rest.meta === undefined || shortened ? rest : { ...rest, meta: { ...rest.meta, complete: true } }) as Body
+}
+
 /** `--compact`: the same lines, with each next step rerunning in the compact form, as cli-core draws them. */
-const compactView = (command: Command, full: boolean) => (kept: Body) => {
-  const whole = sealed(kept)
+const compactView = (command: Command, full: boolean, shortened: boolean) => (kept: Body) => {
+  const whole = command.parent?.name() === "search" ? rowsAndPaging(sealed(kept), shortened) : sealed(kept)
   const next = whole.next?.map((step) =>
     step.kind === "command" && step.line ? { ...step, line: `${step.line} ${COMPACT_FLAG}` } : step,
   )
@@ -138,7 +149,7 @@ export const answers = (program: Command, streams: Streams, env: NodeJS.ProcessE
       leaf,
       { renderer: drawn ? { ...renderer, note: () => undefined } : renderer, format, streams },
       body,
-      drawn ? compactView(leaf, full === true) : () => `${text ?? plainText(body, leaf)}\n`,
+      drawn ? compactView(leaf, full === true, noted.has(body)) : () => `${text ?? plainText(body, leaf)}\n`,
     )
   }
   return {

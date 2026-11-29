@@ -145,7 +145,7 @@ export const search: readonly SharedContractOverride[] = [
         description: "most results, at most 100",
         takes_value: true,
         mandatory: false,
-        default: 20,
+        default: 10,
       },
       {
         flags: "--exact",
@@ -362,7 +362,7 @@ export const search: readonly SharedContractOverride[] = [
         description: "most results, at most 100",
         takes_value: true,
         mandatory: false,
-        default: 20,
+        default: 10,
       },
       {
         flags: "--exact",
@@ -494,7 +494,7 @@ export const search: readonly SharedContractOverride[] = [
         description: "most results, at most 100",
         takes_value: true,
         mandatory: false,
-        default: 20,
+        default: 10,
       },
       {
         flags: "--exact",

@@ -1,12 +1,12 @@
 # wcat — Searching in depth: commands, accounts, fields, references and windows
 
-Find a command with `wcat commands` (all of them, by section), then read just that one with its path:
-`wcat commands search notes --json`. A path, not a keyword. `wcat <command> --help` works too.
+One command's options: `wcat <command> --help`, or its contract by path: `wcat commands search notes --json`.
 `wcat guide` lists scenarios, command sequences for common tasks (`wcat guide person-brief --json`).
 `wcat skill show` prints the installed binary's instructions; `wcat skill install` refreshes copies.
 Use `--json=ref,excerpt` for compact search hits. Dotted paths select nested objects and arrays;
-pagination, coverage, next steps, missing data and execution metadata remain. Start with a bounded
-`--limit` and expand when coverage requires it. Projection reduces output, not the work scanned.
+pagination, coverage, next steps, missing data and execution metadata remain. The default `--limit` of 10 is
+enough for a question; a higher one adds hits further down the same order. Projection reduces output, not the work
+scanned.
 
 **Honor account scope.** A read names accounts with `--source`: `telegram:1`, `email:work`, a provider, a kind or
 `group:<name>`. A write names the one account it acts as with `--account telegram:1`. Reuse the owner's selected
@@ -33,9 +33,9 @@ A list narrows by field:value terms after its arguments, not by flags: `wcat fac
 status:proposed`; its `--help` names the fields.
 Who a note links to: `wcat context <person>`.
 
-**Search again in other words before saying the answer is absent.** Try a document title, the sender's
-term, one or two key words, a synonym or the other language. A paraphrase can miss even with search by
-meaning. After two or three tries, say what you searched for.
+**Search again only when no hit is about the question,** and then in other words, not with a higher limit: a
+document title, the sender's term, one or two key words, a synonym or the other language. A paraphrase can miss
+even with search by meaning. When the second search finds nothing either, say what you searched for.
 
 ```sh
 wcat search people <name> --json                 # who: person:<id> for --contact, across every account

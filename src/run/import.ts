@@ -75,7 +75,7 @@ const text = (run: ImportRun): string =>
             (run.notesEmbedded.notEmbedded !== undefined
               ? ` — ${run.notesEmbedded.notEmbedded}`
               : run.notesEmbedded.left
-                ? " — more next run"
+                ? " — more notes and documents still lack vectors: run wcat sync again"
                 : ""),
         ]),
     ...(run.mailEmbedded === undefined
@@ -117,8 +117,23 @@ const SOURCE_REVIEW: StepDefinition = {
   why: "{count} memories whose sources changed wait for review",
 }
 
+/** Each run embeds a bounded number of chunks, so a store larger than that needs runs until nothing is left. */
+const EMBED_MORE: StepDefinition = {
+  id: "sync.embed-more",
+  kind: "command",
+  command: "sync",
+  args: [],
+  why: "{what} still lack vectors and are found by words only until they have them; run wcat sync again",
+}
+
+const leftToEmbed = (run: ImportRun) =>
+  [run.notesEmbedded?.left ? "notes and documents" : undefined, run.mailEmbedded?.left ? "mail" : undefined].filter(
+    (what) => what !== undefined,
+  )
+
 /** The text's pointers, as steps: an answer read as JSON has no text. */
 const syncSteps = (run: ImportRun) => [
+  ...(leftToEmbed(run).length ? [stepOf(EMBED_MORE, { values: { what: leftToEmbed(run).join(" and ") } })] : []),
   ...(run.people?.proposed ? [stepOf(PEOPLE_REVIEW, { values: { count: run.people.proposed } })] : []),
   ...(run.sourceCheck?.raised
     ? [

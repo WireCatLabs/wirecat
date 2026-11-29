@@ -10,6 +10,12 @@ wallets, deals and leads are written at once; only the owner sets a wallet's ope
 or `--from-app`: only the owner does, and an agent that passes either writes as the owner. `--from-app` belongs to
 WireCat Desktop alone.
 
+A write names the one account it acts as with `--account` (topic `search`). A source the owner hands you (pasted
+text, a call's notes, a file or a public page) goes in with `files sources add`, which answers a `document:<id>` you
+can cite; only the owner removes a source (topic `search`, "Sources the owner hands you"). The digest's templates
+(`wcat templates list | show | preview`) are the owner's: you may show and preview them, but `wcat templates edit`
+and `reset` refuse an agent. Tell him the command to run instead.
+
 **Do not confirm your own proposals** (`wcat review confirm`, `wcat facts confirm`, `wcat memories confirm`,
 `wcat relationships confirm`, `wcat meetings actions confirm` or `reject`). The owner decides. To show
 the owner what waits, run `wcat review` (`project:<key>`, `kind:`, `by:`): facts, memories, links, key
