@@ -56,9 +56,9 @@ wcat search notes "budget"
 ```
 
 pnpm keeps one copy of each package for all WireCat tools. npm works too:
-`npm install -g @wirecat/wirecat @wirecat/files-cli`. A global install does not install the agent skill, and pnpm
-does not run wcat's install script, so the second line does both. On Windows, open a new terminal if `wcat` is not
-found.
+`npm install -g @wirecat/wirecat @wirecat/files-cli`. wcat has no install script, so a global install adds only
+`wcat-wirecat`: the second line installs the agent skill and adds `wcat`. On Windows, open a new terminal if `wcat`
+is not found.
 
 That is all notes need. wcat runs `wcat-files sync` itself when the files CLI is installed. Then add more context:
 

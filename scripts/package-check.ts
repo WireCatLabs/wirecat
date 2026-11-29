@@ -11,10 +11,9 @@ const PACKED = [
   "THIRD_PARTY_NOTICES",
   "scenarios/",
   "skills/",
-  "install/",
 ]
 const PACKED_SAID =
-  "dist/, the WireCat manifest, package.json, README.md, LICENSE, THIRD_PARTY_NOTICES, the scenarios, the agent skill and the installation scripts"
+  "dist/, the WireCat manifest, package.json, README.md, LICENSE, THIRD_PARTY_NOTICES, the scenarios and the agent skill"
 
 const failed = releaseCheck([{ name: "package contents", run: packContents(root, PACKED, PACKED_SAID) }], {
   version: packageVersion(root),

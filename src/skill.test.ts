@@ -1,11 +1,10 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { captureStreams } from "@wirecat/cli-base"
 import { validateSkill } from "@wirecat/cli-core/testing"
 import type { Command } from "commander"
 import { expect, it } from "vitest"
-import { completeGlobalInstall, writeLauncher } from "./install/postinstall.js"
 import { createProgram, SKILL_TOPICS } from "./program.js"
 import { VERSION } from "./version.js"
 
@@ -94,52 +93,6 @@ it("prints the skill and installs it, stamped with this version, where agents lo
     { from: "user" },
   )
   expect(shown.stdout.join("")).toContain("an installed copy the owner changed")
-})
-
-it("installs the skill on a global npm install only when asked", () => {
-  const install = (env: Record<string, string>) => {
-    const home = mkdtempSync(join(tmpdir(), "wcat-postinstall-"))
-    const notes: string[] = []
-    completeGlobalInstall({ env: { HOME: home, ...env }, note: (line) => notes.push(line) })
-    const written = (target: string) => {
-      try {
-        return readFileSync(join(home, target, "skills", "wcat", "SKILL.md"), "utf8").length > 0
-      } catch {
-        return false
-      }
-    }
-    return { claude: written(".claude"), agents: written(".agents"), notes }
-  }
-  const unasked = install({ npm_config_global: "true" })
-  expect(unasked).toMatchObject({ claude: false, agents: false })
-  expect(unasked.notes.join("\n")).toContain("wcat skill install --for all")
-  expect(install({ npm_config_global: "true", WCAT_INSTALL_AGENT: "all" })).toMatchObject({
-    claude: true,
-    agents: true,
-  })
-  expect(install({ npm_config_global: "true", WCAT_INSTALL_AGENT: "codex" })).toMatchObject({
-    claude: false,
-    agents: true,
-  })
-  expect(install({ npm_config_global: "true", WCAT_INSTALL_AGENT: "none" })).toMatchObject({ claude: false })
-  expect(install({})).toMatchObject({ claude: false, agents: false })
-  expect(() => install({ npm_config_global: "true", WCAT_INSTALL_AGENT: "vim" })).toThrow(/WCAT_INSTALL_AGENT/)
-})
-
-it("writes the wcat launcher beside wcat-wirecat in a global npm install, and nothing outside one", () => {
-  const prefix = mkdtempSync(join(tmpdir(), "wcat-launcher-"))
-  const packageRoot = join(prefix, "lib", "node_modules", "@wirecat", "wirecat")
-  mkdirSync(join(packageRoot, "dist", "bin"), { recursive: true })
-  mkdirSync(join(prefix, "bin"))
-  writeFileSync(join(prefix, "bin", "wcat-wirecat"), "#!/bin/sh\n", { mode: 0o755 })
-
-  expect(writeLauncher({ env: {}, packageRoot, platform: "linux" })).toBe("written")
-  expect(readFileSync(join(prefix, "bin", "wcat"), "utf8")).toContain("wcat-wirecat")
-  expect(writeLauncher({ env: {}, packageRoot, platform: "linux" })).toBe("kept")
-
-  const checkout = mkdtempSync(join(tmpdir(), "wcat-checkout-"))
-  expect(writeLauncher({ env: {}, packageRoot: checkout, platform: "linux" })).toBeUndefined()
-  expect(existsSync(join(checkout, "wcat"))).toBe(false)
 })
 
 it("answers skill show, install and status in JSON with --json", async () => {
