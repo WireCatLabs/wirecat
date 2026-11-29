@@ -112,9 +112,12 @@ MCP: a call through it is always the agent's.
 
 ## Open a cited item
 
-Pass a search hit's `ref` to `notes show` as `note`, or a message or email reference to `messages show` as `message`.
-`notes show` returns the whole note; `messages show` returns the stored message or email and takes `full: true` for whole
-attachment text. `tags list` lists tags.
+Pass search hits' references to `show` as `ref`, a list: a note or document comes with its first 2000 characters, and
+`max_chars` asks for more. Pass a message or email reference to `messages show` as `message`, and a meeting hit's to
+`meetings passage` as `reference`. `documents show`, `messages show`, `people show`, `organizations show`,
+`review show`, `records show` and the business `show` commands (products, contracts, subscriptions, wallets,
+transactions, pipelines) also take their reference as `ref`; `tasks show` and `meetings show` do not yet. `messages show` returns the stored message or email and takes
+`full: true` for whole attachment text. `tags list` lists tags.
 Messenger reads use the explicit account and chat encoded in the reference; nothing is fetched from a provider.
 
 ## Connect an app

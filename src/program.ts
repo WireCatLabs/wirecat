@@ -68,6 +68,7 @@ import { peopleCommand } from "./people/command.js"
 import { readOnlyAvailability, refuseWritesUnderLock } from "./read-only.js"
 import { REASONS } from "./reasons.js"
 import { recordsCommand } from "./records/import.js"
+import { aliasRefs } from "./ref-alias.js"
 import { reviewCommand } from "./review/command.js"
 import { autoCommand } from "./run/auto.js"
 import { syncCommand } from "./run/import.js"
@@ -886,6 +887,7 @@ export const createProgram = ({
     env,
     streams,
   })
+  aliasRefs(program)
   trackAnswers(program)
   placeInSections(program)
   markGroupAware(program)

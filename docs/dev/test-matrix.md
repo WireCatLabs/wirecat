@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**1492 ✅ · 2 ⛔ · 0 ❌** — 319 commands, 1175 options.
+**1506 ✅ · 2 ⛔ · 0 ❌** — 319 commands, 1189 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -33,12 +33,14 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `documents show` | `--cursor` | ✅ |  |
 | `documents show` | `--max-chars` | ✅ |  |
 | `documents show` | `--json` | ✅ |  |
+| `documents show` | `--ref` | ✅ |  |
 | `messages show` |  | ✅ |  |
 | `messages show` | `--before-n` | ✅ |  |
 | `messages show` | `--after-n` | ✅ |  |
 | `messages show` | `--full` | ✅ |  |
 | `messages show` | `--trimmed` | ✅ |  |
 | `messages show` | `--json` | ✅ |  |
+| `messages show` | `--ref` | ✅ |  |
 | `messages acknowledge` |  | ✅ |  |
 | `messages acknowledge` | `--holder` | ✅ |  |
 | `messages acknowledge` | `--cursor` | ✅ |  |
@@ -63,6 +65,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `people check` | `--json` | ✅ |  |
 | `people show` |  | ✅ |  |
 | `people show` | `--json` | ✅ |  |
+| `people show` | `--ref` | ✅ |  |
 | `people review` |  | ✅ |  |
 | `people review` | `--kind` | ✅ |  |
 | `people review` | `--brief` | ✅ |  |
@@ -130,6 +133,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `bots list` | `--json` | ✅ |  |
 | `bots show` |  | ✅ |  |
 | `bots show` | `--json` | ✅ |  |
+| `bots show` | `--ref` | ✅ |  |
 | `bots move` |  | ✅ |  |
 | `bots move` | `--kind` | ✅ |  |
 | `bots move` | `--into` | ✅ |  |
@@ -291,6 +295,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `organizations delete` | `--json` | ✅ |  |
 | `organizations show` |  | ✅ |  |
 | `organizations show` | `--json` | ✅ |  |
+| `organizations show` | `--ref` | ✅ |  |
 | `organizations list` |  | ✅ |  |
 | `organizations list` | `--json` | ✅ |  |
 | `organizations context` |  | ✅ |  |
@@ -369,6 +374,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `projects annotations show` |  | ✅ |  |
 | `projects annotations show` | `--max-read-bytes` | ✅ |  |
 | `projects annotations show` | `--json` | ✅ |  |
+| `projects annotations show` | `--ref` | ✅ |  |
 | `projects annotations export` |  | ✅ |  |
 | `projects annotations export` | `--output` | ✅ |  |
 | `projects annotations export` | `--max-read-bytes` | ✅ |  |
@@ -719,6 +725,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `pipelines show` |  | ✅ |  |
 | `pipelines show` | `--since-time` | ✅ |  |
 | `pipelines show` | `--json` | ✅ |  |
+| `pipelines show` | `--ref` | ✅ |  |
 | `pipelines add` |  | ✅ |  |
 | `pipelines add` | `--kind` | ✅ |  |
 | `pipelines add` | `--json` | ✅ |  |
@@ -805,6 +812,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `products list` | `--limit` | ✅ |  |
 | `products show` |  | ✅ |  |
 | `products show` | `--json` | ✅ |  |
+| `products show` | `--ref` | ✅ |  |
 | `products add` |  | ✅ |  |
 | `products add` | `--kind` | ✅ |  |
 | `products add` | `--unit` | ✅ |  |
@@ -825,6 +833,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `contracts list` | `--limit` | ✅ |  |
 | `contracts show` |  | ✅ |  |
 | `contracts show` | `--json` | ✅ |  |
+| `contracts show` | `--ref` | ✅ |  |
 | `contracts add` |  | ✅ |  |
 | `contracts add` | `--kind` | ✅ |  |
 | `contracts add` | `--status` | ✅ |  |
@@ -858,6 +867,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `subscriptions list` | `--limit` | ✅ |  |
 | `subscriptions show` |  | ✅ |  |
 | `subscriptions show` | `--json` | ✅ |  |
+| `subscriptions show` | `--ref` | ✅ |  |
 | `subscriptions add` |  | ✅ |  |
 | `subscriptions add` | `--status` | ✅ |  |
 | `subscriptions add` | `--supplier` | ✅ |  |
@@ -905,6 +915,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `wallets show` |  | ✅ |  |
 | `wallets show` | `--until-time` | ✅ |  |
 | `wallets show` | `--json` | ✅ |  |
+| `wallets show` | `--ref` | ✅ |  |
 | `wallets add` |  | ✅ |  |
 | `wallets add` | `--kind` | ✅ |  |
 | `wallets add` | `--institution` | ✅ |  |
@@ -922,6 +933,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `transactions list` | `--limit` | ✅ |  |
 | `transactions show` |  | ✅ |  |
 | `transactions show` | `--json` | ✅ |  |
+| `transactions show` | `--ref` | ✅ |  |
 | `transactions add` |  | ✅ |  |
 | `transactions add` | `--kind` | ✅ |  |
 | `transactions add` | `--occurred-time` | ✅ |  |
@@ -980,6 +992,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `records show` |  | ✅ |  |
 | `records show` | `--account` | ✅ |  |
 | `records show` | `--json` | ✅ |  |
+| `records show` | `--ref` | ✅ |  |
 | `records delete` |  | ✅ |  |
 | `records delete` | `--account` | ✅ |  |
 | `records delete` | `--json` | ✅ |  |
@@ -1091,6 +1104,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `review show` | `--before-n` | ✅ |  |
 | `review show` | `--after-n` | ✅ |  |
 | `review show` | `--compact` | ✅ |  |
+| `review show` | `--ref` | ✅ |  |
 | `review confirm` |  | ✅ |  |
 | `review confirm` | `--json` | ✅ |  |
 | `review confirm` | `--as-owner` | ✅ |  |
