@@ -257,12 +257,16 @@ describe("wcat doctor --online", () => {
 
 describe("wcat upgrade", () => {
   it("says in JSON whether npm holds a newer wcat, and installs nothing with --check", async () => {
-    const asked = vi.fn(async () => new Response(JSON.stringify({ version: "99.0.0" })))
+    const asked = vi.fn(
+      async (_url: string | URL | Request, _init?: RequestInit) => new Response(JSON.stringify({ version: "99.0.0" })),
+    )
     vi.stubGlobal("fetch", asked)
     try {
       const answer = JSON.parse(await wcat("upgrade", "--check", "--json"))
       expect(answer.item).toMatchObject({ latest: "99.0.0", newer: true, updated: false })
-      expect(asked).toHaveBeenCalledOnce()
+      // cli-core 3.3 also asks npm whether the package is deprecated: reads only, never a write.
+      expect(asked).toHaveBeenCalled()
+      for (const [, init] of asked.mock.calls) expect(init?.method ?? "GET").toBe("GET")
     } finally {
       vi.unstubAllGlobals()
     }
