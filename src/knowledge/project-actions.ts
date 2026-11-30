@@ -11,6 +11,7 @@ import {
   paymentTitle,
   proposalRegistry,
   storedNeighbours,
+  withoutFrontMatter,
 } from "@wirecat/cli-core"
 import { decideBatch } from "../actions/actions.js"
 import { decideOne, decisionOf } from "../review/review.js"
@@ -53,7 +54,7 @@ export const evidenceContext = async (
     reference: ref,
     state,
     title: record.title,
-    text: excerpt(record.text, words, 400),
+    text: excerpt(/^(?:document|note):/u.test(ref) ? withoutFrontMatter(record.text) : record.text, words, 400),
     around,
   }
 }

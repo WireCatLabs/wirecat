@@ -15,6 +15,7 @@ import {
   SOURCE_REVIEW_KIND,
   type SourceReviewPayload,
   termField,
+  withoutFrontMatter,
 } from "@wirecat/cli-core"
 import { showMail } from "@wirecat/cli-core/mail"
 import { proposalsOf, reviewOf } from "../store/guard.js"
@@ -169,6 +170,9 @@ const TEXT_SHOWN = 2000
 const shown = (text: string | null) =>
   text === null || text.length <= TEXT_SHOWN ? text : `${text.slice(0, TEXT_SHOWN - 1)}…`
 
+const said = (ref: string | null, text: string | null) =>
+  text !== null && /^(note|document):/.test(ref ?? "") ? withoutFrontMatter(text) : text
+
 /**
  * What a `memory_source_review` asks of the owner: each source as it was cited and as it is now, the challenges and
  * suggestions, and the command for each decision. The review holds no source text; it is read here, as data.
@@ -188,8 +192,8 @@ export const sourceReviewDetail = async (store: MessageStore, id: string, target
         cause: source.cause,
         replacement: source.replacement ?? null,
         quote: text?.quote ?? null,
-        cited: shown(text?.cited ?? null),
-        now: shown(text?.now ?? null),
+        cited: shown(said(source.ref, text?.cited ?? null)),
+        now: shown(said(source.ref, text?.now ?? null)),
       }
     }),
     challenges: payload.challenges,

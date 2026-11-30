@@ -17,6 +17,7 @@ import {
   searchNotesOf,
   searchNotesQuery,
   searchStore,
+  withoutFrontMatter,
 } from "@wirecat/cli-core"
 import { demotedSenders, lowerSuspicious, searchMail } from "@wirecat/cli-core/mail"
 import { APP } from "../app.js"
@@ -90,7 +91,7 @@ export const unifiedSearch = async (
     provider: "notes",
     account: note.folderId ?? "internal",
     timestamp: note.modifiedAt ?? note.updatedAt,
-    text: note.text.slice(0, 2000),
+    text: withoutFrontMatter(note.text).slice(0, 2000),
     match,
   })
   if (options.notes) {

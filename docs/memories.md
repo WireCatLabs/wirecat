@@ -67,6 +67,11 @@ wcat memories confirm memory:3
 wcat memories invalidate memory:3
 ```
 
+`wcat search memories` finds memories as every other search finds its records: whole words first, then word starts,
+other forms and near spellings, with `"phrases"`, `OR` and `-word`. A question ("where do I buy coffee beans?") finds the
+memories holding some of its words. Once `wcat sync` has embedded them, it also finds memories by meaning; `--exact`
+searches the words as written.
+
 A memory you add with the `wcat` command is confirmed at once. One an agent adds waits as
 `proposed` until you check its evidence and `confirm` it. When the evidence no longer holds, for
 example Kai now prefers Mondays, mark it `stale`. `--subject person:…` says who or what the memory is about.

@@ -697,4 +697,10 @@ it("search memories keeps the page to --limit", async () => {
     await run("memories", "add", text, "--kind", "preference", "--scope", "work", "--evidence", note.ref)
   expect((await run("search", "memories", "Fridays")).items).toHaveLength(2)
   expect((await run("search", "memories", "Fridays", "--limit", "1")).items).toHaveLength(1)
+  // No memory holds "when" or "meet": a question finds the ones holding some of its words, as every search does.
+  expect((await run("search", "memories", "When", "does", "Bob", "meet?")).items).toEqual([
+    expect.objectContaining({ text: "Bob Sample prefers Fridays", found_by: ["words"] }),
+  ])
+  expect((await run("search", "memories", "Fridays -Carol")).items).toHaveLength(1)
+  expect((await run("search", "memories", "Friday", "--exact")).items).toEqual([])
 })

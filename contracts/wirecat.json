@@ -3379,7 +3379,7 @@
         "search",
         "memories"
       ],
-      "summary": "memories holding every word, best first",
+      "summary": "memories by their words and meaning, best first; a question finds those holding some of its words",
       "effects": {
         "remote": "none",
         "local": "read"

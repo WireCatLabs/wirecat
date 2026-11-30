@@ -1296,6 +1296,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `search notes` | `--project` | ✅ |  |
 | `search memories` |  | ✅ |  |
 | `search memories` | `--limit` | ✅ |  |
+| `search memories` | `--exact` | ✅ |  |
 | `search memories` | `--json` | ✅ |  |
 | `search people` |  | ✅ |  |
 | `search people` | `--source` | ✅ |  |

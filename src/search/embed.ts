@@ -4,6 +4,7 @@ import { isCliError, type KeyringStore } from "@wirecat/cli-base"
 import {
   chosenTextModel,
   embedMail as embedMailChunksOf,
+  embedMemories,
   type MessageStore,
   sharedModelsDirectory,
   textModels,
@@ -170,5 +171,24 @@ export const embedMailChunks = async (
       notEmbedded: missingModel(error, env),
       ...(enrichment ? { enrichment } : {}),
     }
+  }
+}
+
+/** Embeds memories' pieces that have no vector yet, as mail's are: bounded, a missing model reported, never downloaded. */
+export const embedMemoryChunks = async (
+  store: MessageStore,
+  {
+    embed = true,
+    env,
+    maxChunks = embedPerRun(env),
+  }: { maxChunks?: number; embed?: boolean; env?: NodeJS.ProcessEnv } = {},
+): Promise<Omit<NoteChunksEmbedded, "enrichment">> => {
+  if (!embed) return { chunks: 0, left: true, notEmbedded: "embedding is off" }
+  try {
+    const done = await embedMemories(store, { maxChunks, command: APP.command, ...(env === undefined ? {} : { env }) })
+    return { chunks: done.embedded, left: done.left }
+  } catch (error) {
+    if (!isMissingModel(error)) throw error
+    return { chunks: 0, left: true, notEmbedded: missingModel(error, env) }
   }
 }

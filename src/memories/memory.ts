@@ -1,16 +1,16 @@
-import { type Predicate, parseLucene, type QueryRegistry, queryError } from "@wirecat/cli-base/query"
+import type { QueryRegistry } from "@wirecat/cli-base/query"
 import {
-  LIST_QUERY_GUIDE,
   MEMORY_KINDS,
   MEMORY_SCOPES,
   MEMORY_STATUSES,
   type Memory,
   type MessageStore,
-  plainQuery,
   queryTerms,
+  searchMemoriesQuery,
   termField,
   typedQuery,
 } from "@wirecat/cli-core"
+import { APP } from "../app.js"
 import { pageOf } from "../page.js"
 import { canonicalProject } from "../vocabulary/project.js"
 
@@ -73,38 +73,31 @@ export const listMemories = async (
   })
 }
 
-const SEARCH = { command: "search memories", guide: LIST_QUERY_GUIDE }
-const MEMORY_FIELDS = new Set(["text", ...MEMORY_QUERY.fields.map(({ name }) => name)])
-
 /**
- * The store matches every word and narrows by scope in SQL, so the query is words and at most one `scope:`, all
- * joined by AND; anything the store cannot ask is refused rather than filtered afterwards.
+ * `search memories`, as cli-core searches every source: words, word starts, forms, typos, phrases, OR and -word by
+ * bm25, a question by any of its content words, and meaning merged in when the memories have vectors. One `scope:`
+ * narrows them.
  */
-export const searchMemories = (store: MessageStore, query: readonly string[] | string, limit?: number) => {
-  const { root } = parseLucene(plainQuery(typedQuery(query), MEMORY_FIELDS), { ...SEARCH, defaultField: "text" })
-  const clauses: Predicate[] = []
-  if (root.kind === "predicate") clauses.push(root)
-  else
-    for (const { occur, node } of root.clauses) {
-      if (occur !== "must" || node.kind !== "predicate")
-        queryError("query.unsupported-operator", node.span, "join words and scope: with AND only", SEARCH)
-      clauses.push(node)
-    }
-  const words: string[] = []
-  let scope: Memory["scope"] | undefined
-  for (const term of clauses) {
-    if (term.field === "text" && (term.operator === "term" || term.operator === "phrase")) words.push(term.value)
-    else if (term.field === "scope" && term.operator === "term" && scope === undefined) {
-      const value = term.value.toLowerCase()
-      if (!(MEMORY_SCOPES as readonly string[]).includes(value))
-        queryError("query.invalid-value", term.span, `scope is ${MEMORY_SCOPES.join(" or ")}`, SEARCH)
-      scope = value as Memory["scope"]
-    } else queryError("query.unsupported-field", term.span, "words, and scope:personal or scope:work once", SEARCH)
-  }
-  return pageOf(
+export const searchMemories = (
+  store: MessageStore,
+  query: readonly string[] | string,
+  limit?: number,
+  { env, exact }: { env?: NodeJS.ProcessEnv; exact?: boolean } = {},
+) =>
+  pageOf(
     "search memories",
     limit,
-    (most) => store.memories.search(words.join(" "), { limit: most, ...(scope === undefined ? {} : { scope }) }),
-    { fallback: 20, cap: 200, shape: (rows) => rows.map(memoryItem) },
+    (most, offset) =>
+      searchMemoriesQuery(store, typedQuery(query), {
+        limit: most,
+        offset,
+        command: APP.command,
+        ...(env === undefined ? {} : { env }),
+        ...(exact ? { exact } : {}),
+      }),
+    {
+      fallback: 20,
+      cap: 200,
+      shape: (rows) => rows.map(({ memory, foundBy }) => ({ ...memoryItem(memory), foundBy })),
+    },
   )
-}
