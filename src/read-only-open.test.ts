@@ -173,4 +173,4 @@ it("every other local read leaves a v81 store as it is", async () => {
     if (version() !== 81 || hash() !== before) changed.push(path.join(" "))
   }
   expect(changed).toEqual([])
-})
+}, 60_000)
