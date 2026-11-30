@@ -7,7 +7,7 @@ import { CommanderError } from "commander"
 import * as v from "valibot"
 import { describe, expect, it } from "vitest"
 import { APP } from "./app.js"
-import { errorObject, mcpFailure, reportFailure } from "./failure.js"
+import { errorObject, mcpFailure, reportFailure, throwParseFailures } from "./failure.js"
 import { createProgram } from "./program.js"
 
 const report = async (error: unknown, args: string[] = [], tty = false) => {
@@ -132,5 +132,46 @@ describe("failure handler", () => {
       )
     expect(raised).toContain("sync.running")
     expect(raised.filter((reason) => !known.has(reason as string))).toEqual([])
+  })
+})
+
+describe("an unknown word after a command group", () => {
+  const unknown = async (args: string[], typed: string[] = args) => {
+    const streams = captureStreams()
+    const program = createProgram({ streams })
+    throwParseFailures(program)
+    const thrown = await program.parseAsync(args, { from: "user" }).catch((error: unknown) => error)
+    const exit = await reportFailure(thrown, { args: typed, program, streams, tty: false })
+    return { exit, error: JSON.parse(streams.stderr.join("")).error }
+  }
+
+  it("**names the group's commands and the search it meant**, quoted for a shell, without running it", async () => {
+    const { exit, error } = await unknown(["search", "MBA", "it's", "--json", "--limit", "5"])
+
+    expect(exit).toBe(2)
+    expect(error).toMatchObject({ code: "validation_error", reason: "input.invalid" })
+    expect(error.message).toMatch(
+      /^unknown command 'MBA' — search has all, .+; to search: wcat search all 'MBA it'\\''s'$/,
+    )
+    expect(error.next).toEqual([
+      expect.objectContaining({
+        command: "search all",
+        args: { query: "MBA it's" },
+        line: "wcat search all 'MBA it'\\''s'",
+      }),
+    ])
+  })
+
+  it("keeps the account group the command line named", async () => {
+    const { error } = await unknown(["search", "MBA"], ["all", "search", "MBA"])
+
+    expect(error.next[0].line).toBe("wcat all search all 'MBA'")
+  })
+
+  it("suggests no search for a near command name", async () => {
+    const { error } = await unknown(["search", "alll"])
+
+    expect(error.message).toMatch(/^unknown command 'alll' \(Did you mean all\?\) — search has all, /)
+    expect(error.next).toBeUndefined()
   })
 })
