@@ -4,6 +4,16 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.10.0 — 01.12.2026
+
+### Fixed
+
+- **`search all --compact` keeps 200 characters of a `later:` line, not 120.** At 120 an agent read "We'll do it on
+  Sunday, May 25, at 3" and lost the "pm".
+- **`search all` costs less when the question names a person**: about 60 to 80 fewer SQL statements per named
+  person, same hits in the same order (cli-core).
+- **Built on @wirecat/cli-core 3.8.1** (was 3.8.0).
+
 ## 3.9.0 — 30.11.2026
 
 ### Added
