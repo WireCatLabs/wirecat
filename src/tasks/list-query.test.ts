@@ -2,6 +2,7 @@ import { mkdtempSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { captureStreams } from "@wirecat/cli-base"
+import { openStore } from "@wirecat/cli-core"
 import { expect, it } from "vitest"
 import { throwParseFailures } from "../failure.js"
 import { createProgram } from "../program.js"
@@ -31,4 +32,24 @@ it("refuses tasks list --project as an unknown option, before anything is read",
     code: "commander.unknownOption",
     message: expect.stringContaining("--project"),
   })
+})
+
+it("tasks list reads a question by any of its content words, as every search does", async () => {
+  const { env, run } = await setUp()
+  const store = await openStore({ env })
+  await store.knowledge.addProject({ name: "Harbour launch", key: "HRB", type: "work" })
+  await store.tasks.create(
+    { project: "HRB", title: "Quarterly report", description: "From Anastasia about Valencia", type: "chore" },
+    "owner",
+  )
+  await store.tasks.create(
+    { project: "HRB", title: "Plan draft", description: "A draft about reports", type: "chore" },
+    "owner",
+  )
+  await store.close()
+
+  for (const query of ["where did Anastasia go in Valencia?", "where did Anastasia go in Valencia? project:HRB"]) {
+    const found = await run("tasks", "list", query, "--json")
+    expect(found.items.map(({ title }: { title: string }) => title)).toEqual(["Quarterly report"])
+  }
 })

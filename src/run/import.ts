@@ -23,7 +23,13 @@ import { answers, itemAnswer } from "../answer.js"
 import { APP, STORE_CLIENT } from "../app.js"
 import { decisionPolicy, loadConfig } from "../config.js"
 import { errorObject } from "../failure.js"
-import { combinedEnrichment, type EnrichmentReport, embedMailChunks, type NoteChunksEmbedded } from "../search/embed.js"
+import {
+  combinedEnrichment,
+  type EnrichmentReport,
+  embedMailChunks,
+  embedMemoryChunks,
+  type NoteChunksEmbedded,
+} from "../search/embed.js"
 import { applyAuto, autoState, recordAutoRun } from "./auto.js"
 import { type FilesSync, filesSync, type NotesImport } from "./files.js"
 import { withImportLock } from "./lock.js"
@@ -41,6 +47,8 @@ export interface ImportRun {
   notesEmbedded?: Omit<NoteChunksEmbedded, "enrichment">
   /** The chunks of mail already in the store, which the `mail` CLI syncs, embedded for search by meaning this run. */
   mailEmbedded?: Omit<NoteChunksEmbedded, "enrichment">
+  /** The memories' chunks embedded for search by meaning this run; absent when there was nothing to embed. */
+  memoriesEmbedded?: Omit<NoteChunksEmbedded, "enrichment">
   /** What enrichment sent to the owner's chosen provider this run, notes and mail together; absent when it is off. */
   enrichment?: EnrichmentReport
   /** A source that failed; the others still ran. `reasonId` names the failure from a fixed list, `reason` says it. */
@@ -88,6 +96,12 @@ const text = (run: ImportRun): string =>
                 ? " — more next run"
                 : ""),
         ]),
+    ...(run.memoriesEmbedded === undefined
+      ? []
+      : [
+          `memories by meaning: ${run.memoriesEmbedded.chunks} chunks embedded` +
+            (run.memoriesEmbedded.left ? " — more next run" : ""),
+        ]),
     ...(run.enrichment === undefined ? [] : [enrichmentLine(run.enrichment)]),
     ...(run.people === undefined || run.people.merged + run.people.proposed === 0
       ? []
@@ -127,9 +141,11 @@ const EMBED_MORE: StepDefinition = {
 }
 
 const leftToEmbed = (run: ImportRun) =>
-  [run.notesEmbedded?.left ? "notes and documents" : undefined, run.mailEmbedded?.left ? "mail" : undefined].filter(
-    (what) => what !== undefined,
-  )
+  [
+    run.notesEmbedded?.left ? "notes and documents" : undefined,
+    run.mailEmbedded?.left ? "mail" : undefined,
+    run.memoriesEmbedded?.left ? "memories" : undefined,
+  ].filter((what) => what !== undefined)
 
 /** The text's pointers, as steps: an answer read as JSON has no text. */
 const syncSteps = (run: ImportRun) => [
@@ -320,6 +336,12 @@ export const syncCommand = (
             run.mailEmbedded = embedded
             enriched.push(enrichment)
           })
+        // Memories are the store's own, so every sync embeds them; a missing model is mail's line already.
+        await attempt("memories by meaning", async () => {
+          const embedded = await embedMemoryChunks(store, { embed: options.embed, env })
+          if (embedded.chunks > 0 || (embedded.left && embedded.notEmbedded === undefined))
+            run.memoriesEmbedded = embedded
+        })
         if (synced.has("people"))
           await attempt("people", async () => {
             const scan = await store.people.scanMatches()

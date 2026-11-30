@@ -185,11 +185,14 @@ export const FORGET_HELP =
 export const searchMemoriesCommand = (search: Command, streams: Streams, env: NodeJS.ProcessEnv): void => {
   const { run } = answers(search, streams, env)
   annotate(search.command("memories"), { effects: LOCAL_READ, output: { entity: "memory" } })
-    .description("memories holding every word, best first")
-    .argument("<query...>", "the words to find; scope:personal or scope:work narrows them")
-    .option("--limit <n>", "most memories, up to 500", positive, 20)
+    .description("memories by their words and meaning, best first; a question finds those holding some of its words")
+    .argument("<query...>", "words, a question or the query language; scope:personal or scope:work narrows them")
+    .option("--limit <n>", "most memories, up to 200", positive, 20)
+    .option("--exact", "words as written; skip meaning search")
     .option("--json", "print JSON; --json=id,title keeps only those fields")
-    .action((words: string[], options: { limit: number; json?: boolean }) =>
-      run(options.json, (store) => searchMemories(store, words, options.limit)),
+    .action((words: string[], options: { limit: number; exact?: boolean; json?: boolean }) =>
+      run(options.json, (store) =>
+        searchMemories(store, words, options.limit, { env, ...(options.exact ? { exact: true } : {}) }),
+      ),
     )
 }

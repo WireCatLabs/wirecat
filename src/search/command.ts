@@ -180,6 +180,7 @@ hold your words.`,
               text: words.join(" "),
               limit: options.limit,
               ...(gate.only === undefined ? {} : { only: gate.only }),
+              named: options.only ?? [],
               ...(gate.shows === undefined ? {} : { shows: gate.shows }),
               ...(gate.crmKinds === undefined ? {} : { crmKinds: gate.crmKinds }),
               ...(options.source === undefined ? {} : { source: options.source }),
@@ -209,6 +210,8 @@ hold your words.`,
           for (const line of heldPeriodLines(answer.periods)) streams.diagnostic(`${line}\n`)
           if (answer.notes?.meaningSkipped) streams.diagnostic(`Notes by words only: ${answer.notes.meaningSkipped}\n`)
           if (answer.events?.meaningSkipped) streams.diagnostic(`${eventsMeaningNote(answer.events.meaningSkipped)}\n`)
+          if (answer.memories?.meaningSkipped)
+            streams.diagnostic(`Memories by words only: ${answer.memories.meaningSkipped}\n`)
           if (answer.messages?.meaningSkipped)
             streams.diagnostic(`${messagesMeaningNote(answer.messages.meaningSkipped)}\n`)
           const harder = harderNote(answer)

@@ -9,6 +9,7 @@ import {
   PROJECTS_QUERY,
   type Project,
   parseLocator,
+  withoutFrontMatter,
 } from "@wirecat/cli-core"
 import { refuseBareNumber } from "../refs.js"
 import { heldMessage } from "../store/held.js"
@@ -62,7 +63,9 @@ const sourceOf = async (store: MessageStore, ref: string) => {
     return held && { title: firstLine(held.text), path: null }
   }
   const note = await store.notes.note(ref).catch(() => undefined)
-  return note && note.deletedAt === null ? { title: note.title ?? firstLine(note.text), path: note.path } : undefined
+  return note && note.deletedAt === null
+    ? { title: note.title ?? firstLine(withoutFrontMatter(note.text)), path: note.path }
+    : undefined
 }
 
 const describe = async (store: MessageStore, link: Link): Promise<KeyDocument> => {

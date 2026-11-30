@@ -706,4 +706,25 @@ it("search memories keeps the page to --limit", async () => {
     await run("memories", "add", text, "--kind", "preference", "--scope", "work", "--evidence", note.ref)
   expect((await run("search", "memories", "Fridays")).items).toHaveLength(2)
   expect((await run("search", "memories", "Fridays", "--limit", "1")).items).toHaveLength(1)
+  // No memory holds "when" or "meet": a question finds the ones holding some of its words, as every search does.
+  expect((await run("search", "memories", "When", "does", "Bob", "meet?")).items).toEqual([
+    expect.objectContaining({ text: "Bob Sample prefers Fridays", found_by: ["words"] }),
+  ])
+  expect((await run("search", "memories", "Fridays -Carol")).items).toHaveLength(1)
+  expect((await run("search", "memories", "Friday", "--exact")).items).toEqual([])
+})
+
+it("search all with a query of dates alone names no lane that reads words only, unless --only asks for it", async () => {
+  const root = mkdtempSync(join(tmpdir(), "wcat-dates-alone-"))
+  const env = { ...process.env, MESSAGING_STORE: join(root, "m.db"), WCAT_CONFIG_DIR: join(root, "config") }
+  await (await openStore({ env })).close()
+  const search = async (...args: string[]) => {
+    const streams = captureStreams()
+    await createProgram({ streams, env }).parseAsync(["search", "all", "date:[2024-03-01 TO 2024-04-01}", ...args], {
+      from: "user",
+    })
+    return streams.stderr.join("")
+  }
+  expect(await search()).not.toMatch(/(people|tags|projects|organizations|memories|posts|crm|business) not searched/)
+  expect(await search("--only", "notes,people")).toMatch(/people not searched/)
 })

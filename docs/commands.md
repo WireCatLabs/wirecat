@@ -6154,7 +6154,7 @@ wcat search notes <query> [options]
 
 ### `wcat search memories`
 
-memories holding every word, best first
+memories by their words and meaning, best first; a question finds those holding some of its words
 
 ```sh
 wcat search memories <query> [options]
@@ -6162,11 +6162,12 @@ wcat search memories <query> [options]
 
 | Argument | | What it is |
 |---|---|---|
-| `query` | required | the words to find; scope:personal or scope:work narrows them. |
+| `query` | required | words, a question or the query language; scope:personal or scope:work narrows them. |
 
 | Option | What it does |
 |---|---|
-| `--limit <n>` | most memories, up to 500. Default: `20`. |
+| `--limit <n>` | most memories, up to 200. Default: `20`. |
+| `--exact` | words as written; skip meaning search. |
 | `--json` | print JSON; --json=id,title keeps only those fields. |
 
 **Returns:** memory — ref, id, kind, text, subject, author, model, confidence, and 13 more; every field: wcat commands info search memories

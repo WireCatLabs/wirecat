@@ -131,6 +131,9 @@ describe("wcat context", () => {
     const { notes } = await vaultOf(uid)
     await aboutLink(uid, notes[0]?.ref as string)
     await addNote(env, "Prefers mornings", { subject: ["email:rin@example.test"] })
+    await addNote(env, "---\ndate: 2026-03-10\nauthor: Kai Sample\n---\nRuns on Tuesdays", {
+      subject: ["email:rin@example.test"],
+    })
 
     const answer = answerOf(await run("context", "telegram:Rin Example", "--json"))
 
@@ -144,8 +147,14 @@ describe("wcat context", () => {
     expect(answer.notes.about.map(({ path }: { path: string }) => path)).toEqual(["People/Rin Example.md"])
     expect(answer.notes.linking.map(({ path }: { path: string }) => path)).toEqual(["Call.md"])
     expect(answer.notes.through_notes.map(({ path }: { path: string }) => path)).toEqual(["Meeting.md"])
-    expect(answer.your_notes.map(({ text }: { text: string }) => text)).toEqual(["Prefers mornings"])
+    expect(answer.your_notes.map(({ text }: { text: string }) => text).sort()).toEqual([
+      "Prefers mornings",
+      "Runs on Tuesdays",
+    ])
     expect(answer.not_read.map(({ source }: { source: string }) => source)).toEqual(["events"])
+    const text = await run("context", "telegram:Rin Example")
+    expect(text).toContain("Runs on Tuesdays")
+    expect(text).not.toContain("author: Kai Sample")
   })
 
   it("leaves out the notes of a folder --source does not name, and keeps the owner's own", async () => {
