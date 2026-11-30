@@ -3,6 +3,7 @@ import { annotate, customizeSharedCommand } from "@wirecat/cli-base/commands"
 import { parseLucene } from "@wirecat/cli-base/query"
 import {
   environmentOf,
+  heldPeriodLines,
   LOCAL_READ,
   levelFor,
   type MessageStore,
@@ -205,6 +206,7 @@ hold your words.`,
           )
           for (const skipped of answer.skipped)
             streams.diagnostic(`${skipped.resource ?? skipped.source} not searched: ${skipped.reason}\n`)
+          for (const line of heldPeriodLines(answer.periods)) streams.diagnostic(`${line}\n`)
           if (answer.notes?.meaningSkipped) streams.diagnostic(`Notes by words only: ${answer.notes.meaningSkipped}\n`)
           if (answer.events?.meaningSkipped) streams.diagnostic(`${eventsMeaningNote(answer.events.meaningSkipped)}\n`)
           if (answer.messages?.meaningSkipped)

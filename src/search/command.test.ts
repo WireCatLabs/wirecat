@@ -428,7 +428,7 @@ it("search all finds calendar events in every calendar, names each one read, and
   expect(text.stdout.join("")).toMatch(/event {2}event:\d+/)
 })
 
-it("search messages and search all answer meta.complete false and name the history gap for a chat held in part", async () => {
+it("search messages names the history gap of a chat held in part; search all only beside a period it does not hold", async () => {
   const root = mkdtempSync(join(tmpdir(), "wcat-partial-"))
   const env = { ...process.env, MESSAGING_STORE: join(root, "m.db"), WCAT_CONFIG_DIR: join(root, "config") }
   const store = await openStore({ env })
@@ -457,14 +457,23 @@ it("search messages and search all answer meta.complete false and name the histo
       .parseAsync([...args, "--json"], { from: "user" })
     return JSON.parse(streams.stdout.join(""))
   }
-  for (const args of [
-    ["search", "messages", "Partialsignal"],
-    ["search", "all", "Partialsignal", "--exact"],
-  ]) {
-    const found = await run(...args)
-    expect(found.meta.complete).toBe(false)
-    expect(found.missing).toEqual(expect.arrayContaining([expect.objectContaining({ step: "messages.sync" })]))
-  }
+  const messages = await run("search", "messages", "Partialsignal")
+  expect(messages.meta.complete).toBe(false)
+  expect(messages.missing).toEqual(expect.arrayContaining([expect.objectContaining({ step: "messages.sync" })]))
+  const inside = await run("search", "all", "Partialsignal", "--exact")
+  expect(inside.meta.complete).toBe(true)
+  expect(inside.missing ?? []).not.toEqual(expect.arrayContaining([expect.objectContaining({ field: "coverage" })]))
+  const before = await run("search", "all", "Partialsignal date:2024-03-01", "--exact")
+  expect(before.meta.complete).toBe(false)
+  expect(before.missing).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        field: "coverage",
+        step: "messages.sync",
+        why: expect.stringContaining("`tg <profile> messages sync --all --since-time 2024-03-01` fills it"),
+      }),
+    ]),
+  )
   const streams = captureStreams()
   await createProgram({ streams, env })
     .exitOverride()

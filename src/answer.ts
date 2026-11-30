@@ -88,17 +88,23 @@ export const plainText = (body: Body, command?: Command): string => {
 /**
  * What a search could not read is mostly the same on every search (chats never fetched, records with no vectors yet),
  * and an agent read those lines as a reason to search again. A compact search keeps them only to explain an empty
- * answer; `--json` keeps them in `missing` and `meta`.
+ * answer; `--json` keeps them in `missing` and `meta`. `search all`'s coverage lines stay: it gives them only when the
+ * query names a period one account does not hold, and then they name the sync that fills it.
  */
-const rowsAndPaging = (body: Body, shortened: boolean): Body => {
+const rowsAndPaging = (body: Body, shortened: boolean, all: boolean): Body => {
   if (!("items" in body) || body.items.length === 0) return body
-  const { missing: _, ...rest } = body
-  return (rest.meta === undefined || shortened ? rest : { ...rest, meta: { ...rest.meta, complete: true } }) as Body
+  const { missing, ...rest } = body
+  const kept = all ? (missing ?? []).filter(({ field }) => field === "coverage") : []
+  const lean = (kept.length ? { ...rest, missing: kept } : rest) as Body
+  return (lean.meta === undefined || shortened ? lean : { ...lean, meta: { ...lean.meta, complete: true } }) as Body
 }
 
 /** `--compact`: the same lines, with each next step rerunning in the compact form, as cli-core draws them. */
 const compactView = (command: Command, full: boolean, shortened: boolean) => (kept: Body) => {
-  const whole = command.parent?.name() === "search" ? rowsAndPaging(sealed(kept), shortened) : sealed(kept)
+  const whole =
+    command.parent?.name() === "search"
+      ? rowsAndPaging(sealed(kept), shortened, command.name() === "all")
+      : sealed(kept)
   const next = whole.next?.map((step) =>
     step.kind === "command" && step.line ? { ...step, line: `${step.line} ${COMPACT_FLAG}` } : step,
   )
