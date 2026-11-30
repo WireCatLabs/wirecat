@@ -7,6 +7,7 @@
 #
 #   bin/release           # publishes from GitHub Actions (.github/workflows/release.yml)
 #   bin/release --local   # publishes from this machine: NPM_TOKEN if exported, else the keyring
+#   bin/release --major   # also allows a new major version; without it, a version that raises the major stops
 #
 # The npm token is never printed and never written to a file — not on success, not in an error.
 set -eu
@@ -25,11 +26,14 @@ rerun_if_changed() {
 package=@wirecat/wirecat
 
 mode=ci
-case "${1:-}" in
-  "") ;;
-  --local) mode=local ;;
-  *) echo "usage: bin/release [--local]" >&2; exit 2 ;;
-esac
+major=""
+for flag in "$@"; do
+  case "$flag" in
+    --local) mode=local ;;
+    --major) major=1 ;;
+    *) echo "usage: bin/release [--local] [--major]" >&2; exit 2 ;;
+  esac
+done
 
 git fetch -q origin
 [ "$(git branch --show-current)" = "main" ] || { echo "not on main" >&2; exit 1; }
@@ -118,20 +122,32 @@ renumber() {
 # Two sessions preparing the same number is normal; the second takes the next free one (2026-09-29).
 latest=$(npm view "$package" version --prefer-online 2>/dev/null || true)
 versions=$(npm view "$package" versions --json --prefer-online 2>/dev/null || true)
+
+# A major breaks every caller, so only the owner picks one (WC-REL-7): 4.0.0 went out on its own on 2026-11-30 and was
+# renumbered as 3.4.0. Checked before a version lands on main, so a refused major leaves main as it was.
+allow_major() {
+  if [ -n "$latest" ] && [ "${1%%.*}" != "${latest%%.*}" ] && [ -z "$major" ]; then
+    echo "$1 raises the major version over npm's $latest. Only the owner picks a major (WC-REL-7): the owner sets x.0.0 in package.json, src/version.ts and the CHANGELOG heading, and runs bin/release --major" >&2
+    git checkout -q HEAD -- .
+    exit 1
+  fi
+}
 next=$(node scripts/next-version.mjs "$version" "$latest" "$versions")
 fragments=$(find changes -maxdepth 1 -type f -name '*.md' ! -name README.md 2>/dev/null | wc -l)
 if [ "$next" != "$version" ]; then
   taken=""
   if published; then taken=1; why="$version is already on npm"; else why="$version is not above npm's latest $latest"; fi
   echo "$why — publishing $next instead"
+  allow_major "$next"
   # A version npm already has keeps its changelog section; the unreleased one becomes the new version.
   renumber "$version" "$next" "$taken"
   node --experimental-strip-types scripts/changelog-fragments.ts --rules scripts/docs-rules.ts "$next"
-  # npm's next free number is a patch; Added needs a minor, and a break a major (a minor before 1.0.0): WC-REL-7.
-  levelled=$(npx -y -p @wirecat/cli-base@0.98.0 cli-dev changelog level --next "$next")
+  # npm's next free number is a patch; a break needs a minor, never a major (WC-REL-7, cli-base 3.1.0).
+  levelled=$(npx -y -p @wirecat/cli-base@3.1.3 cli-dev changelog level --next "$next")
   if [ "$levelled" != "$next" ]; then
     levelled=$(node scripts/next-version.mjs "$levelled" "$latest" "$versions")
     echo "its changelog needs a higher level — publishing $levelled instead"
+    allow_major "$levelled"
     renumber "$next" "$levelled" ""
     next=$levelled
   fi
@@ -151,6 +167,7 @@ if published; then
   echo "$version is already on npm — raise the version first" >&2
   exit 1
 fi
+allow_major "$version"
 
 echo "== checks for $version =="
 pnpm install --frozen-lockfile

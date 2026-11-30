@@ -4,6 +4,40 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.4.0 — 30.11.2026
+
+The same code as 4.0.0, renumbered. `bin/release` raised the major on its own for the new search default below, and
+only the owner picks a major
+([WC-REL-7](https://github.com/WireCatLabs/cli-base/blob/main/docs/standards/releases.md#wc-rel-7--versions-are-xyz-a-break-raises-the-minor-anything-else-the-patch-and-only-the-owner-picks-a-major)).
+4.0.0 is deprecated on npm. npm never lets a number be published twice, so 4.0.0 stays taken and is not reused: a
+store that 4.0.0 moved to version 81 opens with 3.4.0 as it is. The 4.0.0 section below is this release under its
+old number.
+
+### Changed — may break callers
+
+- **`wcat search` returns 10 hits by default,** not 20: the skill's one search, and the right record is nearly
+  always in the first five.
+
+### Fixed
+
+- **`wcat search … --compact` prints the hits and `# more`, not what the store lacks.** The same `# missing:
+  coverage`, `# missing: found_by` and `# complete: false` lines ended every search, about a fifth of its output,
+  and agents read them as a reason to search again. They still explain an empty answer, and `--json` keeps them in
+  `missing` and `meta`.
+- **`wcat sync` says when notes and documents still lack vectors.** It read the files CLI's answer in camelCase while
+  the files CLI writes snake_case, so the files' embedding count, folder ids and unread files were lost. A run that
+  leaves chunks for the next one now says so and answers a `sync.embed-more` next step.
+- **The skill has a short read path.** One search with the default limit, a second only when no hit is about the
+  question, and the write and owner rules in topic `proposals`.
+- **`wcat commands` lists the groups;** `wcat commands <group>` lists one group's commands. Every command at once
+  was about 37,000 characters. `--json` is unchanged.
+- **`wcat search all --help` describes `--compact`.**
+- **`search all` prints `# more` only when more records hold your words** (cli-core 3.5.0, was 3.4.1). It followed
+  every search, since search by meaning always has a next neighbour. A note or document hit shows a line of its text,
+  not `---` or its heading, and a compact line says a sender who is the chat's title, or a mail's subject, once.
+  cli-core 3.5.0 also finds word starts from 3 letters and corrects typos beyond chat messages (store version 81).
+- **`wcat --help` and `wcat help options` show wcat's own help** (cli-base 3.1.3, was 3.0.0), not the tool list.
+
 ## 4.0.0 — 30.11.2026
 
 ### Changed — may break callers
