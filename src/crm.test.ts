@@ -61,6 +61,10 @@ describe("search all and the CRM", () => {
     updateConfig((config) => ({ ...config, permissions: { deals: "deny" } }), env)
     expect(kinds(await wcat("search", "all", "renewal", "--exact"))).toContain("deal")
   })
+
+  it("finds a deal by the start of a title word with --quick, as typing does", async () => {
+    expect(kinds(await wcat("search", "all", "renew", "--quick"))).toContain("deal")
+  })
 })
 
 const PORTAL = `${ACME_PORTAL.provider}:${ACME_PORTAL.account}`

@@ -30,3 +30,21 @@ it("names wcat among the tools that used the store", async () => {
   expect(answer.schema).toMatchObject({ reason: "current", upgrade: null })
   expect(answer.clients).toEqual([expect.objectContaining({ command: "wcat", version: "1.0.0" })])
 })
+
+const storeMigrate = async (env: NodeJS.ProcessEnv, ...options: string[]) => {
+  const streams = captureStreams()
+  await createProgram({ streams, env })
+    .exitOverride()
+    .parseAsync(["store", "migrate", ...options, "--json"], { from: "user" })
+  return JSON.parse(streams.stdout.join(""))
+}
+
+it("brings the store up to this build and builds the search indexes, with or without a backup", async () => {
+  const env = environment()
+  await (await openStore({ path: String(env.MESSAGING_STORE), env, command: "wcat", version: "1.0.0" })).close()
+  for (const options of [[], ["--no-backup"]]) {
+    const { item } = await storeMigrate(env, ...options)
+    expect(item).toMatchObject({ exists: true, from: item.to })
+    expect(Object.keys(item.upkeep)).toEqual(expect.arrayContaining(["messages", "notes", "mail", "meetings"]))
+  }
+})
