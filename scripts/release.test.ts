@@ -81,7 +81,7 @@ esac`,
     stubs,
     "npx",
     `case "$*" in
-  *"@wirecat/cli-base@${cliBase} cli-dev changelog level"*) shift 4; exec "${root}/node_modules/.bin/cli-dev" "$@" ;;
+  *"@wirecat/cli-base@${cliBase} cli-dev changelog level"*) shift 6; exec "${root}/node_modules/.bin/cli-dev" "$@" ;;
   *"changelog level"*) echo "bin/release pins a cli-base other than ${cliBase}: $*" >&2; exit 1 ;;
 esac`,
   )
