@@ -9,6 +9,7 @@ import {
   type NotesFound,
   noteHitItem,
   notIndexedGap,
+  periodGaps,
   type SearchAllFound,
   type SearchFound,
 } from "@wirecat/cli-core"
@@ -149,7 +150,7 @@ export const allAnswer = (
   /** `--source` chose the accounts. */
   narrowed = false,
 ) => {
-  const archive = coverageGaps({ coverage: found.coverage }, found.items.length)
+  const archive = periodGaps(found)
   const next = found.items.flatMap((item) => {
     // `meetings passage` opens a transcript cue only; a chat or summary hit's excerpt is all there is to open.
     const passage =
@@ -203,7 +204,7 @@ export const allAnswer = (
         : []),
     ],
     meta: {
-      ...metaOf(found.accounts, found.skipped, archive.missing.length > 0),
+      ...metaOf(found.accounts, found.skipped, archive.heldInPart),
       ...(found.harder ? { ranking: harderRanking(found.harder) } : {}),
     },
   })

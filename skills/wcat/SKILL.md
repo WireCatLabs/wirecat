@@ -34,7 +34,10 @@ A project: `wcat projects context <key>`, then `wcat projects status <key> --com
 `meetings passage` step it gives before citing it. A client, person, deal or events: topic `search`.
 
 What a search could not cover (chats never fetched, records found by words only) is under `missing` in `--json`, and
-`wcat sync` names what still lacks vectors. Something missing or broken: `wcat doctor --json`.
+`wcat sync` names what still lacks vectors. A `# missing: coverage:` line comes only when nothing is found or the
+query's `date:` is outside what an account holds. It says what period each messenger and mail account holds, so read
+it before you answer "nothing there". When it names a sync, tell the owner and run it only after the owner agrees,
+then search again. A `<profile>` in it means the owner chooses one. Something missing or broken: `wcat doctor --json`.
 
 ## Rules
 
