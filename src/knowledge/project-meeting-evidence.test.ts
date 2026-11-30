@@ -82,7 +82,7 @@ it("reads only the selected meeting profile and preserves exact cue references o
   expect(all.unread_sources).not.toContainEqual(expect.objectContaining({ kind: "meetings" }))
 })
 
-it("reports pending transcript indexes until the meeting indexing workflow runs", async () => {
+it("reports pending transcript indexes, and names store migrate, until an upkeep builds them", async () => {
   const f = await fixture()
   const store = await openStore({ env: f.env })
   const input = sampleMeeting()
@@ -91,18 +91,17 @@ it("reports pending transcript indexes until the meeting indexing workflow runs"
   input.meeting.startedAt = Date.now() - 86400000
   input.transcripts[0].rows[0].text = "Harbour new evidence"
   await store.meetings.saveMeeting(input)
+  // A store closed by hand indexes what it holds; this meeting stands for one saved past that upkeep.
+  Reflect.set(store.searchIndex, "upkeep", async () => ({ done: false }))
   await store.close()
-  const before = await f.json("projects", "evidence", "SYP", "--source", "zm:ExampleCalendar", "--no-catch-up")
-  expect(before.items).toHaveLength(1)
-  expect(before.units).toContainEqual(expect.objectContaining({ issue: "index-pending" }))
   const streams = captureStreams()
   await createProgram({ streams, env: f.env })
     .exitOverride()
     .parseAsync(["projects", "evidence", "SYP", "--source", "zm:ExampleCalendar", "--no-catch-up"], { from: "user" })
   const text = streams.stdout.join("")
-  expect(text).toContain("meeting provider's indexing workflow")
+  expect(text).toContain("store migrate indexes stored transcript cues")
   expect(text).not.toContain("leave out --no-catch-up")
-  await f.json("search", "meetings", "Harbour", "--source", "zm:ExampleCalendar")
+  // That run opened the store writable, and its close indexed the meeting.
   const after = await f.json("projects", "evidence", "SYP", "--source", "zm:ExampleCalendar")
   expect(after.items).toHaveLength(2)
   expect(after.units.every((unit: { issue: string | null }) => unit.issue === null)).toBe(true)

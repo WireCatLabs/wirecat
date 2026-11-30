@@ -41,7 +41,7 @@ export const search: readonly SharedContractOverride[] = [
     before:
       "search messenger messages and notes in the local store, calendar events when the store holds a calendar, and a meeting account's transcripts when --source names one — best match first; not mail (the separate memo CLI searches it: memo search mail), tasks, people, memories or projects. Use it when you do not know where something was written; search messages or notes reads one kind with all its fields",
     after:
-      "messages, mail, notes, calendar events, deals, leads, business data, meeting passages from every meeting account and tracker issues and projects, ranked together; not people, memories, wcat's projects or decisions. A kind you know reads better with its own search, with all its fields",
+      "messages, mail, notes, calendar events, deals, leads, business data, meeting passages from every meeting account, tracker issues and projects, people, tags, wcat's projects, organizations, memories and content posts, ranked together; not decisions. A kind you know reads better with its own search, with all its fields",
     reason:
       "wcat searches imported accounts, mail and native notes without a live messenger; its scope, ranking and output controls are explicit provider differences.",
   },
@@ -133,6 +133,12 @@ export const search: readonly SharedContractOverride[] = [
         mandatory: false,
       },
       {
+        flags: "--quick",
+        description: "words and word starts only, for typing as you go: no meaning, no typo fixes, nothing written",
+        takes_value: false,
+        mandatory: false,
+      },
+      {
         flags: "--timezone <zone>",
         description: "the IANA timezone for calendar date boundaries",
         takes_value: true,
@@ -167,7 +173,8 @@ export const search: readonly SharedContractOverride[] = [
       },
       {
         flags: "--only <resources>",
-        description: "messages,mail,notes,events,crm,business,meetings,tracker, separated by commas",
+        description:
+          "messages,mail,notes,events,crm,business,meetings,tracker,people,tags,projects,organizations,memories,posts, separated by commas",
         takes_value: true,
         mandatory: false,
       },
@@ -181,6 +188,12 @@ export const search: readonly SharedContractOverride[] = [
       {
         flags: "--plain-order",
         description: "best first by the words alone, without moving mail from suspicious senders down",
+        takes_value: false,
+        mandatory: false,
+      },
+      {
+        flags: "--quick",
+        description: "words and word starts only, for typing as you go: no meaning, no typo fixes, nothing written",
         takes_value: false,
         mandatory: false,
       },

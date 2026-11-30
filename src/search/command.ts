@@ -110,8 +110,8 @@ const searchCommandDefinition = (program: Command, streams: Streams, env: NodeJS
     annotate(group.command("all"), { effects: LOCAL_READ, output: { entity: "hit" } })
       .description(
         "messages, mail, notes, calendar events, deals, leads, business data, meeting passages from every meeting " +
-          "account and tracker issues and projects, ranked together; not people, memories, wcat's projects or " +
-          "decisions. A kind you know reads better with its own search, with all its fields",
+          "account, tracker issues and projects, people, tags, wcat's projects, organizations, memories and content " +
+          "posts, ranked together; not decisions. A kind you know reads better with its own search, with all its fields",
       )
       .summary("messages, mail, notes, events, deals, meetings and issues ranked together"),
   )
@@ -122,6 +122,7 @@ const searchCommandDefinition = (program: Command, streams: Streams, env: NodeJS
         "group:<name>; each resource reads the ones of its kind, and one it names none of is left out",
     )
     .option("--plain-order", "best first by the words alone, without moving mail from suspicious senders down")
+    .option("--quick", "words and word starts only, for typing as you go: no meaning, no typo fixes, nothing written")
     .option(
       "--harder",
       "a hosted model reorders the first 30 hits; sends the question and those hits to the provider you chose with " +
@@ -136,6 +137,8 @@ Calendar events come from every calendar gcal stored; an event's title, descript
 crm finds deals and leads by the words of their title only.
 business finds invoices, payments, orders, contracts, subscriptions, products and wallets by the words of their numbers and names.
 tracker finds issues, projects and comments a tracker CLI such as linear synced; their titles are written by the tracker's users.
+people, tags, projects and organizations are found by their names and aliases, memories and posts by their words; --source leaves them out.
+--quick: words and word starts only, for typing as you go — wcat search all ana --quick.
 --json: the list is items, each a hit as in tg search all: ref, kind, title, timestamp, excerpt.
 For an agent: read with --compact, one line per hit: reference, kind, time, title, sender, text. # more says more hits
 hold your words.`,
@@ -153,6 +156,7 @@ hold your words.`,
           json?: boolean
           plainOrder?: boolean
           harder?: boolean
+          quick?: boolean
         },
         command: Command,
       ) => {
@@ -168,26 +172,31 @@ hold your words.`,
         // CRM permissions as the contexts do.
         const owner = (await whoRuns(command, env, { question: "search all" })) === "owner"
         const gate = lanesFor(command, wanted, owner ? [] : deniedCrm(command, env))
-        const answer = await withStore(env, async (store) => {
-          const found = await searchEverywhere(store, env, {
-            text: words.join(" "),
-            limit: options.limit,
-            ...(gate.only === undefined ? {} : { only: gate.only }),
-            ...(gate.shows === undefined ? {} : { shows: gate.shows }),
-            ...(gate.crmKinds === undefined ? {} : { crmKinds: gate.crmKinds }),
-            ...(options.source === undefined ? {} : { source: options.source }),
-            ...(options.exact ? { exact: true } : {}),
-            ...(options.plainOrder ? { plainOrder: true } : {}),
-            ...(options.harder ? { harder: true } : {}),
-            ...(options.timezone === undefined ? {} : { timezone: options.timezone }),
-          })
-          return {
-            ...found,
-            skipped: [...gate.skipped, ...found.skipped],
-            items: await keyDocumentsFirst(store, found.items, options.project),
-            crmNotes: crmNotes(store),
-          }
-        })
+        const answer = await withStore(
+          env,
+          async (store) => {
+            const found = await searchEverywhere(store, env, {
+              text: words.join(" "),
+              limit: options.limit,
+              ...(gate.only === undefined ? {} : { only: gate.only }),
+              ...(gate.shows === undefined ? {} : { shows: gate.shows }),
+              ...(gate.crmKinds === undefined ? {} : { crmKinds: gate.crmKinds }),
+              ...(options.source === undefined ? {} : { source: options.source }),
+              ...(options.exact ? { exact: true } : {}),
+              ...(options.plainOrder ? { plainOrder: true } : {}),
+              ...(options.harder ? { harder: true } : {}),
+              ...(options.quick ? { quick: true } : {}),
+              ...(options.timezone === undefined ? {} : { timezone: options.timezone }),
+            })
+            return {
+              ...found,
+              skipped: [...gate.skipped, ...found.skipped],
+              items: await keyDocumentsFirst(store, found.items, options.project),
+              crmNotes: crmNotes(store),
+            }
+          },
+          { readOnly: true },
+        )
         // An answer read as JSON carries all of this in meta.accounts and missing.
         if (readsText(command, options.json, streams)) {
           for (const { why } of leftOut) streams.diagnostic(`${why}\n`)
@@ -207,7 +216,7 @@ hold your words.`,
           options.json,
           shortenedBy(
             answer.crmNotes,
-            allAnswer(answer, options.limit, options.exact, leftOut, options.source !== undefined),
+            allAnswer(answer, options.limit, options.exact || options.quick, leftOut, options.source !== undefined),
           ),
           [
             ...answer.items.map((item) => `${"key" in item ? "key  " : ""}${item.kind}  ${item.ref}\n  ${item.text}`),
@@ -264,22 +273,26 @@ For an agent: read with --compact, one line per hit with its reference. Never wr
       ) => {
         const level = levelOf(options)
         const text = words.join(" ")
-        const answer = await withStore(env, async (store) => {
-          const mailboxes =
-            options.source !== undefined
-              ? await mailboxesOf(store, env, options.source)
-              : kind === "messages"
-                ? await groupMessengers(store, env, text)
-                : undefined
-          return searchKind(store, kind, {
-            text,
-            limit: options.limit,
-            ...(mailboxes === undefined ? {} : { accounts: mailboxes }),
-            ...(options.exact ? { exact: true } : {}),
-            ...(options.plainOrder ? { plainOrder: true } : {}),
-            ...(options.timezone === undefined ? {} : { timezone: options.timezone }),
-          })
-        })
+        const answer = await withStore(
+          env,
+          async (store) => {
+            const mailboxes =
+              options.source !== undefined
+                ? await mailboxesOf(store, env, options.source)
+                : kind === "messages"
+                  ? await groupMessengers(store, env, text)
+                  : undefined
+            return searchKind(store, kind, {
+              text,
+              limit: options.limit,
+              ...(mailboxes === undefined ? {} : { accounts: mailboxes }),
+              ...(options.exact ? { exact: true } : {}),
+              ...(options.plainOrder ? { plainOrder: true } : {}),
+              ...(options.timezone === undefined ? {} : { timezone: options.timezone }),
+            })
+          },
+          { readOnly: true },
+        )
         print(
           options.json,
           kindAnswer(kind, answer, options.limit, level, words.join(" ")),
@@ -328,7 +341,9 @@ For an agent: read with --compact, one line per hit with its reference. Never wr
         },
         command: Command,
       ) => {
-        const answer = await withStore(env, (store) => searchNotes(store, env, words.join(" "), options))
+        const answer = await withStore(env, (store) => searchNotes(store, env, words.join(" "), options), {
+          readOnly: true,
+        })
         if (readsText(command, options.json, streams)) {
           if (answer.meaning_skipped) streams.diagnostic(`Searched by words only: ${answer.meaning_skipped}\n`)
           for (const { source, reason } of answer.skipped) streams.diagnostic(`${source} not searched: ${reason}\n`)
@@ -367,7 +382,7 @@ For an agent: read with --compact, one line per hit with its reference. Never wr
         " name, identities (provider, account, id, name, username, alias) and aliases; meta.accounts names what was read.",
     )
     .action(async (words: string[], options: { limit: number; source?: string; json?: boolean }, command: Command) => {
-      const found = await withStore(env, (store) => searchPeople(store, env, words, options))
+      const found = await withStore(env, (store) => searchPeople(store, env, words, options), { readOnly: true })
       if (readsText(command, options.json, streams))
         streams.diagnostic(
           `searched: ${found.accounts.map(({ provider, account }) => `${provider}:${account}`).join(", ") || "nothing"}\n`,

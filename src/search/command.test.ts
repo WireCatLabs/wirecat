@@ -322,6 +322,7 @@ it("search all runs as no stored account and names every account it read", async
       "notes:internal",
       `notes:${folder.id}`,
       `notes:${drive?.id}`,
+      "wirecat:internal",
     ].sort(),
   )
 

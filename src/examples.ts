@@ -580,6 +580,7 @@ export const EXAMPLES: Readonly<Record<string, readonly string[]>> = {
   "runs show": ["wcat runs show 20261025T090000Z-mail-sync-a81f2c --json"],
   "runs path": ["wcat runs path 20261025T090000Z-mail-sync-a81f2c"],
   "store info": ["wcat store info", "wcat store info --json"],
+  "store migrate": ["wcat store migrate", "wcat store migrate --json"],
   "store recover": ["wcat store recover", "wcat store recover --json"],
   "store recover run": ["wcat store recover run"],
   upgrade: ["wcat upgrade --check"],
