@@ -190,6 +190,7 @@ it("puts the step that syncs a chat held in part before the steps that open meet
         coveredChats: 1,
         chats: { neverFetched: 0, behind: 1, withGaps: 0 },
       } as never,
+      periods: { because: "period", sources: [] },
       tasks: [],
       tasksIncomplete: false,
     },

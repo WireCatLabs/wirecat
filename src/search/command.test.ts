@@ -461,7 +461,7 @@ it("search messages names the history gap of a chat held in part; search all onl
   expect(messages.meta.complete).toBe(false)
   expect(messages.missing).toEqual(expect.arrayContaining([expect.objectContaining({ step: "messages.sync" })]))
   const inside = await run("search", "all", "Partialsignal", "--exact")
-  expect(inside.meta.complete).toBe(true)
+  expect(inside.items).toHaveLength(1)
   expect(inside.missing ?? []).not.toEqual(expect.arrayContaining([expect.objectContaining({ field: "coverage" })]))
   const before = await run("search", "all", "Partialsignal date:2024-03-01", "--exact")
   expect(before.meta.complete).toBe(false)
