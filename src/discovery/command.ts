@@ -7,6 +7,7 @@ import {
   flatten,
   hasSharedContract,
 } from "@wirecat/cli-base/commands"
+import { writes } from "@wirecat/cli-base/standards"
 import {
   addContractInfo,
   commandsText,
@@ -49,10 +50,26 @@ const commandsCommandDefinition = (program: Command, streams: Streams): void => 
       if (options.json) createRenderer({ format: "json", color: false, streams }).result(answer)
       else {
         const found = path.length ? flatten(document.commands).find((item) => same(item.path, answer.scope)) : undefined
-        streams.data(commandsText(program, found ? [found] : document.commands, found?.path))
+        // Every command at once is some 37,000 characters; the top level points to each group's own list.
+        const shown = found ? [found] : document.commands.map(groupLine)
+        streams.data(`${commandsText(program, shown, found?.path)}${found ? "" : `\n${GROUPS_HINT}\n`}`)
       }
     })
 }
+
+const writesAny = (info: DiscoveredCommand): boolean =>
+  (info.commands.length === 0 || info.runnable === true) && (info.effects === undefined || writes(info.effects))
+    ? true
+    : info.commands.some(writesAny)
+
+/** A group as one line, marked (writes) only when one of its commands changes something. */
+const groupLine = (info: DiscoveredCommand): DiscoveredCommand => ({
+  ...info,
+  commands: [],
+  ...(info.commands.length > 0 && !writesAny(info) ? { effects: NO_EFFECTS } : {}),
+})
+
+const GROUPS_HINT = "A group's commands: wcat commands <group>, such as wcat commands search."
 
 const scoped = (document: ReturnType<typeof commandsDocument>, path: string[]) => {
   const all = flatten(document.commands)

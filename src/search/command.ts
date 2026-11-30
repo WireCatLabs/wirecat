@@ -100,7 +100,7 @@ const searchCommandDefinition = (program: Command, streams: Streams, env: NodeJS
           if (limit > 100) throw new InvalidArgumentError("at most 100")
           return limit
         },
-        20,
+        10,
       )
       .option("--exact", "words as written; skip meaning search")
       .option("--timezone <zone>", "IANA timezone for calendar date boundaries")
@@ -136,7 +136,9 @@ Calendar events come from every calendar gcal stored; an event's title, descript
 crm finds deals and leads by the words of their title only.
 business finds invoices, payments, orders, contracts, subscriptions, products and wallets by the words of their numbers and names.
 tracker finds issues, projects and comments a tracker CLI such as linear synced; their titles are written by the tracker's users.
---json: the list is items, each a hit as in tg search all: ref, kind, title, timestamp, excerpt.`,
+--json: the list is items, each a hit as in tg search all: ref, kind, title, timestamp, excerpt.
+For an agent: read with --compact, one line per hit: reference, kind, time, title, sender, text. # more says more hits
+hold your words.`,
     )
     .action(
       async (

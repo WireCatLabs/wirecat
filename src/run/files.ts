@@ -30,6 +30,17 @@ export type FilesSync =
 
 export const FILES_PROGRAM = "wcat-files"
 
+/** The files CLI answers in snake_case, as every WireCat CLI does; wcat reads its own camelCase names. */
+const camelKeys = (_key: string, value: unknown): unknown =>
+  value !== null && typeof value === "object" && !Array.isArray(value)
+    ? Object.fromEntries(
+        Object.entries(value).map(([key, inner]) => [
+          key.replace(/_([a-z0-9])/g, (_, letter) => letter.toUpperCase()),
+          inner,
+        ]),
+      )
+    : value
+
 interface Answer {
   item?: {
     notes?: NotesImport[]
@@ -71,7 +82,7 @@ export const filesSync = (
       (error, stdout) => {
         let answer: Answer
         try {
-          answer = JSON.parse(stdout) as Answer
+          answer = JSON.parse(stdout, camelKeys) as Answer
         } catch {
           done(failure("files.sync-failed", `files sync failed: ${error?.message.split("\n")[0] ?? "no answer"}`))
           return

@@ -464,6 +464,13 @@ it("search messages and search all answer meta.complete false and name the histo
     expect(found.meta.complete).toBe(false)
     expect(found.missing).toEqual(expect.arrayContaining([expect.objectContaining({ step: "messages.sync" })]))
   }
+  const streams = captureStreams()
+  await createProgram({ streams, env })
+    .exitOverride()
+    .parseAsync(["search", "all", "Partialsignal", "--exact", "--compact"], { from: "user" })
+  const compact = streams.stdout.join("")
+  expect(compact).toContain("Partialsignal synthetic")
+  expect(compact).not.toMatch(/^# (missing|complete)/m)
 })
 
 it("search messages finds a reply that does not name its topic when asked a question, and stays strict for words", async () => {

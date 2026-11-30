@@ -23,7 +23,7 @@ const run = async (...args: string[]) => {
 const FAKE_FILES = join(import.meta.dirname, "..", "..", "test", "fake-files")
 
 /** `wcat-files` on PATH, answering `sync --json` with these folders and failures. */
-const withFiles = (item: { notes?: unknown[]; failed?: unknown[] }) => {
+const withFiles = (item: Record<string, unknown>) => {
   env = {
     ...env,
     PATH: `${FAKE_FILES}${delimiter}${env.PATH ?? ""}`,
@@ -259,17 +259,24 @@ describe("a failing timer run", () => {
 
 describe("wcat sync", () => {
   it("runs files sync when wcat-files is on PATH, and reports its folders and failures as its own", async () => {
+    const failure = unbound(join(dir, "other"))
     withFiles({
-      notes: [{ folder: join(dir, "vault"), folderId: "1", notes: 1, changed: 1, renamed: 0, deleted: 0 }],
-      failed: [unbound(join(dir, "other"))],
+      notes: [{ folder: join(dir, "vault"), folder_id: "1", notes: 1, changed: 1, renamed: 0, deleted: 0 }],
+      failed: [{ source: failure.source, code: failure.code, reason_id: failure.reasonId, reason: failure.reason }],
+      notes_embedded: { chunks: 97, left: true },
     })
     const text = await run("sync")
     process.exitCode = 0
     expect(text).toMatch(/notes .*vault: 1 notes, 1 changed, 0 moved, 0 gone/)
+    expect(text).toContain("notes by meaning: 97 chunks embedded — more notes and documents still lack vectors")
+    const answer = JSON.parse(await run("sync", "--json"))
+    process.exitCode = 0
+    expect(answer.item.notes_embedded).toEqual({ chunks: 97, left: true })
+    expect(answer.next).toEqual(expect.arrayContaining([expect.objectContaining({ step: "sync.embed-more" })]))
     expect(text).toMatch(/failed notes .*other: .*has no folder id — files folders add/)
-    expect(readFileSync(join(dir, "files.log"), "utf8")).toBe("sync --json\n")
+    expect(readFileSync(join(dir, "files.log"), "utf8")).toBe("sync --json\nsync --json\n")
     await run("sync", "--no-embed", "--only", "notes")
-    expect(readFileSync(join(dir, "files.log"), "utf8")).toBe("sync --json\nsync --json --no-embed\n")
+    expect(readFileSync(join(dir, "files.log"), "utf8")).toBe("sync --json\nsync --json\nsync --json --no-embed\n")
   })
 
   it("syncs mail and people without the files CLI, and names it when --only notes asks for it", async () => {
