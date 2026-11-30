@@ -51,6 +51,8 @@ beforeEach(async () => {
     await syncCrm(other, store, OTHER, { rescan: true })
     await store.accounts.registerProvider({ name: ACME_PORTAL.provider, kind: "crm", aliases: [], command: "b24" })
     await store.accounts.saveAccountGroup("work", [`${PORTAL.provider}:${PORTAL.account}`])
+    // `stages show` and `list` read the store read-only and show a set nothing made yet without refs.
+    await store.baseStages.show("deal")
   } finally {
     await store.close()
   }

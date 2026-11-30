@@ -2,7 +2,6 @@ import { CliError, type Streams } from "@wirecat/cli-base"
 import {
   type AccountKey,
   type Messenger,
-  openStore,
   overrideSharedContract,
   provide,
   settingsFor,
@@ -10,8 +9,8 @@ import {
   tasksStatsCommand,
 } from "@wirecat/cli-core"
 import { Command } from "commander"
-import { APP, STORE_CLIENT } from "../app.js"
-import { decisionPolicy } from "../config.js"
+import { openMemoStore } from "../answer.js"
+import { APP } from "../app.js"
 import { scopedAccounts } from "../store/group.js"
 import {
   oneAccountOf,
@@ -65,7 +64,7 @@ const requireAccount =
       : sourceOf(command.opts<SourceOptions>(), warn)
     const [first, ...targets] = command.args
     const chats = command.opts<{ chat?: string[] }>().chat ?? []
-    const store = await openStore({ env, ...STORE_CLIENT, decisions: decisionPolicy(env) })
+    const store = await openMemoStore(env)
     try {
       if (value !== undefined) {
         resolved.set(command, await oneAccountOf(store, env, value, option))
