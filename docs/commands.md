@@ -6054,7 +6054,7 @@ wcat search all <query> [options]
 
 | Option | What it does |
 |---|---|
-| `--limit <n>` | most results, at most 100. Default: `20`. |
+| `--limit <n>` | most results, at most 100. Default: `10`. |
 | `--exact` | words as written; skip meaning search. |
 | `--timezone <zone>` | IANA timezone for calendar date boundaries. |
 | `--json` | print JSON; --json=id,title keeps only those fields. |
@@ -6082,7 +6082,7 @@ wcat search messages <query> [options]
 
 | Option | What it does |
 |---|---|
-| `--limit <n>` | most results, at most 100. Default: `20`. |
+| `--limit <n>` | most results, at most 100. Default: `10`. |
 | `--exact` | words as written; skip meaning search. |
 | `--timezone <zone>` | IANA timezone for calendar date boundaries. |
 | `--json` | print JSON; --json=id,title keeps only those fields. |
@@ -6109,7 +6109,7 @@ wcat search mail <query> [options]
 
 | Option | What it does |
 |---|---|
-| `--limit <n>` | most results, at most 100. Default: `20`. |
+| `--limit <n>` | most results, at most 100. Default: `10`. |
 | `--exact` | words as written; skip meaning search. |
 | `--timezone <zone>` | IANA timezone for calendar date boundaries. |
 | `--json` | print JSON; --json=id,title keeps only those fields. |
@@ -6138,7 +6138,7 @@ wcat search notes <query> [options]
 
 | Option | What it does |
 |---|---|
-| `--limit <n>` | most results, at most 100. Default: `20`. |
+| `--limit <n>` | most results, at most 100. Default: `10`. |
 | `--exact` | words as written; skip meaning search. |
 | `--timezone <zone>` | IANA timezone for calendar date boundaries. |
 | `--json` | print JSON; --json=id,title keeps only those fields. |
