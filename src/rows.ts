@@ -49,6 +49,10 @@ export const ROWS: Readonly<Record<string, RowShape>> = {
   "search all": {
     columns: [{ field: "ref" }, { field: "kind" }, { field: "timestamp", as: "time" }, { field: "title" }, sender],
     text: ["excerpt"],
+    under: {
+      field: "later",
+      row: { columns: [{ field: "ref" }, { field: "timestamp", as: "time" }], text: ["excerpt"] },
+    },
   },
   "search notes": {
     columns: [{ field: "ref" }, { field: "updated_at", as: "day" }, { field: ["title", "path"] }],

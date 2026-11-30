@@ -21,7 +21,8 @@ a chat the owner named, use that channel's own tool (`tg`, `max`, `wa`, `mail`) 
 
 1. Search once: `wcat search all '<a few key words>' --compact`. It reads messages, mail, notes, documents,
    calendar events, deals, business data and meetings, and prints the best 10 hits first. Each line is one hit:
-   reference, kind, time, title, sender, then the text. The answer is nearly always in the first five.
+   reference, kind, time, title, sender, then the text. The answer is nearly always in the first five. An indented
+   `later:` line under a hit is a newer record that may change it: a rebooking, a cancellation.
 2. Answer from those lines. Read the dates: a later message can replace an earlier one, and a suggestion is not a
    decision. A line cut short opens with `wcat show <ref>`.
 3. Search a second time only when no hit is about the question. Change the words, not the limit: a title, the

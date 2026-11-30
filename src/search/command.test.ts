@@ -729,7 +729,7 @@ it("search all with a query of dates alone names no lane that reads words only, 
   expect(await search("--only", "notes,people")).toMatch(/people not searched/)
 })
 
-it("search all puts a newer record that may correct the first hit under it, and --no-later leaves it out", async () => {
+it("search all puts a newer record that may correct the first hit under it, --compact too, and --no-later leaves it out", async () => {
   const root = mkdtempSync(join(tmpdir(), "wcat-later-"))
   const env = { ...process.env, MESSAGING_STORE: join(root, "m.db"), WCAT_CONFIG_DIR: join(root, "config") }
   const store = await openStore({ env })
@@ -761,18 +761,22 @@ it("search all puts a newer record that may correct the first hit under it, and 
     { via: "test" },
   )
   await store.close()
-  const run = async (...extra: string[]) => {
+  const output = async (...extra: string[]) => {
     const streams = captureStreams()
     await createProgram({ streams, env }).parseAsync(
-      ["search", "all", "anniversary dinner", "--only", "messages", "--exact", "--json", ...extra],
+      ["search", "all", "anniversary dinner", "--only", "messages", "--exact", ...extra],
       { from: "user" },
     )
-    return answerOf(streams.stdout.join("")).items
+    return streams.stdout.join("")
   }
+  const run = async (...extra: string[]) => answerOf(await output("--json", ...extra)).items
 
   const [first] = await run()
   expect(first.later).toEqual([expect.objectContaining({ ref: "msg:telegram/1/8/1", kind: "message" })])
   const [plain] = await run("--no-later")
   expect(plain.ref).toBe(first.ref)
   expect(plain).not.toHaveProperty("later")
+  expect(await output("--compact")).toMatch(
+    /^ {2}later: msg:telegram\/1\/8\/1 · 06-0[34] \d\d:\d\d · Cancelled Wenheyou, booked the rooftop at Huayuan Hotel instead$/mu,
+  )
 })
