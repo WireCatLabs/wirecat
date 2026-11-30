@@ -7,6 +7,9 @@
   messages, mail and the rest. `--only people,tags` keeps to some of them. Each is left out where the MCP server
   denies its list (`people.list`, `tags.list`, `projects.list`, `organizations.list`, `memories.list`, and
   `posts.list` for content posts).
+- **`search all` finds meeting passages by meaning** too (cli-core 3.6), with the model the other sources use, in each
+  meeting account whose passages have its vectors. A broad title or name piece no longer hides the account's older
+  meetings.
 - **`wcat store migrate`** brings the store up to this build and builds every search index. `search all` names it
   when rows synced since the last build are not found by their words yet.
 

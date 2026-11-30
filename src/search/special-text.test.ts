@@ -86,8 +86,9 @@ beforeAll(async () => {
       for (const child of command.commands) override(child)
     }
     override(program)
-    // `--` keeps a query such as -budget from reading as an option.
-    await program.parseAsync([...args.slice(0, 2), "--json", "--", ...args.slice(2)], { from: "user" })
+    // `--` keeps a query such as -budget from reading as an option. Three records hold "draft" in each of four kinds,
+    // so the page holds all twelve: the test is about what each kind finds, not how ties among them are ordered.
+    await program.parseAsync([...args.slice(0, 2), "--json", "--limit", "20", "--", ...args.slice(2)], { from: "user" })
     return answerOf(streams.stdout.join(""))
   }
 })
