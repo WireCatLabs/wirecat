@@ -1,7 +1,7 @@
 ---
 name: wcat
 description: >-
-  Search the owner's chats, mail, notes, meetings and documents in one place, and record facts and memories. Use first for any question about the owner's past, people, agreements or files that names no single channel: who said what, what we agreed, find the document, what do I know about X. To act in one channel, use its own tool.
+  Search the owner's chats, mail, notes, meetings and documents in one place, and record facts and memories. Use first for any question about the owner's past, people, agreements or files that names no single channel: who said what, what we agreed, find the document, what do I know about X. Start with `wcat search all '<a few words>'`. To act in one channel, use its own tool.
 metadata:
   openclaw:
     requires:
