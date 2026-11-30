@@ -294,6 +294,7 @@ export const searchEverywhere = async (
     shows,
     harder,
     quick,
+    later,
     named,
   }: QueryInput & {
     only?: SearchedResource[]
@@ -306,6 +307,8 @@ export const searchEverywhere = async (
     harder?: boolean
     /** Words and word starts only, for typing as you go: no meaning, no typo fixes. */
     quick?: boolean
+    /** False leaves out the newer records cli-core puts under the first hits. */
+    later?: false
   },
 ): Promise<SearchAllFound & EverywhereExtras> => {
   const accounts = await scopedAccounts(store, env)
@@ -337,6 +340,7 @@ export const searchEverywhere = async (
         ...(quick ? { quick: true } : {}),
         ...(timezone === undefined ? {} : { timezone }),
         ...(harder && harderSkipped === undefined ? { harder: { app: APP } } : {}),
+        ...(later === false ? { later: false } : {}),
       },
       messenger,
       (query) => searchStore(store, MEMO, query, messenger),

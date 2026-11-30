@@ -728,3 +728,51 @@ it("search all with a query of dates alone names no lane that reads words only, 
   expect(await search()).not.toMatch(/(people|tags|projects|organizations|memories|posts|crm|business) not searched/)
   expect(await search("--only", "notes,people")).toMatch(/people not searched/)
 })
+
+it("search all puts a newer record that may correct the first hit under it, and --no-later leaves it out", async () => {
+  const root = mkdtempSync(join(tmpdir(), "wcat-later-"))
+  const env = { ...process.env, MESSAGING_STORE: join(root, "m.db"), WCAT_CONFIG_DIR: join(root, "config") }
+  const store = await openStore({ env })
+  const message = (chatId: string, id: string, timestamp: string, text: string) => ({
+    id,
+    chatId,
+    senderId: "9",
+    senderName: null,
+    timestamp,
+    editedAt: null,
+    text,
+    outgoing: false,
+    attachments: [],
+    replyTo: null,
+    forwardedFrom: null,
+    reactions: null,
+  })
+  const account = { provider: "telegram", account: "1" }
+  await store.messages.saveMessages(
+    account,
+    "7",
+    [message("7", "1", "2025-05-28T12:40:00Z", "Booked a window table at Wenheyou for our anniversary dinner")],
+    { via: "test" },
+  )
+  await store.messages.saveMessages(
+    account,
+    "8",
+    [message("8", "1", "2025-06-03T18:15:00Z", "Cancelled Wenheyou, booked the rooftop at Huayuan Hotel instead")],
+    { via: "test" },
+  )
+  await store.close()
+  const run = async (...extra: string[]) => {
+    const streams = captureStreams()
+    await createProgram({ streams, env }).parseAsync(
+      ["search", "all", "anniversary dinner", "--only", "messages", "--exact", "--json", ...extra],
+      { from: "user" },
+    )
+    return answerOf(streams.stdout.join("")).items
+  }
+
+  const [first] = await run()
+  expect(first.later).toEqual([expect.objectContaining({ ref: "msg:telegram/1/8/1", kind: "message" })])
+  const [plain] = await run("--no-later")
+  expect(plain.ref).toBe(first.ref)
+  expect(plain).not.toHaveProperty("later")
+})
