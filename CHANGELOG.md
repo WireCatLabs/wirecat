@@ -6,14 +6,14 @@ release may change the API.
 
 ## 3.4.0 — 30.11.2026
 
-The same code as 4.0.0, renumbered. `bin/release` raised the major on its own for the new search default below, and
-only the owner picks a major
-([WC-REL-7](https://github.com/WireCatLabs/cli-base/blob/main/docs/standards/releases.md#wc-rel-7--versions-are-xyz-a-break-raises-the-minor-anything-else-the-patch-and-only-the-owner-picks-a-major)).
-4.0.0 is deprecated on npm. npm never lets a number be published twice, so 4.0.0 stays taken and is not reused: a
-store that 4.0.0 moved to version 81 opens with 3.4.0 as it is. The 4.0.0 section below is this release under its
-old number.
-
 ### Changed — may break callers
+
+- **Renumbered from 4.0.0, same code.** `bin/release` raised the major on its own for the new search default
+  below, and only the owner picks a major
+  ([WC-REL-7](https://github.com/WireCatLabs/cli-base/blob/main/docs/standards/releases.md#wc-rel-7--versions-are-xyz-a-break-raises-the-minor-anything-else-the-patch-and-only-the-owner-picks-a-major)).
+  4.0.0 is deprecated on npm. npm never lets a number be published twice, so 4.0.0 stays taken and is not reused: a
+  store that 4.0.0 moved to version 81 opens with 3.4.0 as it is. The 4.0.0 section below is this release under its
+  old number.
 
 - **`wcat search` returns 10 hits by default,** not 20: the skill's one search, and the right record is nearly
   always in the first five.
