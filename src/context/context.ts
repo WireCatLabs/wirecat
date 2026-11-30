@@ -20,6 +20,7 @@ import {
   personContext,
   personHistory,
   type RelationListItem,
+  withoutFrontMatter,
 } from "@wirecat/cli-core"
 import { mailOwnText } from "@wirecat/cli-core/mail"
 import { holdsFolder, type NotesAbout, notesAbout } from "../knowledge/notes-about.js"
@@ -269,7 +270,14 @@ const withNotesAndTasks = async (
   const yourNotes = []
   for (const ref of linked.about.filter((note) => note.source === "internal")) {
     const note = await store.notes.note(ref.ref)
-    yourNotes.push({ id: note.id, ref: note.ref, text: note.text, revision: note.revision, updatedAt: note.updatedAt })
+    // What the note says, for every view of the context (text, --compact, JSON); `notes show` keeps its front matter.
+    yourNotes.push({
+      id: note.id,
+      ref: note.ref,
+      text: withoutFrontMatter(note.text),
+      revision: note.revision,
+      updatedAt: note.updatedAt,
+    })
   }
   const notRead: MemoContext["notRead"] = []
   if ((await store.notes.folders()).length + (await store.notes.documentsAccounts()).length === 0)

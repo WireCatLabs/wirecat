@@ -190,6 +190,9 @@ export const allAnswer = (
       ...(found.events?.meaningSkipped === undefined || exact
         ? []
         : [{ field: "found_by", why: eventsMeaningNote(found.events.meaningSkipped) }]),
+      ...(found.memories?.meaningSkipped === undefined || exact
+        ? []
+        : [{ field: "found_by", why: `Memories by words only: ${found.memories.meaningSkipped}` }]),
       ...(found.unmatched && !found.items.length
         ? [
             {

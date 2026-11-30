@@ -294,8 +294,11 @@ export const searchEverywhere = async (
     shows,
     harder,
     quick,
+    named,
   }: QueryInput & {
     only?: SearchedResource[]
+    /** The lanes `--only` named, when a permission fills `only` too: only these say a query of dates skipped them. */
+    named?: SearchedResource[]
     source?: string
     crmKinds?: readonly DealKind[]
     shows?: (item: SearchAllItem) => boolean
@@ -329,6 +332,7 @@ export const searchEverywhere = async (
         // wcat is the owner's own view of every account, personal and work alike.
         meetingScopes: ["personal", "work"],
         ...(only?.includes("meetings") ? { meetingsAsked: true } : {}),
+        ...(named === undefined ? {} : { named }),
         ...(exact ? { exact: true } : {}),
         ...(quick ? { quick: true } : {}),
         ...(timezone === undefined ? {} : { timezone }),
