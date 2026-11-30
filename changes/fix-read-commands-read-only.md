@@ -8,3 +8,5 @@
 - **`wcat <group> …` reads the group's accounts read-only** before the command runs.
 - **On a store where no base set of stages was made yet, `wcat stages show` lists the default columns without refs**
   instead of making the set. The first change to the stages makes it.
+- **Built on @wirecat/cli-core 3.6.3** (was 3.6.2). Its `tasks show|agenda`, `stats tasks show`, `templates` and
+  `models consents show`, which wcat mounts, read the store read-only too.
