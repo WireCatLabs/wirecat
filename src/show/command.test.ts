@@ -171,7 +171,16 @@ it("prints one line per item with --compact, keeping each reference, and refuses
   expect(found.stdout).toContain("· Kai Sample · The budget for the harbour plan is ready")
   expect(found.stdout).not.toMatch(/^# (complete|missing)/m)
   await json("projects", "add", "Harbour", "--key", "HBR")
-  const evidence = await run("projects", "evidence", "HBR", "--source", "telegram:1", "--compact")
+  const evidence = await run(
+    "projects",
+    "evidence",
+    "HBR",
+    "--source",
+    "telegram:1",
+    "--since-time",
+    "2026-09-01",
+    "--compact",
+  )
   expect(evidence.stdout).toContain(
     "msg:telegram/1/-100/7 · project · message · The budget for the harbour plan is ready",
   )
