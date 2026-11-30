@@ -923,7 +923,9 @@ export const liftGroup = async (
   const { profile: group, rest } = liftProfile([...args], words)
   if (group === undefined) return { rest }
   const next = rest.find((arg) => !arg.startsWith("-"))
-  const groups = await withStore(env, async (store) => Object.keys((await memoListContext(store, env)).groups))
+  const groups = await withStore(env, async (store) => Object.keys((await memoListContext(store, env)).groups), {
+    readOnly: true,
+  })
   // `all`, every account, is no saved group but always a word.
   const known = group === "all" || groups.includes(group)
   // Under the lock another group is a permission_error, which the run's own check gives.

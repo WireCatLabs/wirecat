@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs"
 import { CliError, createRenderer, type Streams } from "@wirecat/cli-base"
+import { metaOf } from "@wirecat/cli-base/commands"
 import { COMPACT_FLAG } from "@wirecat/cli-base/standards"
 import {
   type Body,
@@ -43,8 +44,18 @@ export const listAnswer = <T>(command: string, input: ListInput<T>) => {
 export const wholeList = (command: string, items: unknown[]) =>
   listAnswer(command, { items, limit: Math.max(1, items.length), has_more: false })
 
-/** `readOnly`: query-only when the file exists, for a search, which never writes; with no file yet it is created. */
-export const openMemoStore = (env: NodeJS.ProcessEnv, { readOnly = false } = {}): Promise<MessageStore> =>
+// A read-only open reads an older store as it is; a writable one migrates it first, and a v82 index build takes
+// seconds inside a read (cli-core #3519). Keyed by the run, since a command server answers several at once.
+const reads = new WeakMap<ReturnType<typeof currentRun>, boolean>()
+
+/**
+ * `readOnly`: query-only when the file exists; with no file yet it is created. It defaults to whether the running
+ * command is annotated as a local read.
+ */
+export const openMemoStore = (
+  env: NodeJS.ProcessEnv,
+  { readOnly = reads.get(currentRun()) ?? false }: { readOnly?: boolean } = {},
+): Promise<MessageStore> =>
   openStore({
     env,
     ...STORE_CLIENT,
@@ -146,6 +157,7 @@ export const trackAnswers = (program: Command): void => {
           `${COMPACT_FLAG} and ${json ? "--json" : "--brief"} are two forms — pick one`,
         )
       running.set(root, leaf)
+      reads.set(currentRun(), metaOf(leaf).effects?.local === "read")
     })
 }
 

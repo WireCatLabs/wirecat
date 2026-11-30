@@ -72,7 +72,10 @@ it("reads only the mailboxes --source names", async () => {
 })
 
 it("filters bots by what they send", async () => {
-  await f.items(OWNER, "people", "list")
+  // A read-only list leaves working out newsletter senders to a writable open, as a sync makes.
+  const store = await openStore({ env: f.env })
+  await store.people.list({ limit: 1, kind: "all" })
+  await store.close()
   expect((await f.items(OWNER, "bots", "list", "type:messenger")).map(({ name }) => name ?? null)).toHaveLength(1)
   expect(await f.items(OWNER, "bots", "list", "type:receipts")).toEqual([])
   await expect(f.items(OWNER, "bots", "list", "type:spam")).rejects.toMatchObject({ code: "validation_error" })
