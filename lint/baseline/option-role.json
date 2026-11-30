@@ -3,5 +3,6 @@
   "schedule agent --mail-batch",
   "schedule agent --mail-wait",
   "schedule agent --on-new-mail",
-  "search all --harder"
+  "search all --harder",
+  "search all --no-later"
 ]

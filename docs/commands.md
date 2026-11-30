@@ -6064,8 +6064,9 @@ wcat search all <query> [options]
 | `--quick` | words and word starts only, for typing as you go: no meaning, no typo fixes, nothing written. |
 | `--harder` | a hosted model reorders the first 30 hits; sends the question and those hits to the provider you chose with wcat models search-consents set <provider> --yes, only after that. |
 | `--project <project>` | rank the key documents of this project (id, project:<id>, key, exact name or alias) first; nothing is left out. |
+| `--no-later` | leave out the newer records under the first hits. |
 
-**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 20 more; every field: wcat commands info search all
+**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 21 more; every field: wcat commands info search all
 
 **Example:** `wcat search all 'budget harbour'`, `wcat search all 'Rental agreement' --only business`, `wcat search all 'release date' --source zoom:work,notes --json`
 

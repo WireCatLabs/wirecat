@@ -211,6 +211,12 @@ export const search: readonly SharedContractOverride[] = [
         takes_value: true,
         mandatory: false,
       },
+      {
+        flags: "--no-later",
+        description: "leave out the newer records under the first hits",
+        takes_value: false,
+        mandatory: false,
+      },
     ],
     reason:
       "wcat searches imported accounts, mail and native notes without a live messenger; its scope, ranking and output controls are explicit provider differences.",

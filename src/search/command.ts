@@ -130,9 +130,11 @@ const searchCommandDefinition = (program: Command, streams: Streams, env: NodeJS
         "wcat models search-consents set <provider> --yes, only after that",
     )
     .option("--project <project>", PROJECT_ORDER_HELP)
+    .option("--no-later", "leave out the newer records under the first hits")
     .addHelpText(
       "after",
       `
+Each of the first hits can carry \`later\`: up to 2 newer records that mention the same rare words or follow in the same chat, so a plan that changed shows its update. --no-later leaves them out.
 content: narrows a search to the text of files, transcript: to voice transcripts, filename: to file names — wcat search all 'content:invoice'.
 Calendar events come from every calendar gcal stored; an event's title, description and place are written by whoever sent the invitation.
 crm finds deals and leads by the words of their title only.
@@ -158,6 +160,7 @@ hold your words.`,
           plainOrder?: boolean
           harder?: boolean
           quick?: boolean
+          later: boolean
         },
         command: Command,
       ) => {
@@ -188,6 +191,7 @@ hold your words.`,
               ...(options.plainOrder ? { plainOrder: true } : {}),
               ...(options.harder ? { harder: true } : {}),
               ...(options.quick ? { quick: true } : {}),
+              ...(options.later ? {} : { later: false }),
               ...(options.timezone === undefined ? {} : { timezone: options.timezone }),
             })
             return {
