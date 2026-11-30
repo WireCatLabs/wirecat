@@ -49,7 +49,8 @@ and the entries under them, written as they will read in `CHANGELOG.md`, with li
 (`../docs/…`). Do not edit `## Unreleased`: every open pull request edits the same lines there and conflicts at each
 merge. `pnpm docs:check` checks the fragments; `bin/release` collects them into the version's section and deletes
 them in its pull request. Older released sections keep the headings they shipped with. Releasing is `bin/release` on
-`main`.
+`main`. A break raises the minor; a major ships only when the owner sets `x.0.0` and runs `bin/release --major`
+(WC-REL-7). An agent never passes `--major` on its own.
 
 ```md
 ### Fixed

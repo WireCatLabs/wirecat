@@ -37,6 +37,19 @@ if (!taken.has(wanted) && compare(want, top) > 0) {
   process.exit(0)
 }
 
+// A taken x.0.0 above npm's major is the owner's major (WC-REL-7): stepping a minor from npm's latest would drop it,
+// and stepping to the next major would pick one for the owner. npm never takes a number twice, so the owner picks again.
+if (want[0] > top[0] && want[1] === 0 && want[2] === 0) {
+  const line = published.map(parse).filter((v) => v?.[0] === want[0])
+  const minor = Math.max(...line.map((v) => v[1])) + 1
+  let major = want[0] + 1
+  while (published.some((v) => parse(v)?.[0] === major)) major += 1
+  console.error(
+    `${wanted} is already on npm, and npm never takes a number twice: set ${want[0]}.${minor}.0 or ${major}.0.0 by hand`,
+  )
+  process.exit(1)
+}
+
 const step =
   want[2] === 0 ? ([major, minor]) => [major, minor + 1, 0] : ([major, minor, patch]) => [major, minor, patch + 1]
 let next = step(top)
