@@ -6042,7 +6042,7 @@ search messages, mail, notes, memories and people; search all when unsure where
 
 ### `wcat search all`
 
-messages, mail, notes, calendar events, deals, leads, business data, meeting passages from every meeting account and tracker issues and projects, ranked together; not people, memories, wcat's projects or decisions. A kind you know reads better with its own search, with all its fields
+messages, mail, notes, calendar events, deals, leads, business data, meeting passages from every meeting account, tracker issues and projects, people, tags, wcat's projects, organizations, memories and content posts, ranked together; not decisions. A kind you know reads better with its own search, with all its fields
 
 ```sh
 wcat search all <query> [options]
@@ -6058,9 +6058,10 @@ wcat search all <query> [options]
 | `--exact` | words as written; skip meaning search. |
 | `--timezone <zone>` | IANA timezone for calendar date boundaries. |
 | `--json` | print JSON; --json=id,title keeps only those fields. |
-| `--only <resources>` | messages,mail,notes,events,crm,business,meetings,tracker, separated by commas. |
+| `--only <resources>` | messages,mail,notes,events,crm,business,meetings,tracker,people,tags,projects,organizations,memories,posts, separated by commas. |
 | `--source <accounts>` | only these accounts, separated by commas: provider:account as a hit shows it, a provider, a kind or group:<name>; each resource reads the ones of its kind, and one it names none of is left out. |
 | `--plain-order` | best first by the words alone, without moving mail from suspicious senders down. |
+| `--quick` | words and word starts only, for typing as you go: no meaning, no typo fixes, nothing written. |
 | `--harder` | a hosted model reorders the first 30 hits; sends the question and those hits to the provider you chose with wcat models search-consents set <provider> --yes, only after that. |
 | `--project <project>` | rank the key documents of this project (id, project:<id>, key, exact name or alias) first; nothing is left out. |
 
@@ -6198,7 +6199,7 @@ wcat search people <name> [options]
 
 ### `wcat search meetings`
 
-find words in stored meetings, indexing new ones first
+find words in stored meetings
 
 ```sh
 wcat search meetings <query> [options]
@@ -6342,6 +6343,25 @@ wcat store info [options]
 **Returns:** store info — path, exists, schema, opens, error, bytes, journal_mode, pages, and 12 more; every field: wcat commands info store info
 
 **Example:** `wcat store info`, `wcat store info --json`
+
+### `wcat store migrate`
+
+bring the store up to this build's schema, then normalize, index and stem the messages and notes stored before it
+
+This command changes the local store or your files.
+
+```sh
+wcat store migrate [options]
+```
+
+| Option | What it does |
+|---|---|
+| `--no-backup` | migrate even when no rollback copy can be written; older tools then cannot open the store again. |
+| `--json` | print JSON; --json=id,title keeps only those fields. |
+
+**Returns:** store migration — path, exists, from, to, normalized, indexed, terms, stemmed, and 2 more; every field: wcat commands info store migrate
+
+**Example:** `wcat store migrate`, `wcat store migrate --json`
 
 ### `wcat store recover`
 

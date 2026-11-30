@@ -8,6 +8,7 @@ import {
   messageHitItem,
   type NotesFound,
   noteHitItem,
+  notIndexedGap,
   type SearchAllFound,
   type SearchFound,
 } from "@wirecat/cli-core"
@@ -101,20 +102,17 @@ const MEETING_PASSAGE: StepDefinition = {
 }
 
 const MEETINGS_INDEX: StepDefinition = {
-  id: "meetings.index",
+  id: "store.migrate",
   kind: "command",
-  command: "search meetings",
-  args: [
-    { name: "query", required: true },
-    { name: "source", required: true },
-  ],
-  why: "builds {source}'s meeting search index, then finds what search all could not yet",
+  command: "store migrate",
+  args: [],
+  why: "builds the search indexes, so the meetings saved since are found",
 }
 
 const pendingMeetings = (found: SearchAllFound) =>
   (found.meetings ?? []).filter(({ indexing }) => indexing === "pending")
 
-/** Meeting accounts search all could not read, and those whose index is behind: `search meetings` builds it. */
+/** Meeting accounts whose index is behind: `store migrate` builds it, as no search does. */
 const meetingsMissed = (found: SearchAllFound): Missing[] => [
   ...pendingMeetings(found).map(({ provider, account }) => ({
     field: "items",
@@ -169,20 +167,20 @@ export const allAnswer = (
       ...passage,
     ]
   })
-  const indexing = pendingMeetings(found).map(({ provider, account }) =>
-    stepOf(MEETINGS_INDEX, {
-      args: { query: found.query, source: `${provider}:${account}` },
-      values: { source: `${provider}:${account}` },
-    }),
-  )
+  const waiting = notIndexedGap(found.notIndexed)
+  const indexing =
+    pendingMeetings(found).length && !waiting.next.some(({ step }) => step === MEETINGS_INDEX.id)
+      ? [stepOf(MEETINGS_INDEX, {})]
+      : []
   // What fills a gap in the answer goes before what reads one hit further.
-  const steps = [...archive.next, ...indexing, ...next].slice(0, MAX_NEXT_STEPS)
+  const steps = [...waiting.next, ...archive.next, ...indexing, ...next].slice(0, MAX_NEXT_STEPS)
   return listAnswer("search all", {
     items: found.items.map(allHitItem),
     limit,
     has_more: found.hasMore,
     ...(steps.length ? { next: steps } : {}),
     missing: [
+      ...waiting.missing,
       ...meetingsMissed(found),
       ...leftOut.map(({ why }) => ({ field: "items", why })),
       ...notSearched(found.skipped, narrowed),

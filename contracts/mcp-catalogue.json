@@ -205,6 +205,7 @@
   "answers create": "read",
   "sync": "write",
   "store info": "read",
+  "store migrate": "write",
   "store recover": "read",
   "store recover run": "write",
   "groups list": "read",

@@ -86,7 +86,7 @@ it("leaves the business lane out of search all for a server that denies business
   try {
     const all = await answer("search all", { query: "Rental" })
     expect(all.isError).toBe(false)
-    expect(all.items.filter((hit) => hit.kind !== "deal" && hit.kind !== "lead")).toEqual([])
+    expect(all.items.filter((hit) => !["deal", "lead", "own_project"].includes(hit.kind))).toEqual([])
     expect(all.meta.issues).toContainEqual({ code: "permission_error", source: "business" })
     const only = await answer("search all", { query: "Rental", only: ["business"] })
     expect(only).toMatchObject({ isError: true, error: { code: "permission_error", reason: "search.all-denied" } })

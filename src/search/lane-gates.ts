@@ -42,6 +42,14 @@ export const LANE_GATES: readonly LaneGate[] = [
     key: "tracker.list",
     kinds: { issue: "tracker.list", issue_comment: "tracker.list", project: "tracker.list" },
   },
+  // The owner's own records: each lane follows the list that shows the same rows.
+  { lane: "people", key: "people.list", kinds: { person: "people.list" } },
+  { lane: "tags", key: "tags.list", kinds: { tag: "tags.list", topic: "tags.list" } },
+  { lane: "projects", key: "projects.list", kinds: { own_project: "projects.list" } },
+  { lane: "organizations", key: "organizations.list", kinds: { organization: "organizations.list" } },
+  { lane: "memories", key: "memories.list", kinds: { memory: "memories.list" } },
+  // wcat has no posts commands: a content CLI's posts are one key, as the tracker's are.
+  { lane: "posts", key: "posts.list", kinds: { post: "posts.list" } },
 ]
 
 /** The lane keys no command path carries, which wcat still accepts from `--permission` and the config file. */

@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs"
 import { CliError, createRenderer, type Streams } from "@wirecat/cli-base"
 import { COMPACT_FLAG } from "@wirecat/cli-base/standards"
 import {
@@ -13,6 +14,7 @@ import {
   resolveOutput,
   rootOf,
   sealed,
+  storePath,
 } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { STORE_CLIENT } from "./app.js"
@@ -41,11 +43,21 @@ export const listAnswer = <T>(command: string, input: ListInput<T>) => {
 export const wholeList = (command: string, items: unknown[]) =>
   listAnswer(command, { items, limit: Math.max(1, items.length), has_more: false })
 
-export const openMemoStore = (env: NodeJS.ProcessEnv): Promise<MessageStore> =>
-  openStore({ env, ...STORE_CLIENT, decisions: decisionPolicy(env) })
+/** `readOnly`: query-only when the file exists, for a search, which never writes; with no file yet it is created. */
+export const openMemoStore = (env: NodeJS.ProcessEnv, { readOnly = false } = {}): Promise<MessageStore> =>
+  openStore({
+    env,
+    ...STORE_CLIENT,
+    decisions: decisionPolicy(env),
+    ...(readOnly && existsSync(storePath(env)) ? { readOnly } : {}),
+  })
 
-export const withStore = async <T>(env: NodeJS.ProcessEnv, work: (store: MessageStore) => Promise<T>): Promise<T> => {
-  const store = await openMemoStore(env)
+export const withStore = async <T>(
+  env: NodeJS.ProcessEnv,
+  work: (store: MessageStore) => Promise<T>,
+  options: { readOnly?: boolean } = {},
+): Promise<T> => {
+  const store = await openMemoStore(env, options)
   try {
     return await work(store)
   } finally {

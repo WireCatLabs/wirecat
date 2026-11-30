@@ -3405,7 +3405,7 @@
         "search",
         "meetings"
       ],
-      "summary": "find words in stored meetings, indexing new ones first",
+      "summary": "find words in stored meetings",
       "effects": {
         "remote": "none",
         "local": "read"
@@ -3474,6 +3474,19 @@
       },
       "permission": "store.info",
       "entity": "store_info"
+    },
+    {
+      "path": [
+        "store",
+        "migrate"
+      ],
+      "summary": "migrate an older local store",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "store.migrate",
+      "entity": "store_migration"
     },
     {
       "path": [

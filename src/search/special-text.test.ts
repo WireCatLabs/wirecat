@@ -86,8 +86,9 @@ beforeAll(async () => {
       for (const child of command.commands) override(child)
     }
     override(program)
-    // `--` keeps a query such as -budget from reading as an option.
-    await program.parseAsync([...args.slice(0, 2), "--json", "--", ...args.slice(2)], { from: "user" })
+    // `--` keeps a query such as -budget from reading as an option. Three records hold "draft" in each of four kinds,
+    // so the page holds all twelve: the test is about what each kind finds, not how ties among them are ordered.
+    await program.parseAsync([...args.slice(0, 2), "--json", "--limit", "20", "--", ...args.slice(2)], { from: "user" })
     return answerOf(streams.stdout.join(""))
   }
 })
@@ -99,13 +100,14 @@ describe("special characters in free-text search", () => {
   it.each(CASES)("search all reads %s (%s) and no source refuses it", async (_, query, record) => {
     const all = await run("search", "all", query)
     const meta = all.meta as { issues?: { code: string; source: string }[] }
-    // Deals and business records are found by title words only, so a query with an operator leaves them out, with the
-    // reason.
-    const wordsOnly = (source: string) => source === "crm" || source === "business"
+    // Deals, business records and the owner's own records are found by words only, so a query with an operator leaves
+    // them out, with the reason.
+    const wordsOnly = (source: string) =>
+      ["crm", "business", "people", "tags", "projects", "organizations", "memories", "posts"].includes(source)
     expect((meta.issues ?? []).filter(({ source }) => record !== null || !wordsOnly(source))).toEqual([])
     if (record === null) return
     const found = all.items.filter((item) => texts({ items: [item] }).includes(record.slice(0, 12)))
-    expect(new Set(found.map(({ kind }) => kind))).toEqual(new Set(["message", "mail", "note"]))
+    expect(new Set(found.map(({ kind }) => kind))).toEqual(new Set(["message", "mail", "note", "memory"]))
   })
 
   it.each(CASES.filter(([, , record]) => record !== null))(

@@ -7,11 +7,13 @@ import {
   recoveryNotes,
   snakeKeys,
   storeInfo,
+  storeMigrateCommand,
   storeRecoveryCheck,
   storeRecoveryRun,
 } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers } from "../answer.js"
+import { APP } from "../app.js"
 import { VERSION } from "../version.js"
 
 export const storeCommand = (program: Command, streams: Streams, env: NodeJS.ProcessEnv): void => {
@@ -26,6 +28,11 @@ export const storeCommand = (program: Command, streams: Streams, env: NodeJS.Pro
     )
     .option("--json", "print JSON; --json=id,title keeps only those fields")
     .action(async (options: { json?: boolean }) => print(options.json, itemOf(await storeInfo(env))))
+
+  // Every WireCat tool names the same step for a search index that is behind: `<tool> store migrate`.
+  store.addCommand(
+    storeMigrateCommand({ app: APP }).option("--json", "print JSON; --json=id,title keeps only those fields"),
+  )
 
   const recover = annotate(store.command("recover"), { effects: LOCAL_READ })
     .summary("what is damaged in the store and how to recover it")

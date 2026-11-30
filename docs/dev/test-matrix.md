@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**1492 ✅ · 2 ⛔ · 0 ❌** — 319 commands, 1175 options.
+**1496 ✅ · 2 ⛔ · 0 ❌** — 320 commands, 1178 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -1266,6 +1266,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `search all` | `--only` | ✅ |  |
 | `search all` | `--source` | ✅ |  |
 | `search all` | `--plain-order` | ✅ |  |
+| `search all` | `--quick` | ✅ |  |
 | `search all` | `--harder` | ✅ |  |
 | `search all` | `--project` | ✅ |  |
 | `search messages` |  | ✅ |  |
@@ -1334,6 +1335,9 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `sync` | `--json` | ✅ |  |
 | `store info` |  | ✅ |  |
 | `store info` | `--json` | ✅ |  |
+| `store migrate` |  | ✅ |  |
+| `store migrate` | `--no-backup` | ✅ |  |
+| `store migrate` | `--json` | ✅ |  |
 | `store recover` |  | ✅ |  |
 | `store recover` | `--json` | ✅ |  |
 | `store recover run` |  | ✅ |  |

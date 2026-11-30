@@ -292,6 +292,7 @@ export const searchEverywhere = async (
     plainOrder,
     shows,
     harder,
+    quick,
   }: QueryInput & {
     only?: SearchedResource[]
     source?: string
@@ -299,6 +300,8 @@ export const searchEverywhere = async (
     shows?: (item: SearchAllItem) => boolean
     /** A hosted model reorders the first hits, if the owner consented (`models search-consents`). */
     harder?: boolean
+    /** Words and word starts only, for typing as you go: no meaning, no typo fixes. */
+    quick?: boolean
   },
 ): Promise<SearchAllFound & EverywhereExtras> => {
   const accounts = await scopedAccounts(store, env)
@@ -326,6 +329,7 @@ export const searchEverywhere = async (
         meetingScopes: ["personal", "work"],
         ...(only?.includes("meetings") ? { meetingsAsked: true } : {}),
         ...(exact ? { exact: true } : {}),
+        ...(quick ? { quick: true } : {}),
         ...(timezone === undefined ? {} : { timezone }),
         ...(harder && harderSkipped === undefined ? { harder: { app: APP } } : {}),
       },

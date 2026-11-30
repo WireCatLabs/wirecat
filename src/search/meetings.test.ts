@@ -78,6 +78,8 @@ const fixture = async ({ indexHome = true } = {}) => {
       ],
       { via: "test" },
     )
+    // A store closed by hand indexes what it holds; the home meetings stand for rows saved past that upkeep.
+    if (!indexHome) Reflect.set(store.searchIndex, "upkeep", async () => ({ done: false }))
     return { env, atWork, atHome, note }
   } finally {
     await store.close()
@@ -144,21 +146,16 @@ it("reads only the accounts --source names, a meeting account and the notes", as
   expect(notesOnly.missing.filter(({ why }: { why: string }) => why.includes("meetings"))).toEqual([])
 })
 
-it("names a meeting account whose index is not built yet, with the command that builds it", async () => {
+it("names a meeting account whose index is not built yet, and store migrate, which builds it", async () => {
   const { env } = await fixture({ indexHome: false })
   const found = await wcat(env, "search", "all", "Harbourlight", "--only", "meetings")
   expect(found.items.map(({ account }: { account: string }) => account)).toEqual([work.account])
   expect(found.missing).toContainEqual({
     field: "items",
     why: `zoom:${home.account}: meetings saved since its search index was last built are not found yet`,
-    step: "meetings.index",
+    step: "store.migrate",
   })
-  expect(found.next[0]).toMatchObject({
-    step: "meetings.index",
-    command: "search meetings",
-    args: { query: "Harbourlight", source: `zoom:${home.account}` },
-    line: `wcat search meetings Harbourlight --source zoom:${home.account}`,
-  })
+  expect(found.next[0]).toMatchObject({ step: "store.migrate", command: "store migrate", line: "wcat store migrate" })
 })
 
 it("puts the step that syncs a chat held in part before the steps that open meeting hits", () => {
