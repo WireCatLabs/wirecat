@@ -34,6 +34,8 @@ export const MCP_EXCLUSIONS = [
 /**
  * Commands whose input an agent hands over as stdin, never as a path: the argument that names the file is always `-`.
  */
+const RECORDS_INPUT = "the records envelope as JSON; with type, a CSV sheet or JSON rows as text; or vCard text"
+
 const STDIN_INPUT: Record<string, { argument: string; name: string; description: string; json?: true }> = {
   "meetings.actions.add": {
     argument: "file",
@@ -53,8 +55,8 @@ const STDIN_INPUT: Record<string, { argument: string; name: string; description:
     description: "the cited findings proposal as JSON",
     json: true,
   },
-  "records.import": { argument: "path", name: "input", description: "the records envelope as JSON", json: true },
-  "records.check": { argument: "path", name: "input", description: "the records envelope as JSON", json: true },
+  "records.import": { argument: "path", name: "input", description: RECORDS_INPUT, json: true },
+  "records.check": { argument: "path", name: "input", description: RECORDS_INPUT, json: true },
 }
 
 export const commandCatalogue = (env: NodeJS.ProcessEnv, createProgram: ProgramFactory) => {

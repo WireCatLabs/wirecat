@@ -120,7 +120,7 @@ export const recordsCommand = (program: Command, streams: Streams, env: NodeJS.P
           )
           const issues = receipt.errors.map((one) => ({
             code: "validation_error" as const,
-            source: pointerOf(one.pointer),
+            source: one.place ? placeText(one.place) : pointerOf(one.pointer),
             reason: one.code,
           }))
           print(

@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs"
+import { mkdirSync, symlinkSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { expect, it } from "vitest"
 import { businessStore, OWNER } from "../../test/business.js"
@@ -65,7 +65,19 @@ it("imports a folder of tables in one run, relations across files included, and 
   ])
 })
 
-it("refuses a folder by the file that names no table, and writes nothing", async () => {
+it("reads a table a folder links to", async () => {
+  const f = await businessStore("records-folder-link")
+  const { "people.csv": people, ...rest } = TABLES
+  const folder = folderOf(f.dir, "export", rest)
+  writeFileSync(join(f.dir, "people.csv"), `${people.join("\n")}\n`)
+  symlinkSync(join(f.dir, "people.csv"), join(folder, "people.csv"))
+  expect(await f.item(OWNER, "records", "check", folder, "--account", "import:linkedin")).toMatchObject({
+    created: 5,
+    waiting: [],
+  })
+})
+
+it("refuses a folder by the file that names no table or is no table, and writes nothing", async () => {
   const f = await businessStore("records-folder-unknown")
   const folder = folderOf(f.dir, "export", { ...TABLES, "invitations.csv": ["external_id,name", "i-1,Someone"] })
   const account = ["--account", "import:linkedin"]
@@ -79,6 +91,13 @@ it("refuses a folder by the file that names no table, and writes nothing", async
     created: 0,
     errors: [expect.objectContaining({ code: "record.type", place: { line: 1, file: "invitations.csv" } })],
   })
+  expect(await f.items(OWNER, "records", "list", ...account)).toEqual([])
+  const readme = folderOf(f.dir, "with-readme", { ...TABLES, "README.txt": ["exported 2026-11-30"] })
+  expect(await f.item(OWNER, "records", "import", readme, ...account)).toMatchObject({
+    created: 0,
+    errors: [expect.objectContaining({ place: { line: 1, file: "README.txt" } })],
+  })
+  process.exitCode = 0
   expect(await f.items(OWNER, "records", "list", ...account)).toEqual([])
   await expect(f.run(OWNER, "records", "check", folder, "--type", "person", ...account)).rejects.toMatchObject({
     code: "validation_error",
@@ -95,6 +114,18 @@ it("names the file, line and column of a refusal inside a folder", async () => {
   const { stderr } = await f.streamsOf(undefined, "records", "check", folder, "--account", "import:crm")
   process.exitCode = 0
   expect(stderr).toMatch(/^refused events\.csv:2 started_at: /m)
+})
+
+it("reads a sheet's national phone numbers in --region", async () => {
+  const f = await businessStore("records-sheet-region")
+  const file = join(f.dir, "people.csv")
+  writeFileSync(file, "external_id,name,phone\np-1,Owen Pryce,07700 900111\n")
+  const args = ["records", "import", file, "--type", "person", "--account", "import:crm"]
+  expect(await f.item(OWNER, ...args, "--region", "GB")).toMatchObject({ created: 1, ignored: [], errors: [] })
+  const [person] = await f.items(OWNER, "records", "list", "type:person", "--account", "import:crm")
+  expect(await f.item(OWNER, "people", "show", person?.entity as string)).toMatchObject({
+    identities: expect.arrayContaining([expect.objectContaining({ phone: "+447700900111" })]),
+  })
 })
 
 it("reads a JSON array of rows as a table of --type", async () => {
@@ -135,6 +166,9 @@ it("takes a vCard address book into an import's account, and refuses another pro
   expect(await f.items(OWNER, "search", "people", "Ines Carvalho")).toEqual([
     expect.objectContaining({ name: "Ines Carvalho" }),
   ])
+  expect(await f.items(OWNER, "search", "all", "harbour fair")).toEqual(
+    expect.arrayContaining([expect.objectContaining({ provider: "import", account: "contacts" })]),
+  )
   await expect(f.piped(book, "records", "import", "-", "--account", "sheet:contacts")).rejects.toMatchObject({
     code: "validation_error",
     message: expect.stringContaining("phone:<device> or import:<name>"),

@@ -126,7 +126,8 @@ wcat records check ./crm-export --account import:crm
 wcat records import ./crm-export --account import:crm
 ```
 
-A file whose name names no table refuses the whole folder before anything is written. `--type` is not for a folder.
+A file whose name names no table, or any other file such as a `README.txt`, refuses the whole folder before anything
+is written: move it out first. `--type` is not for a folder.
 Each refusal names the file, its line and column, such as `people.csv:14 email`. Hidden files are skipped, and
 subfolders are not read.
 

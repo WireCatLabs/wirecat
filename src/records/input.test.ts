@@ -128,19 +128,13 @@ it("prints every refusal on stderr as it happens, past the receipt's 1000, and k
   expect(receipt.errors).toHaveLength(1000)
 })
 
-it("names a missing records file, and refuses a folder by the files that are no table, writing nothing", async () => {
+it("names a missing records file instead of a system error", async () => {
   const f = await businessStore("records-files")
   const account = ["--account", "sheet:synthetic-rental"]
   await expect(f.run(OWNER, "records", "check", join(f.dir, "nope.jsonl"), ...account)).rejects.toMatchObject({
     code: "not_found",
     details: { reason: "records.file-missing" },
   })
-  const folder = await f.item(OWNER, "records", "import", f.dir, ...account)
-  expect(folder).toMatchObject({
-    created: 0,
-    errors: expect.arrayContaining([expect.objectContaining({ place: { line: 1, file: "s.db" } })]),
-  })
-  process.exitCode = 0
 })
 
 it("reads a vCard's national numbers in --region, in any case, so they match the person a number already names", async () => {

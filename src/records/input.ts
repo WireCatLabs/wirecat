@@ -1,5 +1,5 @@
 import { open, readdir, readFile, stat } from "node:fs/promises"
-import { basename, join } from "node:path"
+import { basename, join, resolve } from "node:path"
 import { text as streamText } from "node:stream/consumers"
 import { CliError } from "@wirecat/cli-base"
 import {
@@ -28,8 +28,11 @@ import {
 } from "@wirecat/cli-core"
 import { sourceOf } from "./mapping.js"
 
-/** `vcard` holds the converter's notices, each `card` counted from 1. */
-export type Receipt = IngestReceipt & { vcard?: VcardIssue[] }
+/** `vcard` holds the converter's notices, each `card` counted from 1; a table's refusal names its place. */
+export type Receipt = Omit<IngestReceipt, "errors"> & {
+  errors: (IngestError & { place?: TablePlace })[]
+  vcard?: VcardIssue[]
+}
 
 /** A sheet's line (the header is 1) and column, beside each pointer of a receipt read from CSV. */
 type Placed = { pointer: string; place?: TablePlace }
@@ -137,7 +140,7 @@ const folderFiles = async (folder: string): Promise<TableFile[]> => {
     }
   }
   const names = (await read(folder, () => readdir(folder, { withFileTypes: true })))
-    .filter((entry) => entry.isFile() && !entry.name.startsWith("."))
+    .filter((entry) => (entry.isFile() || entry.isSymbolicLink()) && !entry.name.startsWith("."))
     .map((entry) => entry.name)
     .sort()
   return Promise.all(
@@ -151,35 +154,82 @@ const folderFiles = async (folder: string): Promise<TableFile[]> => {
 /** A table read as an envelope of the source it is given; `batch` names it in the batch id. */
 type Table = { batch: string; read: (source: EnvelopeSource, options?: EnvelopeOptions) => TableEnvelope }
 
+/** What a path holds, decided in one place: W1b's export formats are read here too. */
+type Input =
+  | { kind: "table"; table: Table }
+  | { kind: "vcard"; text: string }
+  | { kind: "lines"; header: Record<string, unknown>; lines: AsyncIterable<string> }
+  | { kind: "envelope"; envelope: ReturnType<typeof envelopeOfText> }
+
 /**
- * How a path becomes a table: a folder of sheets and JSON rows, each typed by its name, or one file of `--type`, a
- * JSON array read as rows and anything else as a CSV sheet. `undefined` for an envelope or a vCard, which stream.
+ * A folder of sheets and JSON rows, each typed by its name; one file of `--type`, a JSON array read as rows and
+ * anything else as a CSV sheet; else by the first line that is not blank: a vCard, a JSONL header that streams, or a
+ * JSON envelope read whole.
  */
-const tableOf = async (file: string, stdin: NodeJS.ReadableStream, type: string | undefined) => {
+const inputOf = async (file: string, stdin: NodeJS.ReadableStream, type: string | undefined): Promise<Input> => {
   if (file !== "-" && (await isFolder(file))) {
     if (type !== undefined)
       throw new CliError("validation_error", "--type is for one file; a folder's files are typed by their names", {
         param: "--type",
       })
     const files = await folderFiles(file)
-    return {
-      batch: basename(file),
+    const table: Table = {
+      batch: basename(resolve(file)),
       read: (source, options) => envelopeOfFolder(files, { source, ...(options ? { options } : {}) }),
-    } satisfies Table
+    }
+    return { kind: "table", table }
   }
-  if (type === undefined && !file.toLowerCase().endsWith(".csv")) return undefined
-  if (!type || !TABLE_RECORD_TYPES.includes(type))
-    throw new CliError("validation_error", `a table holds one type: --type ${TABLE_RECORD_TYPES.join("|")}`, {
+  const name = file.toLowerCase()
+  if (type !== undefined || name.endsWith(".csv")) {
+    if (!type || !TABLE_RECORD_TYPES.includes(type))
+      throw new CliError("validation_error", `a table holds one type: --type ${TABLE_RECORD_TYPES.join("|")}`, {
+        param: "--type",
+      })
+    const text = await sheetText(file, stdin)
+    const rows = name.endsWith(".json") || (!name.endsWith(".csv") && isJsonRows(text))
+    const table: Table = {
+      batch: file === "-" ? "stdin" : basename(file),
+      read: (source, options) =>
+        (rows ? envelopeOfJsonRows : envelopeOfCsv)(text, { type, source, ...(options ? { options } : {}) }),
+    }
+    return { kind: "table", table }
+  }
+  const iterator = (await linesOf(file, stdin))[Symbol.asyncIterator]()
+  const before: string[] = []
+  let next = await iterator.next()
+  while (!next.done && next.value.replace(BOM, "").trim() === "") {
+    before.push(next.value)
+    next = await iterator.next()
+  }
+  async function* rest(): AsyncIterable<string> {
+    for (let line = await iterator.next(); !line.done; line = await iterator.next()) yield line.value
+  }
+  const whole = async (first: string) => {
+    const lines = [...before, first]
+    for await (const line of rest()) lines.push(line)
+    return lines.join("\n")
+  }
+  if (next.done) return { kind: "envelope", envelope: envelopeOfText(before.join("\n")) }
+  const first = next.value.replace(BOM, "")
+  if (isVcard(first)) return { kind: "vcard", text: await whole(first) }
+  if (isJsonRows(first)) {
+    await iterator.return?.()
+    throw new CliError("validation_error", `JSON rows hold one type: --type ${TABLE_RECORD_TYPES.join("|")}`, {
       param: "--type",
     })
-  const text = await sheetText(file, stdin)
-  const name = file.toLowerCase()
-  const rows = name.endsWith(".json") || (!name.endsWith(".csv") && isJsonRows(text))
-  return {
-    batch: file === "-" ? "stdin" : basename(file),
-    read: (source, options) =>
-      (rows ? envelopeOfJsonRows : envelopeOfCsv)(text, { type, source, ...(options ? { options } : {}) }),
-  } satisfies Table
+  }
+  const header = headerOf(first)
+  if (header === undefined) return { kind: "envelope", envelope: envelopeOfText(await whole(first)) }
+  async function* lines(): AsyncIterable<string> {
+    // A refused header stops the stream at its first line; the file is closed here, not when it is collected.
+    try {
+      yield first
+      yield* rest()
+    } finally {
+      await iterator.return?.()
+    }
+  }
+  return { kind: "lines", header, lines: lines() }
 }
 
 /**
@@ -209,27 +259,10 @@ export const importRecords = async (
     type?: string
   },
 ): Promise<Receipt> => {
-  const table = await tableOf(file, stdin, type)
-  if (table) return importTable(store, { table, account, dryRun, onIssue, region })
-  const iterator = (await linesOf(file, stdin))[Symbol.asyncIterator]()
-  const before: string[] = []
-  let next = await iterator.next()
-  while (!next.done && next.value.replace(BOM, "").trim() === "") {
-    before.push(next.value)
-    next = await iterator.next()
-  }
-  async function* rest(): AsyncIterable<string> {
-    for (let line = await iterator.next(); !line.done; line = await iterator.next()) yield line.value
-  }
-  const whole = async (first: string[]) => {
-    const lines = [...before, ...first]
-    for await (const line of rest()) lines.push(line)
-    return lines.join("\n")
-  }
-  if (next.done) return ingest(store, envelopeOfText(before.join("\n")), { account, dryRun, onIssue })
-  const first = next.value.replace(BOM, "")
-  if (isVcard(first)) {
-    const { vcard, ...receipt } = await ingestVcard(store, await whole([first]), {
+  const input = await inputOf(file, stdin, type)
+  if (input.kind === "table") return importTable(store, { table: input.table, account, dryRun, onIssue, region })
+  if (input.kind === "vcard") {
+    const { vcard, ...receipt } = await ingestVcard(store, input.text, {
       ...vcardAccountOf(account),
       batchId: `vcard-${new Date().toISOString()}`,
       dryRun,
@@ -239,33 +272,17 @@ export const importRecords = async (
     refuseRegion(receipt)
     return { ...receipt, vcard: vcard.map((one) => ({ ...one, card: one.card + 1 })) }
   }
-  if (isJsonRows(first)) {
-    await iterator.return?.()
-    throw new CliError("validation_error", `JSON rows hold one type: --type ${TABLE_RECORD_TYPES.join("|")}`, {
-      param: "--type",
-    })
-  }
-  if (region !== undefined)
+  if (region !== undefined) {
+    if (input.kind === "lines") for await (const _ of input.lines) break
     throw new CliError(
       "validation_error",
       "--region is for a vCard file or a table; an envelope names options.phone_region",
       { param: "--region" },
     )
-  const header = headerOf(first)
-  if (header !== undefined) {
-    async function* all(): AsyncIterable<string> {
-      // A refused header stops the stream at its first line; the file is closed here, not when it is collected.
-      try {
-        yield first
-        yield* rest()
-      } finally {
-        await iterator.return?.()
-      }
-    }
-    return ingestLines(store, all(), { account: accountIn(header, account), dryRun, onIssue })
   }
-  const envelope = envelopeOfText(await whole([first]))
-  return ingest(store, envelope, { account: accountIn(envelope, account), dryRun, onIssue })
+  if (input.kind === "lines")
+    return ingestLines(store, input.lines, { account: accountIn(input.header, account), dryRun, onIssue })
+  return ingest(store, input.envelope, { account: accountIn(input.envelope, account), dryRun, onIssue })
 }
 
 const placed = <T extends Placed>(items: T[], placeOf: (pointer: string) => TablePlace | undefined): T[] =>
