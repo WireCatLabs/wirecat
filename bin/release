@@ -150,7 +150,7 @@ if [ "$next" != "$version" ]; then
   # and cli-base in npx's folder cannot import that copy, so npx runs from a folder with no node_modules.
   changelog=$(pwd)/CHANGELOG.md
   levelled=$(cd "${TMPDIR:-/tmp}" &&
-    npx -y -p commander@15.0.0 -p @wirecat/cli-base@3.1.3 cli-dev changelog level --file "$changelog" --next "$next")
+    npx -y -p commander@15.0.0 -p @wirecat/cli-base@3.1.7 cli-dev changelog level --file "$changelog" --next "$next")
   if [ "$levelled" != "$next" ]; then
     levelled=$(node scripts/next-version.mjs "$levelled" "$latest" "$versions")
     echo "its changelog needs a higher level — publishing $levelled instead"
