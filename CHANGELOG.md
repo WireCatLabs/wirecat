@@ -4,6 +4,13 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.10.5 — 01.12.2026
+
+### Fixed
+
+- **`wcat records import` tells an iOS WhatsApp chat `.txt` without `--format`.** Its lines start with
+  `[13/4/26, 10:01:02]`, and the leading `[` made wcat read the file as JSON rows and ask for `--type`.
+
 ## 3.10.4 — 01.12.2026
 
 ### Added
