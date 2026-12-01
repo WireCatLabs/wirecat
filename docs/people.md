@@ -331,6 +331,8 @@ wcat organizations add 'Synthetic Studio' --kind company
 wcat organizations list 'name:*studio*'
 wcat organizations show organization:1
 wcat organizations rename organization:1 'Synthetic Studio Ltd'
+wcat organizations update organization:1 --own on
+wcat organizations list own:true
 wcat projects add 'Harbour' --key HRB --scope work --organization organization:1
 wcat projects list
 wcat projects context HRB
@@ -342,7 +344,13 @@ wcat's `permissions` settings are what limit them. `wcat organizations delete or
 takes and changes nothing; `--yes` deletes it with your notes about it and the tags, links and mentions that name it. Its deals, leads,
 projects and the notes that only link to it stay without it. Only you delete one, never one of your own companies. `projects context` takes a key, number, `project:<id>`, exact name or alias.
 `projects context` shows the people linked to the project, the notes about it or linking to it, and its tags.
-`organizations context` shows the organization's people by role, its customers, suppliers and partners, its projects,
+`organizations update --own on` marks one of your own companies, and `--own off` says it is not one, whatever a CRM
+reports: a CRM's own-company flag never undoes your word. Only you say it: an agent over MCP and a run with nobody at
+a terminal are refused, an agent's terminal with `proposal.owner-only` unless `--as-owner` gets a yes at the
+terminal, and WireCat Desktop passes `--from-app`. Each
+organization's `own` says whether it is one of yours and `own_by` who said so (`owner` or `crm`); `own:true` lists
+yours. A CRM sync makes its users employees, and its company types customers, suppliers or partners, of every own
+company. `organizations context` shows the organization's people by role, its customers, suppliers and partners, its projects,
 open deals and leads, invoices, payments and orders as stored (totals per status and currency, confirmed rows only),
 how much its people wrote to you, the open tasks of its projects, its categories, the notes about it and its tags. Each
 relationship says its standing, and `coverage` what was not read. `wcat organizations list category:client` lists the

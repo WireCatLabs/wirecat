@@ -1217,6 +1217,29 @@ wcat organizations rename <organization> <name> [options]
 
 **Example:** `wcat organizations rename organization:1 'Harbour Studio Ltd'`, `wcat organizations rename 1 'Harbour Studio Ltd' --json`
 
+### `wcat organizations update`
+
+say whether an organization is one of your own companies; a CRM's word never undoes yours. Only you say it: an agent's terminal asks with --as-owner
+
+This command changes the local store or your files.
+
+```sh
+wcat organizations update <organization> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `organization` | required | its id or organization:<id>. |
+
+| Option | What it does |
+|---|---|
+| `--own <on\|off>` | on: one of your own companies; off: not, whatever a CRM says. |
+| `--json` | print JSON; --json=id,title keeps only those fields. |
+| `--as-owner` | act as you although an agent's terminal runs wcat (AI_AGENT or CLAUDECODE set); asks y/N at the terminal. |
+| `--from-app` | you did this in WireCat Desktop: record it as yours, with no terminal question. |
+
+**Example:** `wcat organizations update organization:1 --own on`, `wcat organizations update organization:1 --own off`
+
 ### `wcat organizations delete`
 
 delete an organization, your notes about it, the tags, links, aliases and mentions that name it, and which identities it held. A deal, lead, project, account or fact that names it stays and loses the name; a note that only links to it stays. One of your own companies is never deleted, and an invoice, order or subscription that names it must be changed first. Without --yes it shows what would go and changes nothing
@@ -1260,7 +1283,7 @@ wcat organizations show <organization> [options]
 
 ### `wcat organizations list`
 
-your organizations; category:client, supplier, partner or employer keeps those its relationships make so
+your organizations, each saying whether it is one of your own companies (own:true keeps those); category:client, supplier, partner or employer keeps those its relationships make so
 
 ```sh
 wcat organizations list [query] [options]
@@ -1274,7 +1297,7 @@ wcat organizations list [query] [options]
 |---|---|
 | `--json` | print JSON; --json=id,title keeps only those fields. |
 
-**Returns:** organization — id, ref, kind, name, scope, sector, created_at; every field: wcat commands info organizations list
+**Returns:** organization — id, ref, kind, name, scope, sector, own, own_by, and 1 more; every field: wcat commands info organizations list
 
 **Example:** `wcat organizations list name:*harbour*`, `wcat organizations list category:client`, `wcat organizations list --json`
 

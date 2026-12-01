@@ -204,6 +204,10 @@ export const EXAMPLES: Readonly<Record<string, readonly string[]>> = {
     "wcat organizations rename organization:1 'Harbour Studio Ltd'",
     "wcat organizations rename 1 'Harbour Studio Ltd' --json",
   ],
+  "organizations update": [
+    "wcat organizations update organization:1 --own on",
+    "wcat organizations update organization:1 --own off",
+  ],
   "organizations show": ["wcat organizations show organization:1"],
   "organizations list": [
     "wcat organizations list name:*harbour*",
