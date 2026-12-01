@@ -2,7 +2,7 @@ import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import { LOCAL_READ, LOCAL_WRITE, type PersonDoubt } from "@wirecat/cli-core"
 import type { Command } from "commander"
-import { answers, itemAnswer, listAnswer, withStore } from "../answer.js"
+import { answers, itemAnswer, listAnswer, shownDay, withStore } from "../answer.js"
 import { byOption } from "../author.js"
 import { oneOf, positive } from "../options.js"
 import { groupOf, keepInGroup } from "../store/group.js"
@@ -17,7 +17,7 @@ const textOf = (doubt: PersonDoubt): string =>
     `  ${doubt.why}`,
     ...doubt.identities.map(
       ({ identity, name, method, by, at }) =>
-        `  ${identity}${name ? `  ${name}` : ""}  (${method} by ${by}, ${at.slice(0, 10)})`,
+        `  ${identity}${name ? `  ${name}` : ""}  (${method} by ${by}, ${shownDay(at)})`,
     ),
     ...doubt.fix.map((command) => `  fix: wcat ${command}`),
   ].join("\n")

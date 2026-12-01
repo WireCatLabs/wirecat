@@ -411,6 +411,7 @@ describe("wcat context", () => {
       path: "Clients/Lighthouse budget",
       url: "https://docs.google.com/document/d/f1/edit",
       modified_at: "2026-10-01T10:00:00Z",
+      modified_at_local: expect.stringMatching(/^2026-10-0[12]T\d{2}:00:00\.000[+-]\d{2}:\d{2}$/),
       mime: null,
     })
   })

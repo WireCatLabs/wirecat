@@ -1,4 +1,5 @@
 import type { readMeetingPreparation } from "@wirecat/cli-core"
+import { shownTime } from "../answer.js"
 
 type Preparation = Awaited<ReturnType<typeof readMeetingPreparation>>["item"]
 
@@ -29,7 +30,8 @@ export const preparationText = (item: Preparation): string => {
       if (source.has_more) lines.push("  More matches available; use --json for the source cursor.")
       if (source.restart_required) lines.push("  Some matches were omitted; restart with a larger output budget.")
     }
-    for (const excerpt of item.communications.items) lines.push(`${excerpt.ref}  ${excerpt.at}: ${excerpt.text}`)
+    for (const excerpt of item.communications.items)
+      lines.push(`${excerpt.ref}  ${shownTime(excerpt.at)}: ${excerpt.text}`)
   } else lines.push("Communications: not queried; select --context-source and --context-query to include them.")
   if (item.coverage.history_has_more) lines.push("More series history available; raise --meetings.")
   if (item.coverage.output_limited) lines.push("Output limited; raise --bytes to include more evidence.")

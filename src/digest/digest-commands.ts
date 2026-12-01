@@ -36,7 +36,7 @@ import {
   writeSchedule,
 } from "@wirecat/cli-core"
 import { type Command, Option } from "commander"
-import { itemAnswer, wholeList, withStore } from "../answer.js"
+import { itemAnswer, shownTime, wholeList, withStore } from "../answer.js"
 import { APP } from "../app.js"
 import { authorOf, fromAppOption, whoRuns } from "../author.js"
 import { scheduleLimits } from "../config.js"
@@ -326,7 +326,7 @@ export const digestCommands = (digest: Command, print: Print, env: NodeJS.Proces
                   one.scheduled ? "on" : "paused",
                   one.sources.length ? `reads ${one.sources.join(", ")}` : "reads everything",
                   one.routes.length ? `to ${one.routes.join(", ")}` : "sent nowhere",
-                  one.last ? `last ${one.last.at.slice(0, 16).replace("T", " ")} ${one.last.ok ? "ok" : "failed"}` : "",
+                  one.last ? `last ${shownTime(one.last.at)} ${one.last.ok ? "ok" : "failed"}` : "",
                   one.needs ? `needs you: ${one.needs}` : "",
                 ]
                   .filter(Boolean)

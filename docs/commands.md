@@ -5146,7 +5146,7 @@ wcat review status [options]
 | `--json` | print JSON; --json=id,title keeps only those fields. |
 | `--since-time <time>` | how far back: hours or days (12h, 7d) or a start date (2026-11-01). Default: `1d`. |
 
-**Returns:** review status — since, at, mail, proposed, waiting, quiet; every field: wcat commands info review status
+**Returns:** review status — since, at, mail, proposed, waiting, quiet, since_local, at_local; every field: wcat commands info review status
 
 **Example:** `wcat review status`, `wcat review status --since-time 7d --json`
 

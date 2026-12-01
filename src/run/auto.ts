@@ -8,7 +8,7 @@ import { annotate } from "@wirecat/cli-base/commands"
 import { installerOf } from "@wirecat/cli-base/update"
 import { failingNotice, type LastRun, LOCAL_READ, LOCAL_WRITE, recordRun } from "@wirecat/cli-core"
 import { type Command, InvalidArgumentError } from "commander"
-import { answers, itemAnswer } from "../answer.js"
+import { answers, itemAnswer, shownTime } from "../answer.js"
 import { type Config, loadConfig, updateConfig } from "../config.js"
 
 export const DEFAULT_EVERY = "5m"
@@ -284,10 +284,10 @@ export const autoCommand = (program: Command, streams: Streams, env: NodeJS.Proc
         options.json,
         itemAnswer(status),
         `${status.enabled ? `on, every ${status.every}` : "off"} — timer ${status.timer}` +
-          (status.next ? `, next ${status.next}` : "") +
-          (status.last ? `, last ${status.last} (${status.lastResult ?? "?"})` : "") +
+          (status.next ? `, next ${shownTime(status.next)}` : "") +
+          (status.last ? `, last ${shownTime(status.last)} (${status.lastResult ?? "?"})` : "") +
           (status.failing
-            ? `\nfailing since ${status.failing.since} (${status.failing.runs} runs)` +
+            ? `\nfailing since ${shownTime(status.failing.since)} (${status.failing.runs} runs)` +
               (status.failing.reason ? `: ${status.failing.reason}` : "") +
               `\nthe full message: ${status.failing.log}`
             : ""),

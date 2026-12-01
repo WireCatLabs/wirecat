@@ -1,5 +1,6 @@
 import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
+import { localTime } from "@wirecat/cli-base/standards"
 import {
   answerEntity,
   LOCAL_READ,
@@ -40,7 +41,9 @@ const COUNTED = v.strictObject({
 })
 export const REVIEW_STATUS = v.strictObject({
   since: v.string(),
+  since_local: v.optional(localTime),
   at: v.string(),
+  at_local: v.optional(localTime),
   /** Per mail account, `email:<address>`: threads with new mail since, owed and waiting ones, the agents' marks. */
   mail: v.array(
     v.strictObject({

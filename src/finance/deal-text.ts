@@ -1,4 +1,5 @@
 import type { DealBrief, DealContext } from "@wirecat/cli-core"
+import { shownDay, shownTime } from "../answer.js"
 import { coverageLines, relatedLine, sectionLines } from "../knowledge/business-text.js"
 import { moneyLines } from "../knowledge/money-text.js"
 
@@ -11,14 +12,14 @@ export const dealText = (context: DealContext): string => {
     `Client   ${organization ? `${organization.name ?? organization.ref}  ${organization.ref}` : "none"}`,
     `Owner    ${owner ? relatedLine(owner).trim() : "none"}`,
     `Project  ${project ? `${project.name ?? project.ref}  ${project.ref}` : "none"}`,
-    ...sectionLines("Stages", context.stages, (one) => `  ${one.at.slice(0, 10)}  ${one.from ?? "—"} → ${one.to}`),
+    ...sectionLines("Stages", context.stages, (one) => `  ${shownDay(one.at)}  ${one.from ?? "—"} → ${one.to}`),
     ...sectionLines("People", context.participants),
     ...moneyLines(context.money),
     `Between ${window.since.slice(0, 10)} and ${window.until.slice(0, 10)}, proposed: they share people, nothing links them`,
     ...sectionLines(
       "Messages, mail and meetings",
       communications,
-      (one) => `  ${one.at?.slice(0, 16).replace("T", " ") ?? "—"}  ${one.kind}  ${one.title ?? ""}  ${one.ref}`,
+      (one) => `  ${one.at ? shownTime(one.at) : "—"}  ${one.kind}  ${one.title ?? ""}  ${one.ref}`,
     ),
     ...sectionLines("Open tasks", context.tasks, (one) => `  ${one.key}  ${one.title}  ${one.status}`),
     ...coverageLines(context.coverage),

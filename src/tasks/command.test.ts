@@ -6,7 +6,7 @@ import { answerFields, openStore } from "@wirecat/cli-core"
 import { expect, it } from "vitest"
 import { answerOf } from "../../test/answer.js"
 import { addNote } from "../../test/notes.js"
-import { createProgram } from "../program.js"
+import { ANSWER_FIELDS, createProgram } from "../program.js"
 
 it("creates native note tasks through the CLI and connects context, search, assignments, tags and reminders", async () => {
   const root = mkdtempSync(join(tmpdir(), "wcat-native-tasks-"))
@@ -102,7 +102,7 @@ it("creates native note tasks through the CLI and connects context, search, assi
   const list = createProgram({ streams: captureStreams(), env })
     .commands.find((command) => command.name() === "tasks")
     ?.commands.find((command) => command.name() === "list")
-  expect(answerFields(list)).toEqual(expect.arrayContaining(Object.keys(listed)))
+  expect(answerFields(list, ANSWER_FIELDS)).toEqual(expect.arrayContaining(Object.keys(listed)))
   await run("tasks", "close", task.task.id, ...acts)
   expect(await run("tasks", "add", source, ...acts)).toMatchObject({ created: false, task: { state: "done" } })
   await withNotes((notes) => notes.removeNote(source.replace(/^note:/, "")))
@@ -174,7 +174,7 @@ it("adds a bug to a project with its fields and assignee, updates, lists and clo
   const list = createProgram({ streams: captureStreams(), env })
     .commands.find((command) => command.name() === "tasks")
     ?.commands.find((command) => command.name() === "list")
-  expect(answerFields(list)).toEqual(expect.arrayContaining(Object.keys(project[0])))
+  expect(answerFields(list, ANSWER_FIELDS)).toEqual(expect.arrayContaining(Object.keys(project[0])))
   expect(await run("tasks", "close", bug.id, "--reason", "fixed")).toMatchObject({ status: "done", reason: "fixed" })
   expect((await run("tasks", "list", "state:done", "project:LHT")).items).toMatchObject([{ id: "LHT-1" }])
   expect((await run("tasks", "list", "kind:chore", "project:LHT")).items).toMatchObject([{ id: "LHT-2" }])

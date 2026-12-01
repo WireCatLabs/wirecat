@@ -7,7 +7,7 @@ import { expect, it } from "vitest"
 import { answerOf } from "../../test/answer.js"
 import { addNote } from "../../test/notes.js"
 import { throwParseFailures } from "../failure.js"
-import { createProgram } from "../program.js"
+import { ANSWER_FIELDS, createProgram } from "../program.js"
 
 it("records the owner's facts as accepted and lets the owner accept, supersede and reverse an agent's decision", async () => {
   const env = { ...process.env, MESSAGING_STORE: join(mkdtempSync(join(tmpdir(), "wcat-facts-")), "store.db") }
@@ -66,7 +66,7 @@ it("filters facts by a query in the store, and refuses the old flags and a quest
   const list = createProgram({ streams: captureStreams(), env })
     .commands.find((command) => command.name() === "facts")
     ?.commands.find((command) => command.name() === "list")
-  expect(answerFields(list)).toEqual(expect.arrayContaining(Object.keys(items[0])))
+  expect(answerFields(list, ANSWER_FIELDS)).toEqual(expect.arrayContaining(Object.keys(items[0])))
   const strict = createProgram({ streams: captureStreams(), env })
   throwParseFailures(strict)
   await expect(strict.parseAsync(["facts", "list", "--type", "decision"], { from: "user" })).rejects.toMatchObject({
