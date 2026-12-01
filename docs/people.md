@@ -315,7 +315,8 @@ become a second entry for someone you already have; the import says which cards 
 
 `wcat search people <name>` finds a person an import made, by name or by e-mail address. A table of people, or a
 folder of tables with their companies, messages and meetings, comes in the same way: see
-[Bring data in from another system](./business.md#bring-data-in-from-another-system).
+[Bring data in from another system](./business.md#bring-data-in-from-another-system). So do the exports of LinkedIn,
+Google Contacts, a calendar and WhatsApp: see [Exports of other apps](./business.md#exports-of-other-apps).
 
 ## Organizations and projects
 

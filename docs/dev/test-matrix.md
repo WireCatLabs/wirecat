@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**1498 ✅ · 2 ⛔ · 0 ❌** — 320 commands, 1180 options.
+**1506 ✅ · 2 ⛔ · 0 ❌** — 320 commands, 1188 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -952,14 +952,22 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `transactions splits remove` | `--json` | ✅ |  |
 | `records import` |  | ✅ |  |
 | `records import` | `--dry-run` | ✅ |  |
+| `records import` | `--format` | ✅ |  |
 | `records import` | `--type` | ✅ |  |
 | `records import` | `--account` | ✅ |  |
 | `records import` | `--region` | ✅ |  |
+| `records import` | `--me` | ✅ |  |
+| `records import` | `--date-order` | ✅ |  |
+| `records import` | `--timezone` | ✅ |  |
 | `records import` | `--json` | ✅ |  |
 | `records check` |  | ✅ |  |
+| `records check` | `--format` | ✅ |  |
 | `records check` | `--type` | ✅ |  |
 | `records check` | `--account` | ✅ |  |
 | `records check` | `--region` | ✅ |  |
+| `records check` | `--me` | ✅ |  |
+| `records check` | `--date-order` | ✅ |  |
+| `records check` | `--timezone` | ✅ |  |
 | `records check` | `--json` | ✅ |  |
 | `records templates list` |  | ✅ |  |
 | `records templates list` | `--json` | ✅ |  |

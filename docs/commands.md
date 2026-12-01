@@ -4428,7 +4428,7 @@ what a source said, kept per account; what it says about money waits for your re
 
 ### `wcat records import`
 
-bring a source's records into the store, once: an envelope, a table, a folder of tables or a vCard. The same file twice changes nothing, a lower revision is refused, and anything that feeds money totals becomes a proposal for you, never confirmed money. Each refusal is also printed on stderr as it happens, one line each, past the receipt's 1000
+bring a source's records into the store, once: an envelope, a table, a folder of tables, a vCard or an export of LinkedIn, Google Contacts, a calendar or WhatsApp. The same file twice changes nothing, a lower revision is refused, and anything that feeds money totals becomes a proposal for you, never confirmed money. Each refusal is also printed on stderr as it happens, one line each, past the receipt's 1000
 
 This command changes the local store or your files.
 
@@ -4438,21 +4438,25 @@ wcat records import <path> [options]
 
 | Argument | | What it is |
 |---|---|---|
-| `path` | required | a records envelope as JSON or JSONL (a header line, then a record per line, read as it streams); a table of one --type: a CSV sheet or a JSON array of rows; a folder of tables (people.csv, companies.csv, messages.csv, events.csv: each file's name gives its type), imported in one run; a vCard address book (.vcf); - for stdin. |
+| `path` | required | a records envelope as JSON or JSONL (a header line, then a record per line, read as it streams); a table of one --type: a CSV sheet or a JSON array of rows; a folder of tables (people.csv, companies.csv, messages.csv, events.csv: each file's name gives its type), imported in one run; a vCard address book (.vcf); an export of another app, told by its files: a LinkedIn archive (zip or folder), a Google Contacts CSV, an .ics calendar or a WhatsApp chat (.txt or zip); - for stdin. |
 
 | Option | What it does |
 |---|---|
 | `--dry-run` | check and plan the import; write nothing. a dry run holds the store's write lock and grows the write-ahead log for its length. |
+| `--format <format>` | what the path holds, instead of telling it from its files: linkedin, google-contacts, vcard, ics, whatsapp, tables, envelope; needed for an export on stdin. |
 | `--type <type>` | the one type a CSV sheet or JSON rows file holds, not for a folder: invoice, payment, person, organization, project, order, product, contract, subscription, wallet, transaction, deal, lead, message, event, document, pipeline. |
-| `--account <account>` | the source the records are for: <provider>:<account> (sheet:rentals) or its source.account alone; messages and events go to import:<name>; a vCard file to phone:<device> or import:<name>. |
-| `--region <country>` | the country for phone numbers without + in a vCard or a table, such as ru or gb; without it they are kept, not matched. |
+| `--account <account>` | the source the records are for: <provider>:<account> (sheet:rentals) or its source.account alone; messages and events go to import:<name>; an export of another app to import:<name>; a vCard file to phone:<device> or import:<name>. |
+| `--region <country>` | the country for phone numbers without + in a vCard, a Google Contacts CSV, a WhatsApp chat or a table, such as ru or gb; without it they are kept, not matched. |
+| `--me <name>` | a WhatsApp chat: your name as the chat writes it, so your messages are outgoing. |
+| `--date-order <order>` | a WhatsApp chat whose dates cannot tell: dmy (day first) or mdy (month first); never guessed. |
+| `--timezone <zone>` | a WhatsApp chat: the zone its times were written in, such as Europe/Madrid; this machine's by default. |
 | `--json` | print JSON; --json=created,errors keeps only those fields. |
 
-**Example:** `wcat records import payments.jsonl --account rentals --dry-run`, `wcat records import ./linkedin-tables --account import:linkedin`, `wcat records import contacts.vcf --account phone:pixel --region gb`
+**Example:** `wcat records import payments.jsonl --account rentals --dry-run`, `wcat records import Basic_LinkedInDataExport.zip --account import:linkedin`, `wcat records import 'WhatsApp Chat with Lena.txt' --account import:whatsapp --me 'Noor Haddad' --date-order dmy`
 
 ### `wcat records check`
 
-what records import would do with the file or folder, as its receipt, writing nothing; a folder is checked in one run, so a relation between its files resolves; a dry run holds the store's write lock and grows the write-ahead log for its length
+what records import would do with the file, folder or export, as its receipt, writing nothing; a folder or an export is checked in one run, so a relation between its files resolves; a dry run holds the store's write lock and grows the write-ahead log for its length
 
 This command changes the local store or your files.
 
@@ -4462,16 +4466,20 @@ wcat records check <path> [options]
 
 | Argument | | What it is |
 |---|---|---|
-| `path` | required | a records envelope as JSON or JSONL (a header line, then a record per line, read as it streams); a table of one --type: a CSV sheet or a JSON array of rows; a folder of tables (people.csv, companies.csv, messages.csv, events.csv: each file's name gives its type), imported in one run; a vCard address book (.vcf); - for stdin. |
+| `path` | required | a records envelope as JSON or JSONL (a header line, then a record per line, read as it streams); a table of one --type: a CSV sheet or a JSON array of rows; a folder of tables (people.csv, companies.csv, messages.csv, events.csv: each file's name gives its type), imported in one run; a vCard address book (.vcf); an export of another app, told by its files: a LinkedIn archive (zip or folder), a Google Contacts CSV, an .ics calendar or a WhatsApp chat (.txt or zip); - for stdin. |
 
 | Option | What it does |
 |---|---|
+| `--format <format>` | what the path holds, instead of telling it from its files: linkedin, google-contacts, vcard, ics, whatsapp, tables, envelope; needed for an export on stdin. |
 | `--type <type>` | the one type a CSV sheet or JSON rows file holds, not for a folder: invoice, payment, person, organization, project, order, product, contract, subscription, wallet, transaction, deal, lead, message, event, document, pipeline. |
-| `--account <account>` | the source the records are for: <provider>:<account> (sheet:rentals) or its source.account alone; messages and events go to import:<name>; a vCard file to phone:<device> or import:<name>. |
-| `--region <country>` | the country for phone numbers without + in a vCard or a table, such as ru or gb; without it they are kept, not matched. |
+| `--account <account>` | the source the records are for: <provider>:<account> (sheet:rentals) or its source.account alone; messages and events go to import:<name>; an export of another app to import:<name>; a vCard file to phone:<device> or import:<name>. |
+| `--region <country>` | the country for phone numbers without + in a vCard, a Google Contacts CSV, a WhatsApp chat or a table, such as ru or gb; without it they are kept, not matched. |
+| `--me <name>` | a WhatsApp chat: your name as the chat writes it, so your messages are outgoing. |
+| `--date-order <order>` | a WhatsApp chat whose dates cannot tell: dmy (day first) or mdy (month first); never guessed. |
+| `--timezone <zone>` | a WhatsApp chat: the zone its times were written in, such as Europe/Madrid; this machine's by default. |
 | `--json` | print JSON; --json=created,errors keeps only those fields. |
 
-**Example:** `wcat records check invoices.csv --type invoice --account sheet:rentals`, `wcat records check people.json --type person --account import:crm`, `wcat records check contacts.vcf --account import:contacts`
+**Example:** `wcat records check ./crm-export --account import:crm`, `wcat records check google-contacts.csv --account import:google --region es`, `wcat records check calendar.ics --account import:calendar`
 
 ### `wcat records templates`
 

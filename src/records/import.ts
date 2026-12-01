@@ -18,7 +18,7 @@ import {
 } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer, withStore } from "../answer.js"
-import { importRecords, placeText, type Receipt } from "./input.js"
+import { FORMATS, type Format, importRecords, placeText, type Receipt } from "./input.js"
 import { recordMappingCommands, sourceOf } from "./mapping.js"
 import { recordCommands } from "./record-commands.js"
 
@@ -35,6 +35,20 @@ const TEMPLATES_QUERY = defineQuery({
 
 /** The envelope's root is `/`: an empty JSON pointer would break the answer's issue shape. */
 const pointerOf = (pointer: string) => pointer || "/"
+
+/** cli-core's issue for LinkedIn's Connections.csv without companies, as written from 2026-12-20. */
+const SHORT_CONNECTIONS = "LinkedIn's form from 2026-12-20"
+
+const exportLines = (receipt: Receipt) => [
+  ...(receipt.timeZone ? [`times read in ${receipt.timeZone}; --timezone reads them in another zone`] : []),
+  ...(receipt.export ?? []).map((one) => `notice ${one.file}${one.line ? `:${one.line}` : ""}: ${one.message}`),
+  ...((receipt.export ?? []).some((one) => one.message.includes(SHORT_CONNECTIONS))
+    ? [
+        "hint: to keep the companies an earlier LinkedIn export gave, import this one into a separate account, " +
+          "such as --account import:linkedin-2026-12",
+      ]
+    : []),
+]
 
 const refusedLine = (one: IngestError & { place?: TablePlace }) =>
   `refused ${one.place ? placeText(one.place) : pointerOf(one.pointer)}: ${one.message} (${one.code})`
@@ -59,6 +73,7 @@ export const receiptText = (receipt: Receipt): string =>
     ...receipt.flagged.map((one) => `changed at the source ${one.key}: ${one.entity} kept as it was`),
     ...receipt.ignored.map((one) => `kept as data only ${one.key} ${one.pointer} (${one.reason})`),
     ...(receipt.vcard ?? []).map((one) => `notice card ${one.card}: ${one.message}`),
+    ...exportLines(receipt),
     ...receipt.errors.map(refusedLine),
     ...(receipt.truncated ? ["the lists stop at 1000 entries each; the counts are exact"] : []),
   ].join("\n")
@@ -80,7 +95,13 @@ export const recordsCommand = (program: Command, streams: Streams, env: NodeJS.P
         "a records envelope as JSON or JSONL (a header line, then a record per line, read as it streams); a table of " +
           "one --type: a CSV sheet or a JSON array of rows; a folder of tables (people.csv, companies.csv, " +
           "messages.csv, events.csv: each file's name gives its type), imported in one run; a vCard address book " +
-          "(.vcf); - for stdin",
+          "(.vcf); an export of another app, told by its files: a LinkedIn archive (zip or folder), a Google " +
+          "Contacts CSV, an .ics calendar or a WhatsApp chat (.txt or zip); - for stdin",
+      )
+      .option(
+        "--format <format>",
+        `what the path holds, instead of telling it from its files: ${FORMATS.join(", ")}; needed for an export ` +
+          "on stdin",
       )
       .option(
         "--type <type>",
@@ -89,24 +110,49 @@ export const recordsCommand = (program: Command, streams: Streams, env: NodeJS.P
       .option(
         "--account <account>",
         "the source the records are for: <provider>:<account> (sheet:rentals) or its source.account alone; " +
-          "messages and events go to import:<name>; a vCard file to phone:<device> or import:<name>",
+          "messages and events go to import:<name>; an export of another app to import:<name>; a vCard file to " +
+          "phone:<device> or import:<name>",
       )
       .option(
         "--region <country>",
-        "the country for phone numbers without + in a vCard or a table, such as ru or gb; without it they are " +
-          "kept, not matched",
+        "the country for phone numbers without + in a vCard, a Google Contacts CSV, a WhatsApp chat or a table, " +
+          "such as ru or gb; without it they are kept, not matched",
+      )
+      .option("--me <name>", "a WhatsApp chat: your name as the chat writes it, so your messages are outgoing")
+      .option(
+        "--date-order <order>",
+        "a WhatsApp chat whose dates cannot tell: dmy (day first) or mdy (month first); never guessed",
+      )
+      .option(
+        "--timezone <zone>",
+        "a WhatsApp chat: the zone its times were written in, such as Europe/Madrid; this machine's by default",
       )
       .option("--json", "print JSON; --json=created,errors keeps only those fields")
       .action(
         async (
           path: string,
-          given: { account?: string; dryRun?: boolean; json?: boolean; region?: string; type?: string },
+          given: {
+            account?: string
+            dryRun?: boolean
+            json?: boolean
+            region?: string
+            type?: string
+            format?: string
+            me?: string
+            dateOrder?: string
+            timezone?: string
+          },
         ) => {
           const account = given.account?.trim()
           if (!account)
-            throw new CliError("validation_error", "name the source account the envelope is for: --account <account>", {
-              param: "--account",
-            })
+            throw new CliError(
+              "validation_error",
+              "name the account the records go into: --account import:<name> for an export of another app or a " +
+                "folder of tables, phone:<device> for a phone's vCard, <provider>:<account> for an envelope or sheet",
+              { param: "--account" },
+            )
+          if (given.format !== undefined && !FORMATS.includes(given.format as Format))
+            throw new CliError("validation_error", `--format is one of ${FORMATS.join(", ")}`, { param: "--format" })
           const receipt = await withStore(env, (store) =>
             importRecords(store, {
               file: path,
@@ -116,6 +162,10 @@ export const recordsCommand = (program: Command, streams: Streams, env: NodeJS.P
               onIssue: (issue) => streams.diagnostic(`${refusedLine(issue)}\n`),
               ...(given.region === undefined ? {} : { region: given.region }),
               ...(given.type === undefined ? {} : { type: given.type }),
+              ...(given.format === undefined ? {} : { format: given.format as Format }),
+              ...(given.me === undefined ? {} : { me: given.me }),
+              ...(given.dateOrder === undefined ? {} : { dateOrder: given.dateOrder }),
+              ...(given.timezone === undefined ? {} : { timeZone: given.timezone }),
             }),
           )
           const issues = receipt.errors.map((one) => ({
@@ -134,7 +184,8 @@ export const recordsCommand = (program: Command, streams: Streams, env: NodeJS.P
   importing(
     annotate(records.command("import"), { effects: LOCAL_WRITE, output: { entity: "records_receipt" } })
       .description(
-        "bring a source's records into the store, once: an envelope, a table, a folder of tables or a vCard. The " +
+        "bring a source's records into the store, once: an envelope, a table, a folder of tables, a vCard or an " +
+          "export of LinkedIn, Google Contacts, a calendar or WhatsApp. The " +
           "same file twice changes nothing, a lower revision is " +
           "refused, and anything that feeds money totals becomes a proposal for you, never confirmed money. Each " +
           "refusal is also printed on stderr as it happens, one line each, past the receipt's 1000",
@@ -147,7 +198,8 @@ export const recordsCommand = (program: Command, streams: Streams, env: NodeJS.P
     // A dry run holds the write lock for its length, so MCP gates it as a write.
     annotate(records.command("check"), { effects: LOCAL_WRITE, output: { entity: "records_receipt" } })
       .description(
-        `what records import would do with the file or folder, as its receipt, writing nothing; a folder is checked ` +
+        `what records import would do with the file, folder or export, as its receipt, writing nothing; a folder ` +
+          `or an export is checked ` +
           `in one run, so a relation between its files resolves; ${HOLDS_LOCK}`,
       )
       .summary("check a records file or folder against the store; write nothing"),

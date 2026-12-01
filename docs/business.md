@@ -135,6 +135,34 @@ Messages and events have templates too: a LinkedIn message, a chat or an e-mail 
 `recipients`), a meeting with its `attendees`. They name people by the external id of a person row in the same import,
 never by name, and go into an `import:<name>` account, not a messenger's own.
 
+### Exports of other apps
+
+An export another app wrote goes in as it is, with no columns to map. The import tells the kind from the files'
+names and shape, never by sending them anywhere, and `--format` names it when it cannot. Each export goes into an
+import account of its own, which you name: `--account import:<name>`.
+
+| Export | Example | What comes in |
+| --- | --- | --- |
+| LinkedIn archive, the zip or its folder | `wcat records import Basic_LinkedInDataExport.zip --account import:linkedin` | your connections with their company and title, your messages and invitations; any other table as a document search reads |
+| Google Contacts CSV | `wcat records import contacts.csv --account import:google --region es` | people, their companies and titles; a contact's notes as a document |
+| vCard (`.vcf`) | `wcat records import contacts.vcf --account import:contacts` | people, as in [Bring in a phone's contacts](./people.md#bring-in-a-phones-contacts) |
+| Calendar (`.ics`, a file or a folder or zip of them) | `wcat records import calendar.ics --account import:calendar` | events with their attendees and organizer; a repeating event once, its rule kept |
+| WhatsApp chat (`.txt` or its zip) | `wcat records import 'WhatsApp Chat with Lena.txt' --account import:whatsapp --me 'Noor Haddad'` | one thread per chat, its messages and its senders |
+
+`wcat records check` reads the export the same way and writes nothing. The receipt names what the export held but the
+import left out or read differently, one `notice <file>:<line>: …` each, such as a cancelled event or a chat's
+notices.
+
+- **WhatsApp.** `--me` is your name as the chat writes it: your messages become outgoing. Without it every message
+  is incoming, and a notice says so. Day or month first is read from the dates; a chat whose dates cannot tell is
+  refused until you pass `--date-order dmy` or `--date-order mdy`. The export names no time zone: its times are read
+  in this computer's, or in `--timezone Europe/Madrid`, and the receipt says which.
+- **LinkedIn from 2026-12-20.** LinkedIn's `Connections.csv` then holds no address, company or title. Imported into
+  the account of an earlier export, it takes those people's companies away; import it into a separate account, such
+  as `import:linkedin-2026-12`, and the receipt says so.
+- **Stdin.** A Google Contacts CSV, an `.ics` calendar or a WhatsApp chat can come on stdin with `--format`:
+  `wcat records import - --format ics --account import:calendar < calendar.ics`.
+
 The same file twice changes nothing. The people and organizations it names are matched by one exact e-mail, phone or
 other identifier, or made; never by name. Its invoices, payments, orders, contracts with an amount, subscriptions and
 transactions wait for you in `wcat review`.

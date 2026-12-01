@@ -208,5 +208,33 @@
     "reason": "Proposes the next stage of a person or deal for the owner to confirm (wcat#796, 10.11.2026, cli-core 0.630.0). No verb in the cli-base vocabulary means proposing without writing. Add one there, then rename.",
     "owner": "@leemour",
     "review_after": "2027-02-27"
+  },
+  {
+    "rule": "option-role",
+    "target": "records import --me",
+    "reason": "A WhatsApp chat export names its writers by the name each phone shows; --me is the owner's name as the chat writes it, so their messages are outgoing (imports plan, cli-core docs/dev/plans/2026-12-01-imports.md, section C). The shared flag vocabulary in cli-base 3.1 has no flag for the owner's own name in an import. Add one there, then drop this.",
+    "owner": "@leemour",
+    "review_after": "2027-03-01"
+  },
+  {
+    "rule": "option-role",
+    "target": "records import --date-order",
+    "reason": "A WhatsApp chat export writes dates without saying whether the day or the month comes first; --date-order dmy|mdy settles a file that cannot tell, never guessed (imports plan, cli-core docs/dev/plans/2026-12-01-imports.md, section C). The shared flag vocabulary in cli-base 3.1 has no flag for a date's field order. Add one there, then drop this.",
+    "owner": "@leemour",
+    "review_after": "2027-03-01"
+  },
+  {
+    "rule": "option-role",
+    "target": "records check --me",
+    "reason": "A WhatsApp chat export names its writers by the name each phone shows; --me is the owner's name as the chat writes it, so their messages are outgoing (imports plan, cli-core docs/dev/plans/2026-12-01-imports.md, section C). The shared flag vocabulary in cli-base 3.1 has no flag for the owner's own name in an import. Add one there, then drop this.",
+    "owner": "@leemour",
+    "review_after": "2027-03-01"
+  },
+  {
+    "rule": "option-role",
+    "target": "records check --date-order",
+    "reason": "A WhatsApp chat export writes dates without saying whether the day or the month comes first; --date-order dmy|mdy settles a file that cannot tell, never guessed (imports plan, cli-core docs/dev/plans/2026-12-01-imports.md, section C). The shared flag vocabulary in cli-base 3.1 has no flag for a date's field order. Add one there, then drop this.",
+    "owner": "@leemour",
+    "review_after": "2027-03-01"
   }
 ]
