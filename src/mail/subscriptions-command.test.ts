@@ -1,3 +1,4 @@
+import { join } from "node:path"
 import { openStore } from "@wirecat/cli-core"
 import { beforeEach, expect, it } from "vitest"
 import { businessStore, OWNER } from "../../test/business.js"
@@ -79,4 +80,17 @@ it("filters bots by what they send", async () => {
   expect((await f.items(OWNER, "bots", "list", "type:messenger")).map(({ name }) => name ?? null)).toHaveLength(1)
   expect(await f.items(OWNER, "bots", "list", "type:receipts")).toEqual([])
   await expect(f.items(OWNER, "bots", "list", "type:spam")).rejects.toMatchObject({ code: "validation_error" })
+})
+
+it("a sync leaves a newsletter's sender a bot, so people list no longer shows them", async () => {
+  const names = async (...args: string[]) => (await f.items(OWNER, ...args)).map((row) => row.display_name)
+  expect(await names("people", "list", "kind:all")).toContain("Weekly News")
+  expect(await names("bots", "list", "type:newsletters")).toEqual([])
+
+  await f.run({ WCAT_STATE_DIR: join(f.dir, "state") }, "sync", "--only", "people", "--no-embed")
+
+  expect(await names("people", "list", "kind:all")).not.toContain("Weekly News")
+  expect(await f.items(OWNER, "bots", "list", "type:newsletters")).toMatchObject([
+    { display_name: "Weekly News", author: "rules", reason: "newsletter-only" },
+  ])
 })
