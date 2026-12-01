@@ -7,7 +7,7 @@ import {
   type PersonRecord,
 } from "@wirecat/cli-core"
 import { listAnswer } from "../answer.js"
-import { scopedAccounts } from "../store/group.js"
+import { groupOf, scopedAccounts } from "../store/group.js"
 import { accountsOf } from "../store/source-list.js"
 
 export interface PersonIdentity {
@@ -50,6 +50,8 @@ const scopeOf = async (store: MessageStore, env: NodeJS.ProcessEnv, source: stri
   return held
 }
 
+const ADDRESS = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
 export const searchPeople = async (
   store: MessageStore,
   env: NodeJS.ProcessEnv,
@@ -61,9 +63,19 @@ export const searchPeople = async (
   const accounts = await scopeOf(store, env, source)
   const hits = new Map<string, PersonHit>()
   const record = new Map<string, PersonRecord | undefined>()
+  const address =
+    words.length === 1 && ADDRESS.test(words[0]?.trim() ?? "") ? words[0]?.trim().toLowerCase() : undefined
+  const byAddress = address === undefined ? undefined : await store.people.personOf({ provider: "email", id: address })
   for (const key of accounts) {
     for (const contact of (await store.people.people(key.provider, { account: key.account })).all()) {
       const alias = contact.alias ?? null
+      if (byAddress?.identities.some((one) => one.provider === key.provider && one.id === contact.id)) {
+        const ref = `person:${byAddress.uid}`
+        const hit = hits.get(ref) ?? { ref, name: byAddress.name, identities: [], aliases: [], ties: [] }
+        hit.identities.push({ ...key, id: contact.id, name: contact.name, username: contact.username, alias })
+        hits.set(ref, hit)
+        continue
+      }
       const text = fold([contact.name, contact.username, alias].filter(Boolean).join(" "))
       if (!wanted.every((word) => text.includes(word))) continue
       const identityKey = `${key.provider}\u0000${contact.id}`
@@ -86,6 +98,16 @@ export const searchPeople = async (
       hits.set(ref, hit)
     }
   }
+  // An address names one person. With no --source and no group every account is in scope, so they count even when
+  // no account lists them as its contact.
+  if (byAddress && source === undefined && groupOf(env) === undefined && !hits.has(`person:${byAddress.uid}`))
+    hits.set(`person:${byAddress.uid}`, {
+      ref: `person:${byAddress.uid}`,
+      name: byAddress.name,
+      identities: [],
+      aliases: [],
+      ties: [],
+    })
   // A person added by name alone has no identity in any account, so no account above lists them; they are the owner's.
   // `--source` names accounts, which such a person is in none of.
   for (const { person, name } of source === undefined ? await store.tasks.taskPeople({ limit: 5000 }) : []) {
