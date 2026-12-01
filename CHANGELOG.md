@@ -4,6 +4,28 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.10.1 — 01.12.2026
+
+### Added
+
+- **The morning digest keeps what it found on its own in `internal.gaps`.** For each lead that showed something the
+  agenda did not, the report keeps one line in the owner's language with the section it belonged in and its
+  references. The digest never shows it. The Monday digest sends the week's gaps along the digest's own routes as one
+  message (cli-core). Nothing to set up: the routes and the schedule stay as they are.
+
+### Fixed
+
+- **`search all` runs about 130 fewer SQL statements when the question names a person, and about 60 fewer when it
+  names nobody.** Each step read the index state and the named chat again; now once per search (cli-core). The hits,
+  their order and their `later` records are the same.
+- **An ordinary word no longer names a contact.** In "when is the coffee cupping at Boss Shen's shop?", "shop" matched
+  a contact saved as "Small appliance shop" and added a hit from that chat (cli-core).
+- **`wcat --help` lists hubspot under "Works with"** (cli-core).
+- **Built on @wirecat/cli-core 3.8.4** (was 3.8.1).
+- **`search people <address>` finds the person who has that e-mail address**, a person a records import made among
+  them. A search by name read only the people an account had seen in a chat or mail, so it found no imported person;
+  that part comes with the next cli-core, which lists an import's people under its account.
+
 ## 3.10.0 — 01.12.2026
 
 ### Fixed
