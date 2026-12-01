@@ -5,7 +5,7 @@ import { annotate } from "@wirecat/cli-base/commands"
 import { type Body, formatReference, LOCAL_READ, type MessageStore, parseReference, storePath } from "@wirecat/cli-core"
 import { mailTurn } from "@wirecat/cli-core/mail"
 import type { Command } from "commander"
-import { itemAnswer, withStore } from "../answer.js"
+import { itemAnswer, shownTime, withStore } from "../answer.js"
 import { positive } from "../options.js"
 import { beforeOf } from "./command.js"
 import { isDigest, MORNING_DIGEST } from "./digests.js"
@@ -223,7 +223,7 @@ const itemLine = (item: PastItem) =>
     item.who,
     item.topic,
     item.action ?? item.detail,
-    item.due ? `due ${item.due.slice(0, 16).replace("T", " ")}` : null,
+    item.due ? `due ${shownTime(item.due)}` : null,
     item.streak > 1 ? `in ${item.streak} digests in a row since ${item.firstSeen}` : null,
     item.now ? NOW_WORDS[item.now] : null,
     item.refs.join(" ") || null,

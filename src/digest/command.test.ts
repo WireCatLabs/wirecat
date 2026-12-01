@@ -216,6 +216,7 @@ it("names each account whose sync needs a look and why, and never calls one stal
         account: "Kai Owner",
         reason: "sync-failed",
         since: failingSince,
+        since_local: expect.any(String),
         stale_hours: 30,
         failure: "auth.expired",
         refs: [],
@@ -265,7 +266,15 @@ it("lists tasks new since the last digest and those overdue, due today or tomorr
   await store.close()
 
   const body = envelopeOf(await run("review", "agenda", "--json"))
-  expect(body.item.tasks).toEqual({ overdue: 1, today: 1, tomorrow: 1, new: 2, new_since: lastDigest, undated: 3 })
+  expect(body.item.tasks).toEqual({
+    overdue: 1,
+    today: 1,
+    tomorrow: 1,
+    new: 2,
+    new_since: lastDigest,
+    new_since_local: expect.any(String),
+    undated: 3,
+  })
   const items = section(body, "tasks").items as unknown as { ref: string; why: string; who: string; for: string }[]
   expect(items.map((one) => [one.ref, one.why])).toEqual(
     expect.arrayContaining([
@@ -291,7 +300,9 @@ it("says what it read: the window, the sources with their accounts, and the coun
   const body = envelopeOf(await run("review", "agenda", "--json"))
   expect(body.item.scope).toEqual({
     from: body.item.since,
+    from_local: body.item.since_local,
     to: body.item.at,
+    to_local: body.item.at_local,
     sources: [
       { kind: "telegram", accounts: 1 },
       { kind: "mail", accounts: 1 },

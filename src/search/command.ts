@@ -1,6 +1,6 @@
 import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate, customizeSharedCommand } from "@wirecat/cli-base/commands"
-import { parseLucene } from "@wirecat/cli-base/query"
+import { parseLucene, timezoneOf } from "@wirecat/cli-base/query"
 import {
   environmentOf,
   heldPeriodLines,
@@ -14,7 +14,7 @@ import {
 } from "@wirecat/cli-core"
 import { hitText } from "@wirecat/cli-core/mail"
 import { type Command, InvalidArgumentError } from "commander"
-import { answers, readsText, shortenedBy, withStore } from "../answer.js"
+import { answers, readsText, shortenedBy, shownTime, withStore } from "../answer.js"
 import { APP } from "../app.js"
 import { whoRuns } from "../author.js"
 import { SHELL_OVERRIDES } from "../contract-overrides.js"
@@ -306,7 +306,7 @@ For an agent: read with --compact, one line per hit with its reference. Never wr
           options.json,
           kindAnswer(kind, answer, options.limit, level, words.join(" ")),
           [
-            ...answer.items.map((item) => hitText(item, level)),
+            ...answer.items.map((item) => hitText(item, level, (at) => shownTime(at, timezoneOf(options.timezone)))),
             ...[shownOf(answer.items.length, 0, answer.total)].filter((line) => line !== undefined),
           ].join("\n"),
         )

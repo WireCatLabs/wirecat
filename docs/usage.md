@@ -253,6 +253,12 @@ each item in the list. Dotted paths traverse nested objects and arrays. Use
 pagination, coverage, next steps, missing data and execution metadata remain. Field selection
 reduces printed output, not the work scanned.
 
+Times are stored in UTC and a JSON answer keeps them so, ending in `Z`. Beside each one is the same moment in your
+time zone with its offset, under the same name with `_local` added (`timestamp_local`), and `meta.timezone` names that
+zone: the computer's, or the one `--timezone` gives where a command takes it. Take the day from the `_local` field: a
+message sent at 00:30 in Madrid is 23:30 the day before in UTC. Text answers show the local time with its offset,
+`2026-01-15 00:30 +01:00`.
+
 Where a search answer keeps its references:
 
 | Command | Reference of each result |

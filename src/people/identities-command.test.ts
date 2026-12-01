@@ -119,7 +119,7 @@ describe("an agent's people link on strong evidence (NEED-2649)", () => {
     const plain = ({ identities, merges, matches, ...person }: typeof before) => ({
       ...person,
       identities: identities.map(
-        ({ method: _m, linked_by: _b, linked_at: _a, ...one }: { [key: string]: unknown }) => one,
+        ({ method: _m, linked_by: _b, linked_at: _a, linked_at_local: _l, ...one }: { [key: string]: unknown }) => one,
       ),
       merges,
       matches,

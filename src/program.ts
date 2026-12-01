@@ -25,7 +25,7 @@ import {
 import { Command } from "commander"
 import { actionsCommand } from "./actions/command.js"
 import { agentsCommand } from "./agents/command.js"
-import { answers, itemAnswer, trackAnswers, withStore } from "./answer.js"
+import { answers, itemAnswer, trackAnswers, withLocalFields, withStore } from "./answer.js"
 import { askCommand } from "./answers/command.js"
 import { APP } from "./app.js"
 import { botsCommand } from "./bots/command.js"
@@ -586,6 +586,9 @@ const OWN_ENTITIES = entityFields({
   payment_allocation: ["payment", "invoice", "amount", "currency", "created_at"],
 })
 
+/** The same with `<field>_local` beside each time field, as `--json` prints it. */
+export const ANSWER_FIELDS = withLocalFields(OWN_ENTITIES)
+
 /**
  * The commands that keep to the run's account group (WC-ACCT-13): each reads only the group's accounts and its
  * references are checked, so under WCAT_GROUP_LOCK these run and every other command is refused. Add a command only
@@ -734,7 +737,7 @@ export const createProgram = ({
 } = {}): Command => {
   // Every reader of the run's group reads WCAT_GROUP, so the first word is that, said shorter (WC-ACCT-13).
   const env = group === undefined ? given : { ...given, WCAT_GROUP: group }
-  const fields = jsonFields(raw, OWN_ENTITIES)
+  const fields = jsonFields(raw, ANSWER_FIELDS)
   const { streams } = fields
   const program = new Command("wcat")
     .description("context about people across messengers, notes and mail")
@@ -904,7 +907,7 @@ export const createProgram = ({
   })
 
   addContractInfo(program, (value) => createRenderer({ format: "json", color: false, streams }).result(value), {
-    fields: OWN_ENTITIES,
+    fields: ANSWER_FIELDS,
     errors: { reasons: REASONS },
   })
   assertSharedContracts(program)

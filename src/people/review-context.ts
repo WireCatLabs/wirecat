@@ -5,6 +5,7 @@ import {
   type MessageStore,
   type PersonMerge,
 } from "@wirecat/cli-core"
+import { shownTime } from "../answer.js"
 import { crmViewingAll } from "../store/crm-viewer.js"
 import { groupScopeOf } from "../store/group.js"
 
@@ -126,7 +127,7 @@ export const sideLines = (side: Side): string[] => [
   `    ${side.person} ${side.display_name ?? side.name ?? ""}`.trimEnd(),
   `      ${side.identities.map(({ identity, name }) => (name ? `${identity} (${name})` : identity)).join(", ")}`,
   ...side.last.map(
-    (one) => `      ${one.at?.slice(0, 16).replace("T", " ")}  ${one.source} ${one.kind}: ${one.text ?? ""}`,
+    (one) => `      ${one.at ? shownTime(one.at) : undefined}  ${one.source} ${one.kind}: ${one.text ?? ""}`,
   ),
   ...(side.organizations.length ? [`      organizations: ${side.organizations.join(", ")}`] : []),
   ...(side.deals.length ? [`      deals: ${side.deals.join(", ")}`] : []),

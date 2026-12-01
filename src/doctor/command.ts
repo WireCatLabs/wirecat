@@ -19,6 +19,7 @@ import {
   withSqliteSidecars,
 } from "@wirecat/cli-core"
 import type { Command } from "commander"
+import { shownTime } from "../answer.js"
 import { APP } from "../app.js"
 import { inspectConfig } from "../config.js"
 import { autoState, lastAutoRun, UNIT } from "../run/auto.js"
@@ -107,7 +108,10 @@ export const diagnose = async (env: NodeJS.ProcessEnv, program: Command, { deep 
   if (missing.length > 0)
     problems.push({ what: `the timer runs a program that is gone: ${missing.join(", ")}`, fix: "wcat jobs start" })
   if (failing)
-    problems.push({ what: `the timer has failed ${failing.runs} runs since ${failing.since}`, fix: "wcat jobs status" })
+    problems.push({
+      what: `the timer has failed ${failing.runs} runs since ${shownTime(failing.since)}`,
+      fix: "wcat jobs status",
+    })
 
   const skills = SKILL_TARGETS.map((target) => {
     const path = skillPath(target, APP.appName, env)

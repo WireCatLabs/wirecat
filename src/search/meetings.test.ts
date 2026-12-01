@@ -107,6 +107,7 @@ it("finds meetings of every meeting account, personal and work, with --only meet
     account: work.account,
     title: expect.any(String),
     timestamp: "2026-10-05T12:00:00.000Z",
+    timestamp_local: expect.stringMatching(/^2026-10-0[56]T\d{2}:00:00\.000[+-]\d{2}:\d{2}$/),
     excerpt: "Harbourlight budget for the quarter",
     offset_ms: expect.any(Number),
     scope: "transcript",

@@ -16,7 +16,7 @@ import {
   withQuery,
 } from "@wirecat/cli-core"
 import type { Command } from "commander"
-import { answers, itemAnswer, listAnswer, withStore } from "../answer.js"
+import { answers, itemAnswer, listAnswer, shownDay, withStore } from "../answer.js"
 import { byOption } from "../author.js"
 import { oneOf, positive } from "../options.js"
 import { withOwner } from "../people/owner.js"
@@ -171,7 +171,7 @@ export const botsCommand = (program: Command, streams: Streams, env: NodeJS.Proc
           ...row.identities.map(({ identity, name }) => `  ${identity}${name ? `  ${name}` : ""}`),
           ...row.moves.map(
             ({ identity, from, to, author, at }) =>
-              `  moved ${identity}: ${from ?? "none"} → ${to ?? "none"} by ${author}, ${at.slice(0, 10)}`,
+              `  moved ${identity}: ${from ?? "none"} → ${to ?? "none"} by ${author}, ${shownDay(at)}`,
           ),
         ].join("\n"),
       )

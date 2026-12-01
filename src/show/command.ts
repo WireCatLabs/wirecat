@@ -12,7 +12,7 @@ import {
   type RefSummary,
 } from "@wirecat/cli-core"
 import type { Command } from "commander"
-import { answers, shortenedBy, wholeList, withStore } from "../answer.js"
+import { answers, shortenedBy, shownTime, wholeList, withStore } from "../answer.js"
 import { profileFor } from "../knowledge/messenger-sync.js"
 import { grantedLevel } from "../mcp/granted.js"
 import { between } from "../options.js"
@@ -244,7 +244,7 @@ const wholeSteps = (items: readonly Shown[]): NextStep[] =>
       : [],
   )
 
-const minute = (at: string | null) => (at === null ? null : at.slice(0, 16).replace("T", " "))
+const minute = (at: string | null) => (at === null ? null : shownTime(at))
 
 const blockOf = (one: Shown): string =>
   [

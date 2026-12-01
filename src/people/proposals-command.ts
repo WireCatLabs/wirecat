@@ -11,7 +11,7 @@ import {
   type Refusal,
 } from "@wirecat/cli-core"
 import type { Command } from "commander"
-import { answers, itemAnswer, listAnswer, shortenedBy, withStore } from "../answer.js"
+import { answers, itemAnswer, listAnswer, shortenedBy, shownDay, withStore } from "../answer.js"
 import { byOption } from "../author.js"
 import { oneOf, positive } from "../options.js"
 import { decidedText, decisionOf } from "../review/review.js"
@@ -120,7 +120,7 @@ export const peopleProposalCommands = (
           options.json,
           listAnswer("people review", { items, limit, has_more: merged.hasMore }),
           items
-            .map((item) => `${item.id}  ${item.from} into ${item.person} by ${item.by}, ${item.at.slice(0, 10)}`)
+            .map((item) => `${item.id}  ${item.from} into ${item.person} by ${item.by}, ${shownDay(item.at)}`)
             .concat(items.length ? [`undo one: wcat people unmerge <merge>`] : [])
             .join("\n") || "no merge an agent made is in place",
         )

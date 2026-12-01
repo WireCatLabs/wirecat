@@ -1,5 +1,6 @@
 import type { MessageStore, ProposalFilter } from "@wirecat/cli-core"
 import { mailTurn, markItem, marksOf, OWED_DAYS } from "@wirecat/cli-core/mail"
+import { shownTime } from "../answer.js"
 import { scopedAccounts } from "../store/group.js"
 import { reviewOf } from "../store/guard.js"
 
@@ -89,7 +90,7 @@ export const kindsText = (kinds: Record<string, number>) =>
 export const atLeast = (count: number, complete: boolean) => `${count}${complete ? "" : "+"}`
 
 export const reviewStatusText = (status: ReviewStatus): string => {
-  const since = status.since.slice(0, 16).replace("T", " ")
+  const since = shownTime(status.since)
   if (status.quiet) return `nothing came in, nothing was proposed and nothing waits since ${since}`
   return [
     `since ${since}`,

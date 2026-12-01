@@ -11,7 +11,7 @@ import {
   parseMergeId,
 } from "@wirecat/cli-core"
 import type { Command } from "commander"
-import { answers, itemAnswer, withStore } from "../answer.js"
+import { answers, itemAnswer, shownDay, withStore } from "../answer.js"
 import { byOption, reasonOption, UNATTENDED, whoRuns } from "../author.js"
 import { agentMergesApply } from "../config.js"
 import { deleteCommand } from "./delete-command.js"
@@ -78,7 +78,7 @@ export const identitiesCommands = (people: Command, program: Command, streams: S
           ...shown.identities.map(({ identity, name }) => `  ${identity}${name ? `  ${name}` : ""}`),
           ...shown.merges.map(
             ({ id, from, method, by, at }) =>
-              `  merged: ${id} (person:${from}) by ${by} via ${method}, ${at.slice(0, 10)}`,
+              `  merged: ${id} (person:${from}) by ${by} via ${method}, ${shownDay(at)}`,
           ),
           ...shown.matches.map((match) => `  match ${match.id}: ${summaryOf(match)}`),
         ].join("\n"),
