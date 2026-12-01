@@ -3392,7 +3392,7 @@
         "search",
         "people"
       ],
-      "summary": "people by name across every account",
+      "summary": "people by name or e-mail address across every account",
       "effects": {
         "remote": "none",
         "local": "read"

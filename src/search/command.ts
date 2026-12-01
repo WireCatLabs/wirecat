@@ -371,7 +371,7 @@ For an agent: read with --compact, one line per hit with its reference. Never wr
       "people whose name, username or alias holds every word, or who have the one e-mail address given, in every " +
         "account unless --source narrows it; each with its person:<id> for --contact and its identities",
     )
-    .summary("people by name across every account")
+    .summary("people by name or e-mail address across every account")
     .argument(
       "<name...>",
       "parts of the name, username or alias, or one e-mail address; case and accents do not matter",

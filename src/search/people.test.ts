@@ -101,4 +101,12 @@ it("finds a person a records import made by their e-mail address, in any letter 
     ])
   }
   expect((await run("search", "people", "nobody@acme-test.org")).items).toEqual([])
+  const scoped = await run("search", "people", "marta@acme-test.org", "--source", "import:linkedin")
+  expect(scoped.items).toEqual([
+    expect.objectContaining({
+      name: "Marta Quilez",
+      identities: [expect.objectContaining({ provider: "import", account: "linkedin", id: "linkedin/contact/c-1" })],
+    }),
+  ])
+  expect((await run("search", "people", "marta@acme-test.org", "--source", "telegram:1")).items).toEqual([])
 })

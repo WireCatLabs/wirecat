@@ -50,6 +50,9 @@ const scopeOf = async (store: MessageStore, env: NodeJS.ProcessEnv, source: stri
   return held
 }
 
+/** cli-core's escaping of an account in its contacts' ids (`crmIdentityId`). */
+const idPart = (value: string) => value.replaceAll("%", "%25").replaceAll("/", "%2F")
+
 const ADDRESS = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export const searchPeople = async (
@@ -69,15 +72,9 @@ export const searchPeople = async (
   for (const key of accounts) {
     for (const contact of (await store.people.people(key.provider, { account: key.account })).all()) {
       const alias = contact.alias ?? null
-      if (byAddress?.identities.some((one) => one.provider === key.provider && one.id === contact.id)) {
-        const ref = `person:${byAddress.uid}`
-        const hit = hits.get(ref) ?? { ref, name: byAddress.name, identities: [], aliases: [], ties: [] }
-        hit.identities.push({ ...key, id: contact.id, name: contact.name, username: contact.username, alias })
-        hits.set(ref, hit)
-        continue
-      }
       const text = fold([contact.name, contact.username, alias].filter(Boolean).join(" "))
-      if (!wanted.every((word) => text.includes(word))) continue
+      const addressee = byAddress?.identities.some((one) => one.provider === key.provider && one.id === contact.id)
+      if (!addressee && !wanted.every((word) => text.includes(word))) continue
       const identityKey = `${key.provider}\u0000${contact.id}`
       if (!record.has(identityKey))
         record.set(identityKey, await store.people.personOf({ provider: key.provider, id: contact.id }))
@@ -98,16 +95,24 @@ export const searchPeople = async (
       hits.set(ref, hit)
     }
   }
-  // An address names one person. With no --source and no group every account is in scope, so they count even when
-  // no account lists them as its contact.
-  if (byAddress && source === undefined && groupOf(env) === undefined && !hits.has(`person:${byAddress.uid}`))
-    hits.set(`person:${byAddress.uid}`, {
-      ref: `person:${byAddress.uid}`,
-      name: byAddress.name,
-      identities: [],
-      aliases: [],
-      ties: [],
-    })
+  if (byAddress && !hits.has(`person:${byAddress.uid}`)) {
+    // An import's or a CRM's contact is `<account>/contact/<id>` under its provider, and no account lists it as seen
+    // before cli-core lists an account's own contacts; the id says whose it is.
+    const identities = byAddress.identities.flatMap((one) =>
+      accounts
+        .filter((key) => key.provider === one.provider && one.id.startsWith(`${idPart(key.account)}/`))
+        .map((key) => ({ ...key, id: one.id, name: one.name, username: one.username, alias: null })),
+    )
+    // With no --source and no group every account is in scope, so the address counts even where no account lists it.
+    if (identities.length > 0 || (source === undefined && groupOf(env) === undefined))
+      hits.set(`person:${byAddress.uid}`, {
+        ref: `person:${byAddress.uid}`,
+        name: byAddress.name,
+        identities,
+        aliases: [],
+        ties: [],
+      })
+  }
   // A person added by name alone has no identity in any account, so no account above lists them; they are the owner's.
   // `--source` names accounts, which such a person is in none of.
   for (const { person, name } of source === undefined ? await store.tasks.taskPeople({ limit: 5000 }) : []) {
