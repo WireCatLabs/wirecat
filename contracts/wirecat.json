@@ -647,6 +647,18 @@
     {
       "path": [
         "organizations",
+        "update"
+      ],
+      "summary": "mark an organization as your own company, or not",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "organizations.update"
+    },
+    {
+      "path": [
+        "organizations",
         "delete"
       ],
       "summary": "delete an organization and what wcat knows of it alone; only you",
@@ -4151,6 +4163,8 @@
         "name",
         "scope",
         "sector",
+        "own",
+        "own_by",
         "created_at"
       ]
     },

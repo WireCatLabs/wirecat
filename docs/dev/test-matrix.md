@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**1506 ✅ · 2 ⛔ · 0 ❌** — 320 commands, 1188 options.
+**1511 ✅ · 2 ⛔ · 0 ❌** — 321 commands, 1192 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -284,6 +284,11 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `organizations add` | `--json` | ✅ |  |
 | `organizations rename` |  | ✅ |  |
 | `organizations rename` | `--json` | ✅ |  |
+| `organizations update` |  | ✅ |  |
+| `organizations update` | `--own` | ✅ |  |
+| `organizations update` | `--json` | ✅ |  |
+| `organizations update` | `--as-owner` | ✅ |  |
+| `organizations update` | `--from-app` | ✅ |  |
 | `organizations delete` |  | ✅ |  |
 | `organizations delete` | `--yes` | ✅ |  |
 | `organizations delete` | `--as-owner` | ✅ |  |

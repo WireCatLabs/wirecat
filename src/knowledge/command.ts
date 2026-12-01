@@ -1,7 +1,7 @@
 import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import type { QueryRegistry } from "@wirecat/cli-base/query"
-import { timezoneOf } from "@wirecat/cli-base/query"
+import { parseLucene, timezoneOf } from "@wirecat/cli-base/query"
 import {
   type AccountKey,
   answerEntity,
@@ -112,6 +112,8 @@ const pendingLink = async (store: MessageStore, id: string) => {
   }
 }
 
+const OWN = ["on", "off"] as const
+
 const ENGAGEMENT_HELP =
   "a person on a project: how much you deal with them yourself, not how active they are: none, low, medium or high"
 
@@ -159,6 +161,40 @@ export const knowledgeCommands = (program: Command, streams: Streams, env: NodeJ
         store.knowledge.updateOrganization(`organization:${reference.replace(/^organization:/, "")}`, { name }),
       ),
     )
+  byOption(
+    annotate(organizations.command("update"), { effects: LOCAL_WRITE })
+      .description(
+        "say whether an organization is one of your own companies; a CRM's word never undoes yours. Only you say it: " +
+          "an agent's terminal asks with --as-owner",
+      )
+      .summary("mark an organization as your own company, or not")
+      .argument("<organization>", "its id or organization:<id>")
+      .requiredOption("--own <on|off>", "on: one of your own companies; off: not, whatever a CRM says", oneOf(OWN))
+      .option("--json", "print JSON; --json=id,title keeps only those fields"),
+  ).action(
+    async (
+      reference: string,
+      options: { own: (typeof OWN)[number]; asOwner?: boolean; json?: boolean },
+      command: Command,
+    ) => {
+      const ref = `organization:${reference.replace(/^organization:/, "")}`
+      const who = await whoRuns(command, env, {
+        asOwner: options.asOwner,
+        question: `mark ${ref} as ${options.own === "on" ? "" : "not "}one of your own companies?`,
+      })
+      if (who !== "owner")
+        throw new CliError(
+          "permission_error",
+          "only the owner says which companies are his own; an agent proposes it to him instead",
+          { reason: "proposal.owner-only" },
+        )
+      return owned(options, async (store) => {
+        const { ref: marked } = await store.knowledge.setOwnOrganization(ref, options.own === "on")
+        const [found] = await store.knowledge.organizations(parseLucene(`id:${marked.slice("organization:".length)}`))
+        return found
+      })
+    },
+  )
   organizationDeleteCommand(organizations, program, streams, env)
   annotate(organizations.command("show"), { effects: LOCAL_READ })
     .description("one organization by its id or organization:<id>, without its relationships, notes and tags")
@@ -176,7 +212,8 @@ export const knowledgeCommands = (program: Command, streams: Streams, env: NodeJ
     )
   withQuery(annotate(organizations.command("list"), { effects: LOCAL_READ }), ORGANIZATIONS_LIST_QUERY)
     .description(
-      "your organizations; category:client, supplier, partner or employer keeps those its relationships make so",
+      "your organizations, each saying whether it is one of your own companies (own:true keeps those); " +
+        "category:client, supplier, partner or employer keeps those its relationships make so",
     )
     .summary("your organizations")
     .option("--json", "print JSON; --json=id,title keeps only those fields")
