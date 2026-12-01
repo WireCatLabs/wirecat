@@ -1,14 +1,19 @@
-import { open, readdir, readFile, stat } from "node:fs/promises"
-import { basename, join, resolve } from "node:path"
+import { open, readFile, stat } from "node:fs/promises"
+import { basename, resolve } from "node:path"
 import { text as streamText } from "node:stream/consumers"
 import { CliError } from "@wirecat/cli-base"
 import {
+  type DateOrder,
+  detectExport,
   type EnvelopeOptions,
   type EnvelopeSource,
+  type ExportFile,
+  type ExportKind,
   envelopeOfCsv,
   envelopeOfFolder,
   envelopeOfJsonRows,
   envelopeOfText,
+  type ImportIssue,
   type IngestError,
   type IngestReceipt,
   type IngestVcardOptions,
@@ -22,17 +27,37 @@ import {
   TABLE_RECORD_TYPES,
   type TableEnvelope,
   TableError,
-  type TableFile,
   type TablePlace,
   type VcardIssue,
 } from "@wirecat/cli-core"
+import {
+  EXPORT_KINDS,
+  exportFileOf,
+  importExport,
+  kindFilesOf,
+  type NativeKind,
+  oneTextOf,
+  stdinFileOf,
+  topFilesOf,
+} from "./exports.js"
 import { sourceOf } from "./mapping.js"
 
-/** `vcard` holds the converter's notices, each `card` counted from 1; a table's refusal names its place. */
+/**
+ * `vcard` holds the converter's notices, each `card` counted from 1; `export` an export reader's, by file and line;
+ * a table's refusal names its place. `timeZone` is the zone a WhatsApp chat's times were read in.
+ */
 export type Receipt = Omit<IngestReceipt, "errors"> & {
   errors: (IngestError & { place?: TablePlace })[]
   vcard?: VcardIssue[]
+  export?: ImportIssue[]
+  timeZone?: string
 }
+
+/** What `--format` names: an export of another app, a folder or sheet of tables, or a records envelope. */
+export const FORMATS = [...EXPORT_KINDS, "tables", "envelope"] as const
+export type Format = (typeof FORMATS)[number]
+
+const isExportKind = (format: string | undefined): format is ExportKind => EXPORT_KINDS.includes(format as ExportKind)
 
 /** A sheet's line (the header is 1) and column, beside each pointer of a receipt read from CSV. */
 type Placed = { pointer: string; place?: TablePlace }
@@ -127,64 +152,114 @@ const isFolder = async (path: string) => {
 
 const TABLE_FILE = /\.(csv|json)$/i
 
-/** A folder's own files, by name; any other extension is passed without its text, so the import refuses it by name. */
-const folderFiles = async (folder: string): Promise<TableFile[]> => {
-  const read = async <T>(path: string, work: () => Promise<T>) => {
-    try {
-      return await work()
-    } catch {
-      throw new CliError("validation_error", `the records file ${path} cannot be read`, {
-        reason: "records.file-unreadable",
-        path,
-      })
-    }
-  }
-  const names = (await read(folder, () => readdir(folder, { withFileTypes: true })))
-    .filter((entry) => (entry.isFile() || entry.isSymbolicLink()) && !entry.name.startsWith("."))
-    .map((entry) => entry.name)
-    .sort()
-  return Promise.all(
-    names.map(async (name) => {
-      const path = join(folder, name)
-      return { name, text: TABLE_FILE.test(name) ? await read(path, () => readFile(path, "utf8")) : "" }
-    }),
-  )
-}
-
 /** A table read as an envelope of the source it is given; `batch` names it in the batch id. */
 type Table = { batch: string; read: (source: EnvelopeSource, options?: EnvelopeOptions) => TableEnvelope }
 
-/** What a path holds, decided in one place: W1b's export formats are read here too. */
+/** What a path holds, decided in one place. */
 type Input =
+  | { kind: "export"; format: NativeKind; files: ExportFile[] }
   | { kind: "table"; table: Table }
   | { kind: "vcard"; text: string }
   | { kind: "lines"; header: Record<string, unknown>; lines: AsyncIterable<string> }
   | { kind: "envelope"; envelope: ReturnType<typeof envelopeOfText> }
 
+/** A single file read to tell whether it is an export; JSON and JSONL are never read whole for it. */
+const SNIFFED = /\.(zip|csv|vcf|ics|txt)$/i
+/** A file of these that is no export is refused; a `.txt` may still hold an envelope, a `.csv` a table. */
+const EXPORT_ONLY = /\.(zip|vcf|ics)$/i
+
+/** Whether the file starts as JSON does: an envelope or rows, read on their own path, never whole to tell. */
+const startsAsJson = async (path: string) => {
+  try {
+    const handle = await open(path)
+    try {
+      const { buffer, bytesRead } = await handle.read({ buffer: Buffer.alloc(256) })
+      return /^\uFEFF?\s*[[{]/.test(buffer.subarray(0, bytesRead).toString("utf8"))
+    } finally {
+      await handle.close()
+    }
+  } catch {
+    return false
+  }
+}
+
+const TABLE_HINT = `a table holds one type: --type ${TABLE_RECORD_TYPES.join("|")}`
+const FORMAT_HINT = `an export of another app: --format ${EXPORT_KINDS.join("|")}, or envelope`
+
+/** A detected or named export: a vCard keeps its own path; the others go to their reader. */
+const exportInput = (format: ExportKind, files: ExportFile[]): Input =>
+  format === "vcard"
+    ? { kind: "vcard", text: oneTextOf(files, "a vCard address book").text }
+    : { kind: "export", format, files }
+
+const tableOfFolder = (folder: string, files: ExportFile[]): Input => {
+  const tables = files.map(({ name, text }) => ({ name, text: TABLE_FILE.test(name) ? (text ?? "") : "" }))
+  const table: Table = {
+    batch: basename(resolve(folder)),
+    read: (source, options) => envelopeOfFolder(tables, { source, ...(options ? { options } : {}) }),
+  }
+  return { kind: "table", table }
+}
+
 /**
- * A folder of sheets and JSON rows, each typed by its name; one file of `--type`, a JSON array read as rows and
- * anything else as a CSV sheet; else by the first line that is not blank: a vCard, a JSONL header that streams, or a
- * JSON envelope read whole.
+ * `--format` first. A folder, a zip or a `.csv`, `.vcf`, `.ics` or `.txt` file is an export of another app when cli-core
+ * tells one by its files' names and shape; else a folder of sheets and JSON rows, each typed by its name. Then one file
+ * of `--type`, a JSON array read as rows and anything else as a CSV sheet; else by the first line that is not blank: a
+ * vCard, a JSONL header that streams, or a JSON envelope read whole.
  */
-const inputOf = async (file: string, stdin: NodeJS.ReadableStream, type: string | undefined): Promise<Input> => {
-  if (file !== "-" && (await isFolder(file))) {
+const inputOf = async (
+  file: string,
+  stdin: NodeJS.ReadableStream,
+  type: string | undefined,
+  format: Format | undefined,
+): Promise<Input> => {
+  if (type !== undefined && format !== undefined && format !== "tables")
+    throw new CliError("validation_error", "--type is for a table: leave it out, or use --format tables", {
+      param: "--type",
+    })
+  const folder = file !== "-" && (await isFolder(file))
+  if (isExportKind(format)) {
+    if (file === "-") return exportInput(format, [await stdinFileOf(stdin, format)])
+    return exportInput(
+      format,
+      folder ? await kindFilesOf(file, format) : [await exportFileOf(file, basename(file), true)],
+    )
+  }
+  if (folder) {
+    if (format === "envelope")
+      throw new CliError("validation_error", "a records envelope is one file, not a folder", { param: "--format" })
     if (type !== undefined)
       throw new CliError("validation_error", "--type is for one file; a folder's files are typed by their names", {
         param: "--type",
       })
-    const files = await folderFiles(file)
-    const table: Table = {
-      batch: basename(resolve(file)),
-      read: (source, options) => envelopeOfFolder(files, { source, ...(options ? { options } : {}) }),
-    }
-    return { kind: "table", table }
+    const top = await topFilesOf(file)
+    const kind = format === undefined ? detectExport(top) : undefined
+    if (kind === undefined) return tableOfFolder(file, top)
+    // LinkedIn's archive holds messages.csv, a table's name too; a calendar or chat beside tables is no export.
+    if (kind !== "linkedin" && top.length > 1 && top.some(({ name }) => TABLE_FILE.test(name)))
+      throw new CliError(
+        "validation_error",
+        `${file} holds tables and ${kind === "ics" ? "a calendar" : "a chat"}: import each on its own, or name the ` +
+          "folder's kind with --format",
+        { param: "--format", path: file },
+      )
+    return exportInput(kind, kind === "vcard" || kind === "google-contacts" ? top : await kindFilesOf(file, kind))
   }
-  const name = file.toLowerCase()
-  if (type !== undefined || name.endsWith(".csv")) {
-    if (!type || !TABLE_RECORD_TYPES.includes(type))
-      throw new CliError("validation_error", `a table holds one type: --type ${TABLE_RECORD_TYPES.join("|")}`, {
-        param: "--type",
+  if (format === undefined && type === undefined && file !== "-" && SNIFFED.test(file) && !(await startsAsJson(file))) {
+    const one = await exportFileOf(file, basename(file))
+    const kind = detectExport([one])
+    if (kind !== undefined) return exportInput(kind, [one])
+    if (EXPORT_ONLY.test(file))
+      throw new CliError("validation_error", `${file} is no export wcat knows; name it with ${FORMAT_HINT}`, {
+        param: "--format",
+        path: file,
       })
+  }
+  if (format === "tables" && type === undefined) throw new CliError("validation_error", TABLE_HINT, { param: "--type" })
+  const name = file.toLowerCase()
+  if (type !== undefined || (format !== "envelope" && name.endsWith(".csv"))) {
+    if (!type || !TABLE_RECORD_TYPES.includes(type))
+      throw new CliError("validation_error", `${TABLE_HINT}; ${FORMAT_HINT}`, { param: "--type" })
     const text = await sheetText(file, stdin)
     const rows = name.endsWith(".json") || (!name.endsWith(".csv") && isJsonRows(text))
     const table: Table = {
@@ -211,7 +286,7 @@ const inputOf = async (file: string, stdin: NodeJS.ReadableStream, type: string 
   }
   if (next.done) return { kind: "envelope", envelope: envelopeOfText(before.join("\n")) }
   const first = next.value.replace(BOM, "")
-  if (isVcard(first)) return { kind: "vcard", text: await whole(first) }
+  if (format !== "envelope" && isVcard(first)) return { kind: "vcard", text: await whole(first) }
   if (isJsonRows(first)) {
     await iterator.return?.()
     throw new CliError("validation_error", `JSON rows hold one type: --type ${TABLE_RECORD_TYPES.join("|")}`, {
@@ -232,10 +307,48 @@ const inputOf = async (file: string, stdin: NodeJS.ReadableStream, type: string 
   return { kind: "lines", header, lines: lines() }
 }
 
+const DATE_ORDERS: readonly DateOrder[] = ["dmy", "mdy"]
+
+const isTimeZone = (zone: string) => {
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: zone })
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** Options a WhatsApp chat takes, refused before anything is read when their value is wrong. */
+const chatOptions = ({ me, dateOrder, timeZone }: { me?: string; dateOrder?: string; timeZone?: string }) => {
+  if (dateOrder !== undefined && !DATE_ORDERS.includes(dateOrder as DateOrder))
+    throw new CliError("validation_error", "--date-order is dmy (day first) or mdy (month first)", {
+      param: "--date-order",
+    })
+  if (timeZone !== undefined && !isTimeZone(timeZone))
+    throw new CliError(
+      "validation_error",
+      `${timeZone} is not a time zone: --timezone takes one such as Europe/Madrid`,
+      {
+        param: "--timezone",
+      },
+    )
+  return {
+    ...(me === undefined ? {} : { me }),
+    ...(dateOrder === undefined ? {} : { dateOrder: dateOrder as DateOrder }),
+    ...(timeZone === undefined ? {} : { timeZone }),
+  }
+}
+
+/** A refused option closes a streaming file first, so it is not left open until it is collected. */
+const refuse = async (input: Input, message: string, param: string): Promise<never> => {
+  if (input.kind === "lines") for await (const _ of input.lines) break
+  throw new CliError("validation_error", message, { param })
+}
+
 /**
- * Imports a records file, a folder of tables or stdin. JSONL streams, a record at a time, so a file of any length fits
- * in memory; a JSON envelope, a table and a vCard address book are read whole, as one envelope each. `onIssue` hears
- * every refusal as it happens, also those past the receipt's capped lists.
+ * Imports a records file, a folder of tables, an export of another app or stdin. JSONL streams, a record at a time, so
+ * a file of any length fits in memory; a JSON envelope, a table, a vCard address book and an export are read whole, as
+ * one envelope each. `onIssue` hears every refusal as it happens, also those past the receipt's capped lists.
  */
 export const importRecords = async (
   store: MessageStore,
@@ -247,19 +360,53 @@ export const importRecords = async (
     onIssue,
     region,
     type,
+    format,
+    me,
+    dateOrder,
+    timeZone,
   }: {
     file: string
     stdin: NodeJS.ReadableStream
     account: string
     dryRun: boolean
     onIssue: (issue: IngestError) => void
-    /** A vCard's or a table's country for numbers without `+`, in any case. */
+    /** A vCard's, a Google Contacts CSV's, a WhatsApp chat's or a table's country for numbers without `+`. */
     region?: string
     /** The one type a table file holds: a `.csv` file and JSON rows need it; a folder names it by its files. */
     type?: string
+    /** What the path holds, instead of telling it from its files. */
+    format?: Format
+    /** A WhatsApp chat's owner as the export names them, its day and month order and the zone of its times. */
+    me?: string
+    dateOrder?: string
+    timeZone?: string
   },
 ): Promise<Receipt> => {
-  const input = await inputOf(file, stdin, type)
+  const chat = chatOptions({
+    ...(me === undefined ? {} : { me }),
+    ...(dateOrder === undefined ? {} : { dateOrder }),
+    ...(timeZone === undefined ? {} : { timeZone }),
+  })
+  const input = await inputOf(file, stdin, type, format)
+  const isChat = input.kind === "export" && input.format === "whatsapp"
+  const given = Object.keys(chat)[0]
+  if (!isChat && given !== undefined) {
+    const flag = { me: "--me", dateOrder: "--date-order", timeZone: "--timezone" }[given as keyof typeof chat]
+    await refuse(input, `${flag} is for a WhatsApp chat`, flag)
+  }
+  if (input.kind === "export") {
+    if (region !== undefined && (input.format === "linkedin" || input.format === "ics"))
+      await refuse(input, `--region is not for ${input.format}: its people are found by their addresses`, "--region")
+    const receipt = await importExport(store, input.format, input.files, {
+      account,
+      dryRun,
+      onIssue,
+      ...(region === undefined ? {} : { region: regionOf(region) }),
+      ...chat,
+    })
+    refuseRegion(receipt)
+    return receipt
+  }
   if (input.kind === "table") return importTable(store, { table: input.table, account, dryRun, onIssue, region })
   if (input.kind === "vcard") {
     const { vcard, ...receipt } = await ingestVcard(store, input.text, {
@@ -272,14 +419,12 @@ export const importRecords = async (
     refuseRegion(receipt)
     return { ...receipt, vcard: vcard.map((one) => ({ ...one, card: one.card + 1 })) }
   }
-  if (region !== undefined) {
-    if (input.kind === "lines") for await (const _ of input.lines) break
-    throw new CliError(
-      "validation_error",
-      "--region is for a vCard file or a table; an envelope names options.phone_region",
-      { param: "--region" },
+  if (region !== undefined)
+    await refuse(
+      input,
+      "--region is for a vCard file, an export or a table; an envelope names options.phone_region",
+      "--region",
     )
-  }
   if (input.kind === "lines")
     return ingestLines(store, input.lines, { account: accountIn(input.header, account), dryRun, onIssue })
   return ingest(store, input.envelope, { account: accountIn(input.envelope, account), dryRun, onIssue })

@@ -1,0 +1,262 @@
+import { mkdirSync, writeFileSync } from "node:fs"
+import { join } from "node:path"
+import { strToU8, zipSync } from "fflate"
+import { expect, it } from "vitest"
+import { businessStore, OWNER } from "../../test/business.js"
+
+const lines = (...rows: string[]) => `${rows.join("\n")}\n`
+
+const CONNECTIONS = lines(
+  "Notes:",
+  '"When exporting your connection data, you may notice that some of the email addresses are missing."',
+  "",
+  "First Name,Last Name,URL,Email Address,Company,Position,Connected On",
+  "Mira,Kovac,https://www.linkedin.com/in/mira-kovac-acme,mira@acme-test.org,Harbour Works,Senior Engineer,01 Dec 2026",
+)
+
+const MESSAGES = lines(
+  "CONVERSATION ID,CONVERSATION TITLE,FROM,SENDER PROFILE URL,TO,RECIPIENT PROFILE URLS,DATE,SUBJECT,CONTENT,FOLDER",
+  "2-YWJj,,Mira Kovac,https://www.linkedin.com/in/mira-kovac-acme,Noor Haddad," +
+    "https://www.linkedin.com/in/noor-haddad-acme,2026-11-20 09:00:00 UTC,Survey,Could we review the breakwater " +
+    "drawings on Friday?,INBOX",
+)
+
+const SHORT_CONNECTIONS = lines(
+  "Notes:",
+  '"From now on the export holds no addresses."',
+  "",
+  "First Name,Last Name,URL,Connected On",
+  "Mira,Kovac,https://www.linkedin.com/in/mira-kovac-acme,01 Dec 2026",
+)
+
+const GOOGLE = lines(
+  "First Name,Middle Name,Last Name,Organization Name,Organization Title,Notes,E-mail 1 - Label,E-mail 1 - Value," +
+    "Phone 1 - Label,Phone 1 - Value",
+  "Lena,,Ortiz,Harbour Works,Harbour Engineer,Prefers calls about the lighthouse,* Work,lena@acme-test.org,Mobile," +
+    "612 345 678",
+)
+
+const ICS = [
+  "BEGIN:VCALENDAR",
+  "VERSION:2.0",
+  "X-WR-CALNAME:Harbour work",
+  "BEGIN:VEVENT",
+  "UID:quay-review-1@acme-test.org",
+  "DTSTART:20261127T090000Z",
+  "DTEND:20261127T100000Z",
+  "SUMMARY:Quay design review",
+  "ORGANIZER;CN=Lena Ortiz:mailto:lena@acme-test.org",
+  "ATTENDEE;CN=Lena Ortiz:mailto:lena@acme-test.org",
+  "ATTENDEE;CN=Oskar Lund:mailto:oskar@acme-test.org",
+  "END:VEVENT",
+  "END:VCALENDAR",
+  "",
+].join("\r\n")
+
+const CHAT = lines(
+  "20/11/26, 09:00 - Messages and calls are end-to-end encrypted. Tap to learn more.",
+  "20/11/26, 09:01 - Noor Haddad: Did the breakwater survey come back?",
+  "20/11/26, 09:03 - Marco Silva: Yes, the pontoon section needs another pass",
+)
+
+const AMBIGUOUS_CHAT = lines(
+  "01/02/26, 09:01 - Noor Haddad: Morning",
+  "03/04/26, 09:03 - Marco Silva: The anchorage plan is ready",
+)
+
+it("imports a LinkedIn zip: the connection by name, the message by its words, and the same zip again unchanged", async () => {
+  const f = await businessStore("export-linkedin")
+  const zip = join(f.dir, "Basic_LinkedInDataExport.zip")
+  writeFileSync(
+    zip,
+    zipSync({
+      "Basic_LinkedInDataExport/Connections.csv": strToU8(CONNECTIONS),
+      "Basic_LinkedInDataExport/messages.csv": strToU8(MESSAGES),
+    }),
+  )
+  const account = ["--account", "import:linkedin"]
+
+  expect(await f.item(OWNER, "records", "check", zip, ...account)).toMatchObject({ dry_run: true, errors: [] })
+  expect(await f.items(OWNER, "records", "list", ...account)).toEqual([])
+  const imported = await f.item(OWNER, "records", "import", zip, ...account)
+  expect(imported).toMatchObject({ source: { provider: "import", account: "linkedin" }, errors: [] })
+  expect(imported.created).toBeGreaterThan(2)
+  expect(await f.item(OWNER, "records", "import", zip, ...account)).toMatchObject({
+    created: 0,
+    updated: 0,
+    unchanged: imported.created,
+  })
+
+  expect(await f.items(OWNER, "search", "people", "Mira Kovac")).toEqual([
+    expect.objectContaining({ name: "Mira Kovac" }),
+  ])
+  expect(await f.items(OWNER, "search", "all", "breakwater")).toEqual([
+    expect.objectContaining({ kind: "message", provider: "import", account: "linkedin" }),
+  ])
+})
+
+it("prints the reader's notices and a hint to keep LinkedIn's short Connections.csv in its own account", async () => {
+  const f = await businessStore("export-linkedin-short")
+  const folder = join(f.dir, "linkedin-2026-12-20")
+  mkdirSync(folder)
+  writeFileSync(join(folder, "Connections.csv"), SHORT_CONNECTIONS)
+  const { stdout } = await f.streamsOf(undefined, "records", "check", folder, "--account", "import:linkedin")
+  expect(stdout).toMatch(/^notice Connections\.csv: no Email Address, Company or Position/m)
+  expect(stdout).toMatch(/^hint: .*separate account, such as --account import:linkedin-2026-12$/m)
+})
+
+it("imports a Google Contacts CSV: the person by name, the note by its words, national numbers in --region", async () => {
+  const f = await businessStore("export-google")
+  const file = join(f.dir, "contacts.csv")
+  writeFileSync(file, GOOGLE)
+  const receipt = await f.item(OWNER, "records", "import", file, "--account", "import:google", "--region", "es")
+  expect(receipt).toMatchObject({ source: { provider: "import", account: "google" }, errors: [], export: [] })
+  expect(await f.items(OWNER, "search", "people", "Lena Ortiz")).toEqual([
+    expect.objectContaining({ name: "Lena Ortiz" }),
+  ])
+  expect(await f.items(OWNER, "search", "all", "lighthouse")).toEqual([expect.objectContaining({ kind: "document" })])
+  await expect(
+    f.run(OWNER, "records", "check", file, "--account", "import:google", "--region", "zz"),
+  ).rejects.toMatchObject({ details: { param: "--region" } })
+})
+
+it("imports an .ics meeting with its two attendees, found in the events list", async () => {
+  const f = await businessStore("export-ics")
+  const file = join(f.dir, "calendar.ics")
+  writeFileSync(file, ICS)
+  expect(await f.item(OWNER, "records", "import", file, "--account", "import:calendar")).toMatchObject({
+    created: 3,
+    errors: [],
+  })
+  const events = await f.items(OWNER, "events", "list", "starts_at>=2026-11-01")
+  expect(events).toEqual([expect.objectContaining({ title: "Quay design review" })])
+})
+
+it("imports a WhatsApp chat with --me, found by search, and names the zone its times were read in", async () => {
+  const f = await businessStore("export-whatsapp")
+  const file = join(f.dir, "WhatsApp Chat with Marco Silva.txt")
+  writeFileSync(file, CHAT)
+  const args = ["records", "import", file, "--account", "import:whatsapp", "--me", "Noor Haddad"]
+  const receipt = await f.item(OWNER, ...args, "--timezone", "Europe/Madrid")
+  expect(receipt).toMatchObject({ created: 3, errors: [], time_zone: "Europe/Madrid" })
+  expect(await f.items(OWNER, "search", "all", "pontoon")).toEqual([
+    expect.objectContaining({ kind: "message", provider: "import", account: "whatsapp" }),
+  ])
+
+  const { stdout } = await f.streamsOf(undefined, "records", "check", file, "--account", "import:whatsapp")
+  expect(stdout).toMatch(/^times read in /m)
+  expect(stdout).toMatch(/^notice WhatsApp Chat with Marco Silva\.txt: no --me was given/m)
+})
+
+it("refuses a WhatsApp chat whose dates cannot tell day from month, and takes it with --date-order", async () => {
+  const f = await businessStore("export-whatsapp-order")
+  const file = join(f.dir, "chat.txt")
+  writeFileSync(file, AMBIGUOUS_CHAT)
+  const account = ["--account", "import:whatsapp"]
+  await expect(f.run(OWNER, "records", "import", file, ...account)).rejects.toMatchObject({
+    code: "validation_error",
+    message: expect.stringContaining("pass --date-order dmy or mdy"),
+    details: { param: "--date-order" },
+  })
+  expect(await f.items(OWNER, "records", "list", ...account)).toEqual([])
+  expect(await f.item(OWNER, "records", "check", file, ...account, "--date-order", "mdy")).toMatchObject({
+    dry_run: true,
+    created: 4,
+  })
+  expect(await f.item(OWNER, "records", "import", file, ...account, "--date-order", "dmy")).toMatchObject({
+    created: 4,
+  })
+})
+
+it("reads a file as the kind --format names, from a path or stdin", async () => {
+  const f = await businessStore("export-format")
+  const file = join(f.dir, "chat.log")
+  writeFileSync(file, CHAT)
+  const account = ["--account", "import:whatsapp"]
+  expect(await f.item(OWNER, "records", "check", file, ...account)).toMatchObject({
+    created: 0,
+    errors: [expect.objectContaining({ code: "envelope.invalid" })],
+  })
+  process.exitCode = 0
+  expect(await f.item(OWNER, "records", "check", file, "--format", "whatsapp", ...account)).toMatchObject({
+    created: 4,
+  })
+  expect(await f.piped(ICS, "records", "import", "-", "--format", "ics", "--account", "import:calendar")).toMatchObject(
+    {
+      created: 3,
+    },
+  )
+  await expect(f.run(OWNER, "records", "check", file, "--format", "telegram", ...account)).rejects.toMatchObject({
+    details: { param: "--format" },
+  })
+})
+
+it("takes an export only into an import account, and its options only where they apply", async () => {
+  const f = await businessStore("export-account")
+  const file = join(f.dir, "calendar.ics")
+  writeFileSync(file, ICS)
+  for (const account of ["calendar", "gcal:work"])
+    await expect(f.run(OWNER, "records", "check", file, "--account", account)).rejects.toMatchObject({
+      message: expect.stringContaining("--account import:<name>"),
+      details: { param: "--account" },
+    })
+  await expect(f.run(OWNER, "records", "check", file)).rejects.toMatchObject({
+    message: expect.stringContaining("import:<name>"),
+  })
+  const account = ["--account", "import:calendar"]
+  await expect(f.run(OWNER, "records", "check", file, ...account, "--me", "Noor")).rejects.toMatchObject({
+    details: { param: "--me" },
+  })
+  await expect(f.run(OWNER, "records", "check", file, ...account, "--timezone", "Europe/Madrid")).rejects.toMatchObject(
+    { details: { param: "--timezone" } },
+  )
+  await expect(f.run(OWNER, "records", "check", file, ...account, "--region", "es")).rejects.toMatchObject({
+    details: { param: "--region" },
+  })
+  await expect(
+    f.run(OWNER, "records", "check", file, ...account, "--format", "whatsapp", "--timezone", "Mars/Olympus"),
+  ).rejects.toMatchObject({ details: { param: "--timezone" } })
+})
+
+it("reads a WhatsApp zip and then its unzipped folder as the same chat", async () => {
+  const f = await businessStore("export-whatsapp-zip")
+  const zip = join(f.dir, "WhatsApp Chat - Harbour crew.zip")
+  writeFileSync(zip, zipSync({ "_chat.txt": strToU8(CHAT) }))
+  const folder = join(f.dir, "WhatsApp Chat - Harbour crew")
+  mkdirSync(folder)
+  writeFileSync(join(folder, "_chat.txt"), CHAT)
+  writeFileSync(join(folder, "IMG-0001.jpg"), "\u0000")
+  const account = ["--account", "import:whatsapp", "--me", "Noor Haddad"]
+  expect(await f.item(OWNER, "records", "import", zip, ...account)).toMatchObject({ created: 3 })
+  expect(await f.item(OWNER, "records", "import", folder, ...account)).toMatchObject({
+    created: 0,
+    updated: 0,
+    unchanged: 3,
+  })
+  await expect(f.piped(CHAT, "records", "check", "-", "--format", "whatsapp", ...account)).rejects.toMatchObject({
+    details: { param: "path" },
+  })
+})
+
+it("keeps an envelope saved as .txt on the envelope path, and refuses a folder of tables with a calendar in it", async () => {
+  const f = await businessStore("export-not-export")
+  const envelope = join(f.dir, "records.txt")
+  const header = { schema_version: 1, source: { provider: "import", account: "crm", batch_id: "b1" } }
+  const person = {
+    key: "p-1",
+    type: "person",
+    external_id: "p-1",
+    operation: "upsert",
+    fields: { name: "Ana Ferreira" },
+  }
+  writeFileSync(envelope, lines(JSON.stringify(header), JSON.stringify(person)))
+  expect(await f.item(OWNER, "records", "check", envelope, "--account", "import:crm")).toMatchObject({ created: 1 })
+
+  const folder = join(f.dir, "crm-export")
+  mkdirSync(folder)
+  writeFileSync(join(folder, "people.csv"), lines("external_id,name", "p-1,Ana Ferreira"))
+  writeFileSync(join(folder, "calendar.ics"), ICS)
+  await expect(f.run(OWNER, "records", "check", folder, "--account", "import:crm")).rejects.toMatchObject({
+    details: { param: "--format" },
+  })
+})

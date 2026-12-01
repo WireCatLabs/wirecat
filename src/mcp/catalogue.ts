@@ -34,7 +34,9 @@ export const MCP_EXCLUSIONS = [
 /**
  * Commands whose input an agent hands over as stdin, never as a path: the argument that names the file is always `-`.
  */
-const RECORDS_INPUT = "the records envelope as JSON; with type, a CSV sheet or JSON rows as text; or vCard text"
+const RECORDS_INPUT =
+  "the records envelope as JSON; with type, a CSV sheet or JSON rows as text; vCard text; or, with format, a Google " +
+  "Contacts CSV or an .ics calendar as text"
 
 const STDIN_INPUT: Record<string, { argument: string; name: string; description: string; json?: true }> = {
   "meetings.actions.add": {
