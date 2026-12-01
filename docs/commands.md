@@ -6177,7 +6177,7 @@ wcat search memories <query> [options]
 
 ### `wcat search people`
 
-people whose name, username or alias holds every word, in every account unless --source narrows it; each with its person:<id> for --contact and its identities
+people whose name, username or alias holds every word, or who have the one e-mail address given, in every account unless --source narrows it; each with its person:<id> for --contact and its identities
 
 ```sh
 wcat search people <name> [options]
@@ -6185,7 +6185,7 @@ wcat search people <name> [options]
 
 | Argument | | What it is |
 |---|---|---|
-| `name` | required | parts of the name, username or alias; case and accents do not matter. |
+| `name` | required | parts of the name, username or alias, or one e-mail address; case and accents do not matter. |
 
 | Option | What it does |
 |---|---|

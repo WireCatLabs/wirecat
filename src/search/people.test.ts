@@ -1,4 +1,4 @@
-import { mkdtempSync } from "node:fs"
+import { mkdtempSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { captureStreams } from "@wirecat/cli-base"
@@ -87,4 +87,26 @@ it("narrows to the accounts --source names", async () => {
     { provider: "max", account: "2", id: "201", name: "Stefan E.", username: null, alias: null },
   ])
   expect((await run("search", "people", "harbour", "--source", "max")).items).toEqual([])
+})
+
+it("finds a person a records import made by their e-mail address, in any letter case", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "search-imported-"))
+  const file = join(dir, "people.csv")
+  writeFileSync(file, "external_id,name,email\nc-1,Marta Quilez,marta@acme-test.org\n")
+  await run("records", "import", file, "--type", "person", "--account", "import:linkedin")
+  for (const address of ["marta@acme-test.org", "Marta@Acme-Test.org"]) {
+    const answer = await run("search", "people", address)
+    expect(answer.items).toEqual([
+      expect.objectContaining({ ref: expect.stringMatching(/^person:/), name: "Marta Quilez" }),
+    ])
+  }
+  expect((await run("search", "people", "nobody@acme-test.org")).items).toEqual([])
+  const scoped = await run("search", "people", "marta@acme-test.org", "--source", "import:linkedin")
+  expect(scoped.items).toEqual([
+    expect.objectContaining({
+      name: "Marta Quilez",
+      identities: [expect.objectContaining({ provider: "import", account: "linkedin", id: "linkedin/contact/c-1" })],
+    }),
+  ])
+  expect((await run("search", "people", "marta@acme-test.org", "--source", "telegram:1")).items).toEqual([])
 })
