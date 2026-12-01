@@ -148,6 +148,48 @@ it("imports a WhatsApp chat with --me, found by search, and names the zone its t
   expect(stdout).toMatch(/^notice WhatsApp Chat with Marco Silva\.txt: no --me was given/m)
 })
 
+const LRM = "\u200e"
+const NNBSP = "\u202f"
+
+it.each([
+  [
+    "iOS, day first, 24 h",
+    lines("[13/4/26, 10:01:02] Noor Haddad: Morning", "[13/4/26, 10:03:15] Marco Silva: Quay at ten"),
+  ],
+  [
+    "iOS, month first, 12 h",
+    lines(
+      `[4/13/26, 10:01:02${NNBSP}AM] Noor Haddad: Morning`,
+      `[4/13/26, 1:03:15${NNBSP}PM] Marco Silva: Quay at one`,
+    ),
+  ],
+  [
+    "iOS, marks before the line",
+    lines(
+      `${LRM}[13/4/26, 10:01:02] Noor Haddad: Morning`,
+      `${LRM}[13/4/26, 10:03:15] Marco Silva: ${LRM}image omitted`,
+    ),
+  ],
+  ["iOS, a first line longer than the peek", lines(`[13/4/26, 10:01:02] Noor Haddad: ${"Причал готов. ".repeat(20)}`)],
+  ["iOS, BOM and a blank line first", `\uFEFF\n${lines("[13/4/26, 10:01:02] Noor Haddad: Morning")}`],
+  [
+    "Android, day first, 24 h",
+    lines("13/04/2026, 10:01 - Noor Haddad: Morning", "13/04/2026, 10:03 - Marco Silva: Quay"),
+  ],
+  [
+    "Android, month first, 12 h",
+    lines(`4/13/26, 10:01${NNBSP}AM - Noor Haddad: Morning`, `4/13/26, 1:03${NNBSP}PM - Marco Silva: Quay at one`),
+  ],
+  ["Android, a mark before the line", lines(`${LRM}13/04/2026, 10:01 - Noor Haddad: Morning`)],
+])("tells a WhatsApp chat .txt without --format: %s", async (_, chat) => {
+  const f = await businessStore("export-whatsapp-shapes")
+  const file = join(f.dir, "chat.txt")
+  writeFileSync(file, chat)
+  const receipt = await f.item(OWNER, "records", "check", file, "--account", "import:whatsapp", "--me", "Noor Haddad")
+  expect(receipt).toMatchObject({ dry_run: true, errors: [] })
+  expect(receipt.created).toBeGreaterThan(0)
+})
+
 it("refuses a WhatsApp chat whose dates cannot tell day from month, and takes it with --date-order", async () => {
   const f = await businessStore("export-whatsapp-order")
   const file = join(f.dir, "chat.txt")

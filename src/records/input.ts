@@ -22,6 +22,7 @@ import {
   ingestVcard,
   isJsonRows,
   isVcard,
+  isWhatsappChat,
   jsonlLines,
   type MessageStore,
   TABLE_RECORD_TYPES,
@@ -168,13 +169,17 @@ const SNIFFED = /\.(zip|csv|vcf|ics|txt)$/i
 /** A file of these that is no export is refused; a `.txt` may still hold an envelope, a `.csv` a table. */
 const EXPORT_ONLY = /\.(zip|vcf|ics)$/i
 
-/** Whether the file starts as JSON does: an envelope or rows, read on their own path, never whole to tell. */
+/**
+ * Whether the file starts as JSON does: an envelope or rows, read on their own path, never whole to tell. An iOS
+ * WhatsApp chat starts with `[` too, at its first message's date.
+ */
 const startsAsJson = async (path: string) => {
   try {
     const handle = await open(path)
     try {
       const { buffer, bytesRead } = await handle.read({ buffer: Buffer.alloc(256) })
-      return /^\uFEFF?\s*[[{]/.test(buffer.subarray(0, bytesRead).toString("utf8"))
+      const head = buffer.subarray(0, bytesRead).toString("utf8")
+      return /^\uFEFF?\s*[[{]/.test(head) && !isWhatsappChat(head)
     } finally {
       await handle.close()
     }
