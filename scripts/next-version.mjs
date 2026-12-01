@@ -1,10 +1,13 @@
 // The version bin/release publishes: the one in package.json when npm has not taken it and it is
-// above npm's latest, else the next free one at the same bump level (x.y.0 → minor, x.y.z → patch).
+// above npm's latest, else the next free patch, whatever shape the taken one has (WC-REL-7). --minor (bin/release
+// --minor) makes it at least the next minor above npm's latest.
 //
-//   node scripts/next-version.mjs <package.json version> <npm latest> <npm versions --json>
+//   node scripts/next-version.mjs <package.json version> <npm latest> <npm versions --json> [--minor]
 //
 // npm's answers are arguments, not calls, so CI and a shell test can hand it any registry state.
-const [wanted = "", latest = "", versionsJson = ""] = process.argv.slice(2)
+const args = process.argv.slice(2)
+const [wanted = "", latest = "", versionsJson = ""] = args.filter((arg) => arg !== "--minor")
+const minor = args.includes("--minor")
 
 const parse = (version) => /^(\d+)\.(\d+)\.(\d+)$/.exec(version)?.slice(1).map(Number)
 const compare = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]
@@ -32,7 +35,8 @@ if (!top) {
   process.exit(0)
 }
 
-if (!taken.has(wanted) && compare(want, top) > 0) {
+const nextMinor = [top[0], top[1] + 1, 0]
+if (!taken.has(wanted) && compare(want, top) > 0 && !(minor && compare(want, nextMinor) < 0)) {
   console.log(wanted)
   process.exit(0)
 }
@@ -50,8 +54,9 @@ if (want[0] > top[0] && want[1] === 0 && want[2] === 0) {
   process.exit(1)
 }
 
-const step =
-  want[2] === 0 ? ([major, minor]) => [major, minor + 1, 0] : ([major, minor, patch]) => [major, minor, patch + 1]
-let next = step(top)
+// Stepping at the taken version's own level made every release after an x.y.0 a minor (3.6.0 to 3.7.0 with only a
+// fix).
+const step = ([a, b, c]) => [a, b, c + 1]
+let next = minor ? nextMinor : step(top)
 while (taken.has(next.join("."))) next = step(next)
 console.log(next.join("."))
