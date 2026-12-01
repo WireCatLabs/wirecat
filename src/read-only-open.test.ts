@@ -12,7 +12,8 @@ import { answerOf } from "../test/answer.js"
 import { addNote } from "../test/notes.js"
 import { createProgram } from "./program.js"
 
-// cli-core's own roll-back of version 82 (src/testing/older-store.ts), which it does not export.
+// cli-core's own roll-back of version 82 (src/testing/older-store.ts), which it does not export. Version 83 (cli-core
+// 3.8.7) adds tables, so a read-only open migrates a store behind it: from then on the store is read at the latest.
 const UNDO_82 =
   "DROP INDEX messages_by_sender_identity_id_outgoing_chat_id; " +
   "DROP INDEX messages_by_chat_id_outgoing_sender_identity_id; " +
@@ -21,7 +22,7 @@ const UNDO_82 =
   "CREATE INDEX messages_by_sender_identity_id ON messages (sender_identity_id); " +
   "DELETE FROM schema_migrations WHERE version = 82;"
 
-const root = mkdtempSync(join(tmpdir(), "wcat-v81-"))
+const root = mkdtempSync(join(tmpdir(), "wcat-read-as-is-"))
 const env = {
   ...process.env,
   AI_AGENT: "",
@@ -31,7 +32,8 @@ const env = {
   WCAT_STATE_DIR: join(root, "state"),
 }
 const file = env.MESSAGING_STORE
-const pristine = `${file}.v81`
+const pristine = `${file}.pristine`
+let readAsIs = 0
 const account = { provider: "telegram", account: "500" }
 const source = ["--source", "telegram:500"]
 
@@ -106,11 +108,13 @@ beforeAll(async () => {
     ])
   ).ref
   refs.task = (await run(["tasks", "agenda", ...source])).tasks[0].key
+  const latest = version()
   const db = new DatabaseSync(file)
-  db.exec(UNDO_82)
+  if (latest === 82) db.exec(UNDO_82)
   db.exec("PRAGMA journal_mode=DELETE")
   db.close()
   copyFileSync(file, pristine)
+  readAsIs = version()
 })
 
 type Word = string | (() => string)
@@ -139,12 +143,12 @@ const READS: Word[][] = [
 ]
 
 it.each(READS.map((words) => [words.map((word) => (typeof word === "string" ? word : "<ref>")).join(" "), words]))(
-  "%s answers and leaves a v81 store at v81, byte for byte",
+  "%s answers and leaves a store it reads as it is unchanged, byte for byte",
   async (_, words) => {
     restore()
     const before = hash()
     await run(words.map((word) => (typeof word === "string" ? word : word())))
-    expect(version()).toBe(81)
+    expect(version()).toBe(readAsIs)
     expect(hash()).toBe(before)
   },
 )
@@ -159,7 +163,7 @@ const readCommands = (command: Command, path: string[] = []): { path: string[]; 
   })
 
 // With made-up arguments most of these refuse, which is fine; a write refused by the read-only store is not.
-it("every other local read leaves a v81 store as it is", async () => {
+it("every other local read leaves a store it reads as it is unchanged", async () => {
   const changed: string[] = []
   const program = createProgram({ streams: captureStreams(), env, keyring: memoryKeyring() })
   for (const { path, args } of readCommands(program)) {
@@ -170,7 +174,7 @@ it("every other local read leaves a v81 store as it is", async () => {
       (thrown: unknown) => thrown,
     )
     if (/readonly database|SQLITE_READONLY/i.test(String(error))) changed.push(`${path.join(" ")}: ${String(error)}`)
-    if (version() !== 81 || hash() !== before) changed.push(path.join(" "))
+    if (version() !== readAsIs || hash() !== before) changed.push(path.join(" "))
   }
   expect(changed).toEqual([])
 }, 60_000)
