@@ -4,6 +4,15 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.10.4 — 01.12.2026
+
+### Added
+
+- **cli-core 3.8.9: a message's or an event's people by e-mail, phone, page or handle.** In `wcat records import`, a
+  `sender`, `recipients`, `organizer` or `attendees` cell may hold `zorvia@acme-test.org`, `Name <address>`, `+34…`,
+  a profile page or `handle:<name>`: the person is matched or made by it, never by name, so a `messages.csv` needs no
+  `people.csv`. `records templates show message|event --format json` now gives an envelope that imports as it is.
+
 ## 3.10.3 — 01.12.2026
 
 ### Added
