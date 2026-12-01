@@ -123,6 +123,15 @@ describe("bin/release never picks a major (WC-REL-7)", () => {
     expect(run.published).toBe("")
   })
 
+  it("follows a taken x.y.0 with a patch for an addition, and a minor only with --minor", () => {
+    const log = changelog("3.6.0", "## Unreleased\n\n### Added\n\n- **Two.** New.\n\n")
+    const registry = { latest: "3.6.0", published: ["3.6.0"] }
+    expect(release("3.6.0", log, registry).output).toContain("publishing 3.6.1 instead")
+    const minor = release("3.6.0", log, registry, "--minor")
+    expect(minor.output).toContain("publishing 3.7.0 instead")
+    expect(minor.pushed).toContain("refs/heads/release/3.7.0")
+  })
+
   it("stops a version that raises the major unless the owner passes --major", () => {
     const run = release("4.1.0", changelog("4.1.0", ""), { latest: "3.4.0", published: ["3.4.0", "4.0.0"] })
     expect(run.status).toBe(1)
