@@ -204,7 +204,10 @@ export const knowledgeCommands = (program: Command, streams: Streams, env: NodeJ
     .action((reference: string, options: { json?: boolean }) =>
       owned(options, async (store) => {
         const wanted = reference.replace(/^organization:/, "")
-        const found = (await store.knowledge.organizations()).find((organization) => organization.id === wanted)
+        // By id, not the first 500 by name, so a large store finds every one.
+        const [found] = /^[1-9]\d*$/.test(wanted)
+          ? await store.knowledge.organizations(parseLucene(`id:${wanted}`))
+          : []
         if (found === undefined)
           throw new CliError("not_found", `no organization ${reference}; wcat organizations list shows them`)
         return found

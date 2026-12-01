@@ -345,8 +345,9 @@ takes and changes nothing; `--yes` deletes it with your notes about it and the t
 projects and the notes that only link to it stay without it. Only you delete one, never one of your own companies. `projects context` takes a key, number, `project:<id>`, exact name or alias.
 `projects context` shows the people linked to the project, the notes about it or linking to it, and its tags.
 `organizations update --own on` marks one of your own companies, and `--own off` says it is not one, whatever a CRM
-reports: a CRM's own-company flag never undoes your word. Only you say it: an agent's terminal is refused with
-`proposal.owner-only` unless `--as-owner` gets a yes at the terminal, and WireCat Desktop passes `--from-app`. Each
+reports: a CRM's own-company flag never undoes your word. Only you say it: an agent over MCP and a run with nobody at
+a terminal are refused, an agent's terminal with `proposal.owner-only` unless `--as-owner` gets a yes at the
+terminal, and WireCat Desktop passes `--from-app`. Each
 organization's `own` says whether it is one of yours and `own_by` who said so (`owner` or `crm`); `own:true` lists
 yours. A CRM sync makes its users employees, and its company types customers, suppliers or partners, of every own
 company. `organizations context` shows the organization's people by role, its customers, suppliers and partners, its projects,
