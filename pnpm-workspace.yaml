@@ -11,3 +11,5 @@ overrides:
   # markdownlint 0.42.0 (its latest) pins re2js 2.8.6 exactly (GHSA-gg6h-894w-4m9c).
   markdownlint>re2js: 2.8.7
   micromark-extension-math>katex: 0.19.1
+  # cli-base 3.1.6 and the MCP client pin cross-spawn 7.0.6 exactly (GHSA-ghv9-86vm-4v8m); cli-base#780 bumps it.
+  cross-spawn@<7.1.0: 7.1.2
