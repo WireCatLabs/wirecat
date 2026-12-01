@@ -37,7 +37,7 @@ const TEMPLATES_QUERY = defineQuery({
 const pointerOf = (pointer: string) => pointer || "/"
 
 const refusedLine = (one: IngestError & { place?: TablePlace }) =>
-  `refused ${one.place ? placeText(one.place) : pointerOf(one.pointer)} · ${one.message} (${one.code})`
+  `refused ${one.place ? placeText(one.place) : pointerOf(one.pointer)}: ${one.message} (${one.code})`
 
 export const receiptText = (receipt: Receipt): string =>
   [
@@ -76,23 +76,30 @@ export const recordsCommand = (program: Command, streams: Streams, env: NodeJS.P
   const importing = (command: Command, dryRun: boolean | undefined) =>
     command
       .argument(
-        "<file>",
-        "a records envelope as JSON, JSONL (a header line, then a record per line, read as it streams), a CSV sheet of one --type, or a vCard address book (.vcf, into phone:<device>); - for stdin",
+        "<path>",
+        "a records envelope as JSON or JSONL (a header line, then a record per line, read as it streams); a table of " +
+          "one --type: a CSV sheet or a JSON array of rows; a folder of tables (people.csv, companies.csv, " +
+          "messages.csv, events.csv: each file's name gives its type), imported in one run; a vCard address book " +
+          "(.vcf); - for stdin",
       )
-      .option("--type <type>", `the one type a CSV sheet holds: ${TABLE_RECORD_TYPES.join(", ")}`)
+      .option(
+        "--type <type>",
+        `the one type a CSV sheet or JSON rows file holds, not for a folder: ${TABLE_RECORD_TYPES.join(", ")}`,
+      )
       .option(
         "--account <account>",
-        "the source the envelope is for: <provider>:<account> (sheet:rentals) or its source.account alone; " +
-          "phone:<device> for a vCard file",
+        "the source the records are for: <provider>:<account> (sheet:rentals) or its source.account alone; " +
+          "messages and events go to import:<name>; a vCard file to phone:<device> or import:<name>",
       )
       .option(
         "--region <country>",
-        "a vCard file's country for phone numbers without +, such as ru or gb; without it they are kept, not matched",
+        "the country for phone numbers without + in a vCard or a table, such as ru or gb; without it they are " +
+          "kept, not matched",
       )
       .option("--json", "print JSON; --json=created,errors keeps only those fields")
       .action(
         async (
-          file: string,
+          path: string,
           given: { account?: string; dryRun?: boolean; json?: boolean; region?: string; type?: string },
         ) => {
           const account = given.account?.trim()
@@ -102,7 +109,7 @@ export const recordsCommand = (program: Command, streams: Streams, env: NodeJS.P
             })
           const receipt = await withStore(env, (store) =>
             importRecords(store, {
-              file,
+              file: path,
               stdin: environmentOf(program).stdin ?? process.stdin,
               account,
               dryRun: dryRun ?? given.dryRun === true,
@@ -127,7 +134,8 @@ export const recordsCommand = (program: Command, streams: Streams, env: NodeJS.P
   importing(
     annotate(records.command("import"), { effects: LOCAL_WRITE, output: { entity: "records_receipt" } })
       .description(
-        "bring a source's records into the store, once: the same file twice changes nothing, a lower revision is " +
+        "bring a source's records into the store, once: an envelope, a table, a folder of tables or a vCard. The " +
+          "same file twice changes nothing, a lower revision is " +
           "refused, and anything that feeds money totals becomes a proposal for you, never confirmed money. Each " +
           "refusal is also printed on stderr as it happens, one line each, past the receipt's 1000",
       )
@@ -138,13 +146,19 @@ export const recordsCommand = (program: Command, streams: Streams, env: NodeJS.P
   importing(
     // A dry run holds the write lock for its length, so MCP gates it as a write.
     annotate(records.command("check"), { effects: LOCAL_WRITE, output: { entity: "records_receipt" } })
-      .description(`what records import would do with the file, as its receipt, writing nothing; ${HOLDS_LOCK}`)
-      .summary("check a records file against the store; write nothing"),
+      .description(
+        `what records import would do with the file or folder, as its receipt, writing nothing; a folder is checked ` +
+          `in one run, so a relation between its files resolves; ${HOLDS_LOCK}`,
+      )
+      .summary("check a records file or folder against the store; write nothing"),
     true,
   )
   const templates = records
     .command("templates")
-    .description("files to fill for records import: a CSV header row or a JSON envelope, one type each")
+    .description(
+      "files to fill for records import: a CSV header row or a JSON envelope, one type each, messages and events " +
+        "among them",
+    )
     .summary("files to fill for records import")
   withQuery(
     annotate(templates.command("list"), { effects: LOCAL_READ, output: { entity: "records_templates" } }),

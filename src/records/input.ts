@@ -1,9 +1,13 @@
-import { open, readFile } from "node:fs/promises"
-import { basename } from "node:path"
+import { open, readdir, readFile, stat } from "node:fs/promises"
+import { basename, join } from "node:path"
 import { text as streamText } from "node:stream/consumers"
 import { CliError } from "@wirecat/cli-base"
 import {
+  type EnvelopeOptions,
+  type EnvelopeSource,
   envelopeOfCsv,
+  envelopeOfFolder,
+  envelopeOfJsonRows,
   envelopeOfText,
   type IngestError,
   type IngestReceipt,
@@ -11,11 +15,14 @@ import {
   ingest,
   ingestLines,
   ingestVcard,
+  isJsonRows,
   isVcard,
   jsonlLines,
   type MessageStore,
   TABLE_RECORD_TYPES,
+  type TableEnvelope,
   TableError,
+  type TableFile,
   type TablePlace,
   type VcardIssue,
 } from "@wirecat/cli-core"
@@ -27,8 +34,8 @@ export type Receipt = IngestReceipt & { vcard?: VcardIssue[] }
 /** A sheet's line (the header is 1) and column, beside each pointer of a receipt read from CSV. */
 type Placed = { pointer: string; place?: TablePlace }
 
-/** A vCard address book is a phone's contacts: they go under the seeded `phone` provider, one account per device. */
-const PHONE = "phone"
+/** A vCard address book goes under one of these import-only providers: a phone's contacts or a named import. */
+const VCARD_PROVIDERS = ["phone", "import"]
 
 const BOM = /^\uFEFF/
 
@@ -79,20 +86,106 @@ const accountIn = (envelope: unknown, given: string): string => {
   return typeof provider === "string" && given.startsWith(`${provider}:`) ? given.slice(provider.length + 1) : given
 }
 
-const deviceOf = (given: string): string => {
+/** `phone:pixel` or `import:contacts`; a bare name is a phone's, as before an import could take a vCard. */
+const vcardAccountOf = (given: string) => {
   const at = given.indexOf(":")
-  if (at < 0) return given
-  if (given.slice(0, at) !== PHONE)
-    throw new CliError("validation_error", "a vCard file holds a phone's contacts: --account phone:<device>", {
-      param: "--account",
+  if (at < 0) return { provider: "phone", account: given }
+  const provider = given.slice(0, at)
+  if (!VCARD_PROVIDERS.includes(provider))
+    throw new CliError(
+      "validation_error",
+      "a vCard file goes into a phone's or an import's account: --account phone:<device> or import:<name>",
+      { param: "--account" },
+    )
+  return { provider, account: given.slice(at + 1) }
+}
+
+/** cli-core checks the code against its phone plans; its list is lower case. */
+const regionOf = (region: string | undefined) =>
+  region === undefined ? undefined : (region.trim().toLowerCase() as NonNullable<IngestVcardOptions["region"]>)
+
+/** A country cli-core has no phone plan for is the option's fault, not a record's. */
+const refuseRegion = (receipt: IngestReceipt) => {
+  const bad = receipt.errors.find((one) => one.pointer === "/options/phone_region")
+  if (bad)
+    throw new CliError("validation_error", bad.message.replace("options.phone_region", "--region"), {
+      param: "--region",
+      reason: bad.code,
     })
-  return given.slice(at + 1)
+}
+
+const isFolder = async (path: string) => {
+  try {
+    return (await stat(path)).isDirectory()
+  } catch {
+    return false
+  }
+}
+
+const TABLE_FILE = /\.(csv|json)$/i
+
+/** A folder's own files, by name; any other extension is passed without its text, so the import refuses it by name. */
+const folderFiles = async (folder: string): Promise<TableFile[]> => {
+  const read = async <T>(path: string, work: () => Promise<T>) => {
+    try {
+      return await work()
+    } catch {
+      throw new CliError("validation_error", `the records file ${path} cannot be read`, {
+        reason: "records.file-unreadable",
+        path,
+      })
+    }
+  }
+  const names = (await read(folder, () => readdir(folder, { withFileTypes: true })))
+    .filter((entry) => entry.isFile() && !entry.name.startsWith("."))
+    .map((entry) => entry.name)
+    .sort()
+  return Promise.all(
+    names.map(async (name) => {
+      const path = join(folder, name)
+      return { name, text: TABLE_FILE.test(name) ? await read(path, () => readFile(path, "utf8")) : "" }
+    }),
+  )
+}
+
+/** A table read as an envelope of the source it is given; `batch` names it in the batch id. */
+type Table = { batch: string; read: (source: EnvelopeSource, options?: EnvelopeOptions) => TableEnvelope }
+
+/**
+ * How a path becomes a table: a folder of sheets and JSON rows, each typed by its name, or one file of `--type`, a
+ * JSON array read as rows and anything else as a CSV sheet. `undefined` for an envelope or a vCard, which stream.
+ */
+const tableOf = async (file: string, stdin: NodeJS.ReadableStream, type: string | undefined) => {
+  if (file !== "-" && (await isFolder(file))) {
+    if (type !== undefined)
+      throw new CliError("validation_error", "--type is for one file; a folder's files are typed by their names", {
+        param: "--type",
+      })
+    const files = await folderFiles(file)
+    return {
+      batch: basename(file),
+      read: (source, options) => envelopeOfFolder(files, { source, ...(options ? { options } : {}) }),
+    } satisfies Table
+  }
+  if (type === undefined && !file.toLowerCase().endsWith(".csv")) return undefined
+  if (!type || !TABLE_RECORD_TYPES.includes(type))
+    throw new CliError("validation_error", `a table holds one type: --type ${TABLE_RECORD_TYPES.join("|")}`, {
+      param: "--type",
+    })
+  const text = await sheetText(file, stdin)
+  const name = file.toLowerCase()
+  const rows = name.endsWith(".json") || (!name.endsWith(".csv") && isJsonRows(text))
+  return {
+    batch: file === "-" ? "stdin" : basename(file),
+    read: (source, options) =>
+      (rows ? envelopeOfJsonRows : envelopeOfCsv)(text, { type, source, ...(options ? { options } : {}) }),
+  } satisfies Table
 }
 
 /**
- * Imports a records file or stdin. JSONL streams, a record at a time, so a file of any length fits in memory; a JSON
- * envelope and a vCard address book are read whole, as one envelope each. `onIssue` hears every refusal as it
- * happens, also those past the receipt's capped lists.
+ * Imports a records file, a folder of tables or stdin. JSONL streams, a record at a time, so a file of any length fits
+ * in memory; a JSON envelope, a table and a vCard address book are read whole, as one envelope each. `onIssue` hears
+ * every refusal as it happens, also those past the receipt's capped lists.
  */
 export const importRecords = async (
   store: MessageStore,
@@ -110,14 +203,14 @@ export const importRecords = async (
     account: string
     dryRun: boolean
     onIssue: (issue: IngestError) => void
-    /** A vCard's country for numbers without `+`, in any case. */
+    /** A vCard's or a table's country for numbers without `+`, in any case. */
     region?: string
-    /** The one type a CSV sheet holds; a `.csv` file needs it. */
+    /** The one type a table file holds: a `.csv` file and JSON rows need it; a folder names it by its files. */
     type?: string
   },
 ): Promise<Receipt> => {
-  if (type !== undefined || file.toLowerCase().endsWith(".csv"))
-    return importSheet(store, { file, stdin, account, dryRun, onIssue, type })
+  const table = await tableOf(file, stdin, type)
+  if (table) return importTable(store, { table, account, dryRun, onIssue, region })
   const iterator = (await linesOf(file, stdin))[Symbol.asyncIterator]()
   const before: string[] = []
   let next = await iterator.next()
@@ -137,26 +230,27 @@ export const importRecords = async (
   const first = next.value.replace(BOM, "")
   if (isVcard(first)) {
     const { vcard, ...receipt } = await ingestVcard(store, await whole([first]), {
-      account: deviceOf(account),
-      provider: PHONE,
+      ...vcardAccountOf(account),
       batchId: `vcard-${new Date().toISOString()}`,
       dryRun,
       onIssue,
-      // cli-core checks the code against its phone plans; its list is lower case.
-      ...(region === undefined ? {} : { region: region.trim().toLowerCase() as IngestVcardOptions["region"] }),
+      ...(region === undefined ? {} : { region: regionOf(region) }),
     })
-    const badRegion = receipt.errors.find((one) => one.pointer === "/options/phone_region")
-    if (badRegion)
-      throw new CliError("validation_error", badRegion.message.replace("options.phone_region", "--region"), {
-        param: "--region",
-        reason: badRegion.code,
-      })
+    refuseRegion(receipt)
     return { ...receipt, vcard: vcard.map((one) => ({ ...one, card: one.card + 1 })) }
   }
-  if (region !== undefined)
-    throw new CliError("validation_error", "--region is for a vCard file; an envelope names options.phone_region", {
-      param: "--region",
+  if (isJsonRows(first)) {
+    await iterator.return?.()
+    throw new CliError("validation_error", `JSON rows hold one type: --type ${TABLE_RECORD_TYPES.join("|")}`, {
+      param: "--type",
     })
+  }
+  if (region !== undefined)
+    throw new CliError(
+      "validation_error",
+      "--region is for a vCard file or a table; an envelope names options.phone_region",
+      { param: "--region" },
+    )
   const header = headerOf(first)
   if (header !== undefined) {
     async function* all(): AsyncIterable<string> {
@@ -197,9 +291,15 @@ const sheetText = async (file: string, stdin: NodeJS.ReadableStream) => {
   }
 }
 
-/** `line 3, column total`: where a sheet's refusal is, as the owner finds it in a spreadsheet. */
-export const placeText = (place: TablePlace | undefined) =>
-  place ? `line ${place.line}${place.column ? `, column ${place.column}` : ""}` : ""
+/**
+ * Where a table's refusal is, as the owner finds it: `people.csv:14 email` in a folder, `line 3, column total` in the
+ * one sheet given.
+ */
+export const placeText = (place: TablePlace | undefined) => {
+  if (!place) return ""
+  if (place.file) return `${place.file}:${place.line}${place.column ? ` ${place.column}` : ""}`
+  return `line ${place.line}${place.column ? `, column ${place.column}` : ""}`
+}
 
 /** A sheet that cannot be read as records is refused whole, as an envelope is: nothing is written. */
 const refusedSheet = (dryRun: boolean, source: Receipt["source"], errors: Receipt["errors"]): Receipt => ({
@@ -222,36 +322,31 @@ const refusedSheet = (dryRun: boolean, source: Receipt["source"], errors: Receip
 })
 
 /**
- * A CSV sheet of one type, read whole, as an envelope of `<provider>:<account>`; every pointer of the receipt also
- * names the sheet's line and column.
+ * A table read whole as an envelope of `<provider>:<account>`; every pointer of the receipt also names its file, line
+ * and column.
  */
-const importSheet = async (
+const importTable = async (
   store: MessageStore,
   {
-    file,
-    stdin,
+    table,
     account,
     dryRun,
     onIssue,
-    type,
+    region,
   }: {
-    file: string
-    stdin: NodeJS.ReadableStream
+    table: Table
     account: string
     dryRun: boolean
     onIssue: (issue: IngestError & { place?: TablePlace }) => void
-    type: string | undefined
+    region: string | undefined
   },
 ): Promise<Receipt> => {
-  if (!type || !TABLE_RECORD_TYPES.includes(type))
-    throw new CliError("validation_error", `a CSV sheet holds one type: --type ${TABLE_RECORD_TYPES.join("|")}`, {
-      param: "--type",
-    })
   const source = sourceOf(account)
-  const batch = `${file === "-" ? "stdin" : basename(file)}-${new Date().toISOString()}`
-  let read: ReturnType<typeof envelopeOfCsv>
+  const batch = `${table.batch}-${new Date().toISOString()}`
+  const phoneRegion = regionOf(region)
+  let read: TableEnvelope
   try {
-    read = envelopeOfCsv(await sheetText(file, stdin), { type, source: { ...source, batch_id: batch } })
+    read = table.read({ ...source, batch_id: batch }, phoneRegion ? { phone_region: phoneRegion } : undefined)
   } catch (error) {
     if (!(error instanceof TableError)) throw error
     for (const one of error.errors) onIssue(one)
@@ -263,6 +358,7 @@ const importSheet = async (
     onIssue: (issue) =>
       onIssue({ ...issue, ...(read.placeOf(issue.pointer) ? { place: read.placeOf(issue.pointer) } : {}) }),
   })
+  refuseRegion(receipt)
   return {
     ...receipt,
     waiting: placed(receipt.waiting, read.placeOf),

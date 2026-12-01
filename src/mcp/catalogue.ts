@@ -53,8 +53,8 @@ const STDIN_INPUT: Record<string, { argument: string; name: string; description:
     description: "the cited findings proposal as JSON",
     json: true,
   },
-  "records.import": { argument: "file", name: "input", description: "the records envelope as JSON", json: true },
-  "records.check": { argument: "file", name: "input", description: "the records envelope as JSON", json: true },
+  "records.import": { argument: "path", name: "input", description: "the records envelope as JSON", json: true },
+  "records.check": { argument: "path", name: "input", description: "the records envelope as JSON", json: true },
 }
 
 export const commandCatalogue = (env: NodeJS.ProcessEnv, createProgram: ProgramFactory) => {

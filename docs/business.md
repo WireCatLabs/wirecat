@@ -114,6 +114,26 @@ A role takes the target's external id (`wallet` = `W-1`), or `organization:C-1` 
 organization. A row that repeats an invoice's `external_id` adds one more line to it. `10 000,50` and `09.11.2026` are
 read as Excel writes them. Each refusal names the sheet's line and column.
 
+A JSON file that holds an array of rows, each an object keyed by the template's column names, works like a sheet:
+`wcat records import people.json --type person --account import:crm`. A list in a cell is a list of values.
+
+A folder of tables is one import. Each `.csv` or `.json` file's name gives its type: `people.csv` or `contacts.csv`
+for people, `companies.csv` or `orgs.csv` for organizations, `messages.csv`, `events.csv` or `meetings.csv`, and any
+other type by its name (`deals.csv`, `invoices.csv`). A relation from one file to another resolves in the same run:
+
+```sh
+wcat records check ./crm-export --account import:crm
+wcat records import ./crm-export --account import:crm
+```
+
+A file whose name names no table refuses the whole folder before anything is written. `--type` is not for a folder.
+Each refusal names the file, its line and column, such as `people.csv:14 email`. Hidden files are skipped, and
+subfolders are not read.
+
+Messages and events have templates too: a LinkedIn message, a chat or an e-mail (`kind`, `thread`, `sender`,
+`recipients`), a meeting with its `attendees`. They name people by the external id of a person row in the same import,
+never by name, and go into an `import:<name>` account, not a messenger's own.
+
 The same file twice changes nothing. The people and organizations it names are matched by one exact e-mail, phone or
 other identifier, or made; never by name. Its invoices, payments, orders, contracts with an amount, subscriptions and
 transactions wait for you in `wcat review`.

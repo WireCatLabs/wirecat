@@ -343,12 +343,13 @@ export const EXAMPLES: Readonly<Record<string, readonly string[]>> = {
   ],
   "records import": [
     "wcat records import payments.jsonl --account rentals --dry-run",
-    "wcat records import envelope.json --account rentals --json",
+    "wcat records import ./linkedin-tables --account import:linkedin",
     "wcat records import contacts.vcf --account phone:pixel --region gb",
   ],
   "records check": [
-    "wcat records check - --account rentals",
     "wcat records check invoices.csv --type invoice --account sheet:rentals",
+    "wcat records check people.json --type person --account import:crm",
+    "wcat records check contacts.vcf --account import:contacts",
   ],
   "records templates list": ["wcat records templates list --json", "wcat records templates list type:invoice"],
   "records templates show": [
