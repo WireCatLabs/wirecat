@@ -32,8 +32,9 @@ it("lists every type with its columns, and writes a CSV header in Excel's separa
   const { types } = (await f.item("records", "templates", "list")) as {
     types: { type: string; columns: { name: string }[] }[]
   }
-  expect(types.map((t) => t.type)).toEqual(expect.arrayContaining(["organization", "invoice", "transaction"]))
-  expect(types.map((t) => t.type)).not.toContain("message")
+  expect(types.map((t) => t.type)).toEqual(
+    expect.arrayContaining(["organization", "invoice", "transaction", "message", "event"]),
+  )
   const json = await f.item("records", "templates", "show", "invoice", "--format", "json", "--account", "sheet:rentals")
   expect(JSON.parse(json.text as string).source).toMatchObject({ provider: "sheet", account: "rentals" })
   expect(await f.call(["records", "templates", "show", "organization", "--locale", "ru"])).toMatch(/^﻿external_id;name;/)

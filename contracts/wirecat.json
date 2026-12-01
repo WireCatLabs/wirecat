@@ -2381,7 +2381,7 @@
         "records",
         "check"
       ],
-      "summary": "check a records file against the store; write nothing",
+      "summary": "check a records file or folder against the store; write nothing",
       "effects": {
         "remote": "none",
         "local": "write"

@@ -4428,54 +4428,54 @@ what a source said, kept per account; what it says about money waits for your re
 
 ### `wcat records import`
 
-bring a source's records into the store, once: the same file twice changes nothing, a lower revision is refused, and anything that feeds money totals becomes a proposal for you, never confirmed money. Each refusal is also printed on stderr as it happens, one line each, past the receipt's 1000
+bring a source's records into the store, once: an envelope, a table, a folder of tables or a vCard. The same file twice changes nothing, a lower revision is refused, and anything that feeds money totals becomes a proposal for you, never confirmed money. Each refusal is also printed on stderr as it happens, one line each, past the receipt's 1000
 
 This command changes the local store or your files.
 
 ```sh
-wcat records import <file> [options]
+wcat records import <path> [options]
 ```
 
 | Argument | | What it is |
 |---|---|---|
-| `file` | required | a records envelope as JSON, JSONL (a header line, then a record per line, read as it streams), a CSV sheet of one --type, or a vCard address book (.vcf, into phone:<device>); - for stdin. |
+| `path` | required | a records envelope as JSON or JSONL (a header line, then a record per line, read as it streams); a table of one --type: a CSV sheet or a JSON array of rows; a folder of tables (people.csv, companies.csv, messages.csv, events.csv: each file's name gives its type), imported in one run; a vCard address book (.vcf); - for stdin. |
 
 | Option | What it does |
 |---|---|
 | `--dry-run` | check and plan the import; write nothing. a dry run holds the store's write lock and grows the write-ahead log for its length. |
-| `--type <type>` | the one type a CSV sheet holds: invoice, payment, person, organization, project, order, product, contract, subscription, wallet, transaction, deal, lead, document, pipeline. |
-| `--account <account>` | the source the envelope is for: <provider>:<account> (sheet:rentals) or its source.account alone; phone:<device> for a vCard file. |
-| `--region <country>` | a vCard file's country for phone numbers without +, such as ru or gb; without it they are kept, not matched. |
+| `--type <type>` | the one type a CSV sheet or JSON rows file holds, not for a folder: invoice, payment, person, organization, project, order, product, contract, subscription, wallet, transaction, deal, lead, message, event, document, pipeline. |
+| `--account <account>` | the source the records are for: <provider>:<account> (sheet:rentals) or its source.account alone; messages and events go to import:<name>; a vCard file to phone:<device> or import:<name>. |
+| `--region <country>` | the country for phone numbers without + in a vCard or a table, such as ru or gb; without it they are kept, not matched. |
 | `--json` | print JSON; --json=created,errors keeps only those fields. |
 
-**Example:** `wcat records import payments.jsonl --account rentals --dry-run`, `wcat records import envelope.json --account rentals --json`, `wcat records import contacts.vcf --account phone:pixel --region gb`
+**Example:** `wcat records import payments.jsonl --account rentals --dry-run`, `wcat records import ./linkedin-tables --account import:linkedin`, `wcat records import contacts.vcf --account phone:pixel --region gb`
 
 ### `wcat records check`
 
-what records import would do with the file, as its receipt, writing nothing; a dry run holds the store's write lock and grows the write-ahead log for its length
+what records import would do with the file or folder, as its receipt, writing nothing; a folder is checked in one run, so a relation between its files resolves; a dry run holds the store's write lock and grows the write-ahead log for its length
 
 This command changes the local store or your files.
 
 ```sh
-wcat records check <file> [options]
+wcat records check <path> [options]
 ```
 
 | Argument | | What it is |
 |---|---|---|
-| `file` | required | a records envelope as JSON, JSONL (a header line, then a record per line, read as it streams), a CSV sheet of one --type, or a vCard address book (.vcf, into phone:<device>); - for stdin. |
+| `path` | required | a records envelope as JSON or JSONL (a header line, then a record per line, read as it streams); a table of one --type: a CSV sheet or a JSON array of rows; a folder of tables (people.csv, companies.csv, messages.csv, events.csv: each file's name gives its type), imported in one run; a vCard address book (.vcf); - for stdin. |
 
 | Option | What it does |
 |---|---|
-| `--type <type>` | the one type a CSV sheet holds: invoice, payment, person, organization, project, order, product, contract, subscription, wallet, transaction, deal, lead, document, pipeline. |
-| `--account <account>` | the source the envelope is for: <provider>:<account> (sheet:rentals) or its source.account alone; phone:<device> for a vCard file. |
-| `--region <country>` | a vCard file's country for phone numbers without +, such as ru or gb; without it they are kept, not matched. |
+| `--type <type>` | the one type a CSV sheet or JSON rows file holds, not for a folder: invoice, payment, person, organization, project, order, product, contract, subscription, wallet, transaction, deal, lead, message, event, document, pipeline. |
+| `--account <account>` | the source the records are for: <provider>:<account> (sheet:rentals) or its source.account alone; messages and events go to import:<name>; a vCard file to phone:<device> or import:<name>. |
+| `--region <country>` | the country for phone numbers without + in a vCard or a table, such as ru or gb; without it they are kept, not matched. |
 | `--json` | print JSON; --json=created,errors keeps only those fields. |
 
-**Example:** `wcat records check - --account rentals`, `wcat records check invoices.csv --type invoice --account sheet:rentals`
+**Example:** `wcat records check invoices.csv --type invoice --account sheet:rentals`, `wcat records check people.json --type person --account import:crm`, `wcat records check contacts.vcf --account import:contacts`
 
 ### `wcat records templates`
 
-files to fill for records import: a CSV header row or a JSON envelope, one type each
+files to fill for records import: a CSV header row or a JSON envelope, one type each, messages and events among them
 
 #### `wcat records templates list`
 
@@ -4505,7 +4505,7 @@ wcat records templates show <type> [options]
 
 | Argument | | What it is |
 |---|---|---|
-| `type` | required | one of invoice, payment, person, organization, project, order, product, contract, subscription, wallet, transaction, deal, lead, document, pipeline. |
+| `type` | required | one of invoice, payment, person, organization, project, order, product, contract, subscription, wallet, transaction, deal, lead, message, event, document, pipeline. |
 
 | Option | What it does |
 |---|---|

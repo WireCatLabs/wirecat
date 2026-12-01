@@ -64,7 +64,7 @@ it("refuses a JSONL file whose header names another account, and still reads the
   })
 })
 
-it("answers a valid envelope for an empty file, a JSON array and a refusal with no pointer", async () => {
+it("answers a valid envelope for an empty file and a refusal with no pointer, and asks JSON rows for their type", async () => {
   const f = await businessStore("records-roots")
   const file = (name: string, text: string) => {
     const path = join(f.dir, name)
@@ -72,12 +72,21 @@ it("answers a valid envelope for an empty file, a JSON array and a refusal with 
     return path
   }
   const account = ["--account", "sheet:synthetic-rental"]
-  for (const text of ["", "[1,2]"]) {
-    const answer = await f.run(OWNER, "records", "check", file("root.json", text), ...account)
-    expect(answer.item.errors).toEqual([expect.objectContaining({ pointer: "", code: "envelope.invalid" })])
-    expect(answer.meta.issues).toEqual([{ code: "validation_error", source: "/", reason: "envelope.invalid" }])
-    process.exitCode = 0
-  }
+  const empty = await f.run(OWNER, "records", "check", file("root.json", ""), ...account)
+  expect(empty.item.errors).toEqual([expect.objectContaining({ pointer: "", code: "envelope.invalid" })])
+  expect(empty.meta.issues).toEqual([{ code: "validation_error", source: "/", reason: "envelope.invalid" }])
+  process.exitCode = 0
+  const rows = file("rows.json", "[1,2]")
+  await expect(f.run(OWNER, "records", "check", rows, ...account)).rejects.toMatchObject({
+    code: "validation_error",
+    message: expect.stringMatching(/^JSON rows hold one type: --type /),
+  })
+  const typed = await f.item(OWNER, "records", "check", rows, "--type", "payment", ...account)
+  expect(typed.errors).toEqual([
+    expect.objectContaining({ code: "envelope.invalid", place: { line: 1 } }),
+    expect.objectContaining({ code: "envelope.invalid", place: { line: 2 } }),
+  ])
+  process.exitCode = 0
   const org = { key: "o", type: "organization", external_id: "O1", operation: "upsert", fields: { name: "ООО Пример" } }
   const nameless = {
     key: "s",
@@ -119,16 +128,12 @@ it("prints every refusal on stderr as it happens, past the receipt's 1000, and k
   expect(receipt.errors).toHaveLength(1000)
 })
 
-it("names a missing records file and a folder given as one, instead of a system error", async () => {
+it("names a missing records file instead of a system error", async () => {
   const f = await businessStore("records-files")
   const account = ["--account", "sheet:synthetic-rental"]
   await expect(f.run(OWNER, "records", "check", join(f.dir, "nope.jsonl"), ...account)).rejects.toMatchObject({
     code: "not_found",
     details: { reason: "records.file-missing" },
-  })
-  await expect(f.run(OWNER, "records", "check", f.dir, ...account)).rejects.toMatchObject({
-    code: "validation_error",
-    details: { reason: "records.file-unreadable" },
   })
 })
 

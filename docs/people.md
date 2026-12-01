@@ -305,10 +305,17 @@ wcat records check contacts.vcf --account phone:pixel --region ru
 wcat records import contacts.vcf --account phone:pixel --region ru
 ```
 
+A vCard file from somewhere else, such as an address book or a CRM, goes into an import's account instead:
+`wcat records import contacts.vcf --account import:contacts`. A card's note is kept, and search finds its words.
+
 A contact is linked to the person who already has one of its e-mail addresses or phone numbers, or made a new
 person. A number written without `+`, such as `8 900 000-00-02`, is read in the country `--region` names (`ru`,
 `gb`, `de` and so on, in any case). Without `--region`, such a number is kept but not matched, so the contact can
 become a second entry for someone you already have; the import says which cards these are.
+
+`wcat search people <name>` finds a person an import made, by name or by e-mail address. A table of people, or a
+folder of tables with their companies, messages and meetings, comes in the same way: see
+[Bring data in from another system](./business.md#bring-data-in-from-another-system).
 
 ## Organizations and projects
 

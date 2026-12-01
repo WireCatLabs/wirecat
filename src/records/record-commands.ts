@@ -47,7 +47,7 @@ const matchText = (run: MatchRun) =>
         `unmatched ${one.key.type}:${one.key.externalId}: ` +
         `${one.candidates.length ? `could be ${one.candidates.join(" or ")}` : one.reason}`,
     ),
-    ...run.errors.map((one) => `refused ${one.pointer} · ${one.message} (${one.code})`),
+    ...run.errors.map((one) => `refused ${one.pointer}: ${one.message} (${one.code})`),
     ...(run.truncated ? ["the lists stop at 1000 entries each; the counts are exact"] : []),
   ].join("\n")
 
