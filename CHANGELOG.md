@@ -28,6 +28,8 @@ release may change the API.
 
 - **cross-spawn 7.1.2 instead of 7.0.6** (GHSA-ghv9-86vm-4v8m, critical). cli-base and the MCP client pin 7.0.6
   exactly, so a pnpm override lifts every copy until cli-base ships the bump.
+- **cli-base 3.1.7**, whose cross-spawn 7.1.0 is past GHSA-ghv9-86vm-4v8m (critical). The release audit installs
+  the packed package with npm, where the pnpm override does not reach.
 
 ## 3.10.2 — 01.12.2026
 
