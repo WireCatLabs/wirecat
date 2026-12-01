@@ -31,10 +31,10 @@ import {
   type VcardIssue,
 } from "@wirecat/cli-core"
 import {
-  allFilesOf,
   EXPORT_KINDS,
   exportFileOf,
   importExport,
+  kindFilesOf,
   type NativeKind,
   oneTextOf,
   stdinFileOf,
@@ -165,9 +165,26 @@ type Input =
 
 /** A single file read to tell whether it is an export; JSON and JSONL are never read whole for it. */
 const SNIFFED = /\.(zip|csv|vcf|ics|txt)$/i
+/** A file of these that is no export is refused; a `.txt` may still hold an envelope, a `.csv` a table. */
+const EXPORT_ONLY = /\.(zip|vcf|ics)$/i
+
+/** Whether the file starts as JSON does: an envelope or rows, read on their own path, never whole to tell. */
+const startsAsJson = async (path: string) => {
+  try {
+    const handle = await open(path)
+    try {
+      const { buffer, bytesRead } = await handle.read({ buffer: Buffer.alloc(256) })
+      return /^\uFEFF?\s*[[{]/.test(buffer.subarray(0, bytesRead).toString("utf8"))
+    } finally {
+      await handle.close()
+    }
+  } catch {
+    return false
+  }
+}
 
 const TABLE_HINT = `a table holds one type: --type ${TABLE_RECORD_TYPES.join("|")}`
-const FORMAT_HINT = `an export of another app: --format ${EXPORT_KINDS.join("|")}`
+const FORMAT_HINT = `an export of another app: --format ${EXPORT_KINDS.join("|")}, or envelope`
 
 /** A detected or named export: a vCard keeps its own path; the others go to their reader. */
 const exportInput = (format: ExportKind, files: ExportFile[]): Input =>
@@ -203,7 +220,10 @@ const inputOf = async (
   const folder = file !== "-" && (await isFolder(file))
   if (isExportKind(format)) {
     if (file === "-") return exportInput(format, [await stdinFileOf(stdin, format)])
-    return exportInput(format, folder ? await allFilesOf(file) : [await exportFileOf(file, basename(file), true)])
+    return exportInput(
+      format,
+      folder ? await kindFilesOf(file, format) : [await exportFileOf(file, basename(file), true)],
+    )
   }
   if (folder) {
     if (format === "envelope")
@@ -215,13 +235,21 @@ const inputOf = async (
     const top = await topFilesOf(file)
     const kind = format === undefined ? detectExport(top) : undefined
     if (kind === undefined) return tableOfFolder(file, top)
-    return exportInput(kind, kind === "vcard" || kind === "google-contacts" ? top : await allFilesOf(file))
+    // LinkedIn's archive holds messages.csv, a table's name too; a calendar or chat beside tables is no export.
+    if (kind !== "linkedin" && top.length > 1 && top.some(({ name }) => TABLE_FILE.test(name)))
+      throw new CliError(
+        "validation_error",
+        `${file} holds tables and ${kind === "ics" ? "a calendar" : "a chat"}: import each on its own, or name the ` +
+          "folder's kind with --format",
+        { param: "--format", path: file },
+      )
+    return exportInput(kind, kind === "vcard" || kind === "google-contacts" ? top : await kindFilesOf(file, kind))
   }
-  if (format === undefined && type === undefined && file !== "-" && SNIFFED.test(file)) {
+  if (format === undefined && type === undefined && file !== "-" && SNIFFED.test(file) && !(await startsAsJson(file))) {
     const one = await exportFileOf(file, basename(file))
     const kind = detectExport([one])
     if (kind !== undefined) return exportInput(kind, [one])
-    if (!file.toLowerCase().endsWith(".csv"))
+    if (EXPORT_ONLY.test(file))
       throw new CliError("validation_error", `${file} is no export wcat knows; name it with ${FORMAT_HINT}`, {
         param: "--format",
         path: file,
@@ -229,7 +257,7 @@ const inputOf = async (
   }
   if (format === "tables" && type === undefined) throw new CliError("validation_error", TABLE_HINT, { param: "--type" })
   const name = file.toLowerCase()
-  if (type !== undefined || name.endsWith(".csv")) {
+  if (type !== undefined || (format !== "envelope" && name.endsWith(".csv"))) {
     if (!type || !TABLE_RECORD_TYPES.includes(type))
       throw new CliError("validation_error", `${TABLE_HINT}; ${FORMAT_HINT}`, { param: "--type" })
     const text = await sheetText(file, stdin)
@@ -361,8 +389,11 @@ export const importRecords = async (
   })
   const input = await inputOf(file, stdin, type, format)
   const isChat = input.kind === "export" && input.format === "whatsapp"
-  if (!isChat && Object.keys(chat).length > 0)
-    await refuse(input, "--me, --date-order and --timezone are for a WhatsApp chat", "--me")
+  const given = Object.keys(chat)[0]
+  if (!isChat && given !== undefined) {
+    const flag = { me: "--me", dateOrder: "--date-order", timeZone: "--timezone" }[given as keyof typeof chat]
+    await refuse(input, `${flag} is for a WhatsApp chat`, flag)
+  }
   if (input.kind === "export") {
     if (region !== undefined && (input.format === "linkedin" || input.format === "ics"))
       await refuse(input, `--region is not for ${input.format}: its people are found by their addresses`, "--region")

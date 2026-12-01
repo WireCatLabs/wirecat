@@ -36,7 +36,7 @@ export const MCP_EXCLUSIONS = [
  */
 const RECORDS_INPUT =
   "the records envelope as JSON; with type, a CSV sheet or JSON rows as text; vCard text; or, with format, a Google " +
-  "Contacts CSV, an .ics calendar or a WhatsApp chat as text"
+  "Contacts CSV or an .ics calendar as text"
 
 const STDIN_INPUT: Record<string, { argument: string; name: string; description: string; json?: true }> = {
   "meetings.actions.add": {

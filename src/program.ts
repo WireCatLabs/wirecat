@@ -428,6 +428,8 @@ const OWN_ENTITIES = entityFields({
     "unmatched",
     "ignored",
     "vcard",
+    "export",
+    "time_zone",
     "errors",
     "truncated",
   ],

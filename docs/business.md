@@ -160,8 +160,9 @@ notices.
 - **LinkedIn from 2026-12-20.** LinkedIn's `Connections.csv` then holds no address, company or title. Imported into
   the account of an earlier export, it takes those people's companies away; import it into a separate account, such
   as `import:linkedin-2026-12`, and the receipt says so.
-- **Stdin.** A Google Contacts CSV, an `.ics` calendar or a WhatsApp chat can come on stdin with `--format`:
-  `wcat records import - --format ics --account import:calendar < calendar.ics`.
+- **Stdin.** A Google Contacts CSV or an `.ics` calendar can come on stdin with `--format`:
+  `wcat records import - --format ics --account import:calendar < calendar.ics`. A WhatsApp chat comes from its
+  file or zip, whose name names the chat.
 
 The same file twice changes nothing. The people and organizations it names are matched by one exact e-mail, phone or
 other identifier, or made; never by name. Its invoices, payments, orders, contracts with an amount, subscriptions and

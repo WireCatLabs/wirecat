@@ -1,4 +1,4 @@
-import { readdir, readFile } from "node:fs/promises"
+import { readdir, readFile, stat } from "node:fs/promises"
 import { basename, join, relative, resolve, sep } from "node:path"
 import { buffer } from "node:stream/consumers"
 import { CliError } from "@wirecat/cli-base"
@@ -17,7 +17,6 @@ import {
   ingestLinkedin,
   type MessageStore,
 } from "@wirecat/cli-core"
-import { sourceOf } from "./mapping.js"
 
 /** The exports of other apps `--format` names; vCard is read on its own path, as before. */
 export type NativeKind = Exclude<ExportKind, "vcard">
@@ -31,19 +30,21 @@ const LABELS: Record<NativeKind, string> = {
   whatsapp: "a WhatsApp chat",
 }
 
-/** What cli-core's readers read as text; any other file is passed by its name only, so a folder of photos is never read. */
+/** What cli-core's readers read as text; any other file is passed by its name only, so photos are never read. */
 const TEXT = /\.(csv|vcf|ics|txt|json)$/i
 const ZIP = /\.zip$/i
 
 const isZipBytes = (bytes: Uint8Array) => bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03
 
-/** stdin has no name, and a reader that is not given a zip finds its file by name. */
-const STDIN_NAMES: Record<ExportKind, string> = {
+/**
+ * stdin has no name, and a reader that is not given a zip finds its file by name. WhatsApp is left out: its thread id
+ * comes from the file's name, so a chat sent on stdin would never meet the same chat imported from its file.
+ */
+const STDIN_NAMES: Record<Exclude<ExportKind, "whatsapp">, string> = {
   linkedin: "Connections.csv",
   "google-contacts": "contacts.csv",
   vcard: "contacts.vcf",
   ics: "calendar.ics",
-  whatsapp: "chat.txt",
 }
 
 const reading = async <T>(path: string, work: () => Promise<T>) => {
@@ -62,11 +63,23 @@ const reading = async <T>(path: string, work: () => Promise<T>) => {
   }
 }
 
-/** A zip as its bytes, a text file as its text whatever its extension when `--format` names it, else its name. */
+/**
+ * A zip as its bytes, a text file as its text whatever its extension when `--format` names it, else its name. A zip
+ * is named without `.zip`, as its unzipped folder is: WhatsApp names a chat by it, so both give the same thread.
+ */
 export const exportFileOf = async (path: string, name: string, anyText = false): Promise<ExportFile> => {
   if (!anyText && !ZIP.test(name) && !TEXT.test(name)) return { name }
-  const bytes = new Uint8Array(await reading(path, () => readFile(path)))
-  return isZipBytes(bytes) ? { name, bytes } : { name, text: new TextDecoder().decode(bytes) }
+  const bytes: Uint8Array = await reading(path, () => readFile(path))
+  return isZipBytes(bytes) ? { name: name.replace(ZIP, ""), bytes } : { name, text: new TextDecoder().decode(bytes) }
+}
+
+/** A link to a folder is no file of the export. */
+const isFileAt = async (path: string) => {
+  try {
+    return (await stat(path)).isFile()
+  } catch {
+    return false
+  }
 }
 
 const visible = (name: string) => !name.split(/[\\/]/).some((part) => part.startsWith("."))
@@ -74,17 +87,15 @@ const visible = (name: string) => !name.split(/[\\/]/).some((part) => part.start
 /** A folder's own files, hidden ones left out: enough to tell what it is, and a folder of tables. */
 export const topFilesOf = async (folder: string): Promise<ExportFile[]> => {
   const entries = await reading(folder, () => readdir(folder, { withFileTypes: true }))
-  const names = entries
-    .filter((entry) => (entry.isFile() || entry.isSymbolicLink()) && visible(entry.name))
-    .map((entry) => entry.name)
-    .sort()
-  return Promise.all(names.map((name) => exportFileOf(join(folder, name), name)))
+  const names = entries.filter((entry) => (entry.isFile() || entry.isSymbolicLink()) && visible(entry.name))
+  const files = []
+  for (const entry of names.sort((a, b) => (a.name < b.name ? -1 : 1)))
+    if (entry.isFile() || (await isFileAt(join(folder, entry.name))))
+      files.push(await exportFileOf(join(folder, entry.name), entry.name))
+  return files
 }
 
-/**
- * Every file under the folder, named `<folder>/<path>`: LinkedIn keeps tables in subfolders, and WhatsApp's `_chat.txt`
- * is named after the folder that holds it.
- */
+/** Every file under the folder, named `<folder>/<path>`: LinkedIn keeps tables in subfolders. */
 export const allFilesOf = async (folder: string): Promise<ExportFile[]> => {
   const top = basename(resolve(folder))
   const entries = await reading(folder, () => readdir(folder, { withFileTypes: true, recursive: true }))
@@ -93,14 +104,32 @@ export const allFilesOf = async (folder: string): Promise<ExportFile[]> => {
     .map((entry) => relative(folder, join(entry.parentPath, entry.name)))
     .filter(visible)
     .sort()
-  return Promise.all(paths.map((path) => exportFileOf(join(folder, path), `${top}/${path.split(sep).join("/")}`)))
+  const files = []
+  for (const path of paths)
+    if (await isFileAt(join(folder, path)))
+      files.push(await exportFileOf(join(folder, path), `${top}/${path.split(sep).join("/")}`))
+  return files
+}
+
+/**
+ * A folder of the kind's files, named `<folder>/<name>`: WhatsApp's `_chat.txt` is named after the folder that holds
+ * it. Only LinkedIn's archive is read below its top.
+ */
+export const kindFilesOf = async (folder: string, kind: ExportKind): Promise<ExportFile[]> => {
+  if (kind === "linkedin") return allFilesOf(folder)
+  const top = basename(resolve(folder))
+  return (await topFilesOf(folder)).map((file) => ({ ...file, name: `${top}/${file.name}` }))
 }
 
 /** stdin as one file of the kind `--format` names: a zip as its bytes, anything else as text. */
 export const stdinFileOf = async (stdin: NodeJS.ReadableStream, kind: ExportKind): Promise<ExportFile> => {
-  const bytes = new Uint8Array(await buffer(stdin))
+  if (kind === "whatsapp")
+    throw new CliError("validation_error", "a WhatsApp chat is imported from its file or zip, not from stdin", {
+      param: "path",
+    })
+  const bytes: Uint8Array = await buffer(stdin)
   return isZipBytes(bytes)
-    ? { name: "stdin.zip", bytes }
+    ? { name: "stdin", bytes }
     : { name: STDIN_NAMES[kind], text: new TextDecoder().decode(bytes) }
 }
 
@@ -118,8 +147,9 @@ export const oneTextOf = (files: ExportFile[], what: string): ExportFile & { tex
 
 /** Native exports hold messages and documents, which only an import-only account takes; never a default one. */
 const importAccountOf = (given: string, kind: NativeKind) => {
-  const { provider, account } = given.includes(":") ? sourceOf(given) : { provider: "", account: given }
-  if (provider !== "import")
+  const at = given.indexOf(":")
+  const account = given.slice(at + 1)
+  if (at < 0 || given.slice(0, at) !== "import" || !account)
     throw new CliError(
       "validation_error",
       `${LABELS[kind]} goes into an import account of its own: --account import:<name>, such as import:${kind}`,

@@ -207,10 +207,56 @@ it("takes an export only into an import account, and its options only where they
   await expect(f.run(OWNER, "records", "check", file, ...account, "--me", "Noor")).rejects.toMatchObject({
     details: { param: "--me" },
   })
+  await expect(f.run(OWNER, "records", "check", file, ...account, "--timezone", "Europe/Madrid")).rejects.toMatchObject(
+    { details: { param: "--timezone" } },
+  )
   await expect(f.run(OWNER, "records", "check", file, ...account, "--region", "es")).rejects.toMatchObject({
     details: { param: "--region" },
   })
   await expect(
     f.run(OWNER, "records", "check", file, ...account, "--format", "whatsapp", "--timezone", "Mars/Olympus"),
   ).rejects.toMatchObject({ details: { param: "--timezone" } })
+})
+
+it("reads a WhatsApp zip and then its unzipped folder as the same chat", async () => {
+  const f = await businessStore("export-whatsapp-zip")
+  const zip = join(f.dir, "WhatsApp Chat - Harbour crew.zip")
+  writeFileSync(zip, zipSync({ "_chat.txt": strToU8(CHAT) }))
+  const folder = join(f.dir, "WhatsApp Chat - Harbour crew")
+  mkdirSync(folder)
+  writeFileSync(join(folder, "_chat.txt"), CHAT)
+  writeFileSync(join(folder, "IMG-0001.jpg"), "\u0000")
+  const account = ["--account", "import:whatsapp", "--me", "Noor Haddad"]
+  expect(await f.item(OWNER, "records", "import", zip, ...account)).toMatchObject({ created: 3 })
+  expect(await f.item(OWNER, "records", "import", folder, ...account)).toMatchObject({
+    created: 0,
+    updated: 0,
+    unchanged: 3,
+  })
+  await expect(f.piped(CHAT, "records", "check", "-", "--format", "whatsapp", ...account)).rejects.toMatchObject({
+    details: { param: "path" },
+  })
+})
+
+it("keeps an envelope saved as .txt on the envelope path, and refuses a folder of tables with a calendar in it", async () => {
+  const f = await businessStore("export-not-export")
+  const envelope = join(f.dir, "records.txt")
+  const header = { schema_version: 1, source: { provider: "import", account: "crm", batch_id: "b1" } }
+  const person = {
+    key: "p-1",
+    type: "person",
+    external_id: "p-1",
+    operation: "upsert",
+    fields: { name: "Ana Ferreira" },
+  }
+  writeFileSync(envelope, lines(JSON.stringify(header), JSON.stringify(person)))
+  expect(await f.item(OWNER, "records", "check", envelope, "--account", "import:crm")).toMatchObject({ created: 1 })
+
+  const folder = join(f.dir, "crm-export")
+  mkdirSync(folder)
+  writeFileSync(join(folder, "people.csv"), lines("external_id,name", "p-1,Ana Ferreira"))
+  writeFileSync(join(folder, "calendar.ics"), ICS)
+  await expect(f.run(OWNER, "records", "check", folder, "--account", "import:crm")).rejects.toMatchObject({
+    details: { param: "--format" },
+  })
 })
