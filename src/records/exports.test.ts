@@ -170,6 +170,7 @@ it.each([
       `${LRM}[13/4/26, 10:03:15] Marco Silva: ${LRM}image omitted`,
     ),
   ],
+  ["iOS, a first line longer than the peek", lines(`[13/4/26, 10:01:02] Noor Haddad: ${"Причал готов. ".repeat(20)}`)],
   ["iOS, BOM and a blank line first", `\uFEFF\n${lines("[13/4/26, 10:01:02] Noor Haddad: Morning")}`],
   [
     "Android, day first, 24 h",
