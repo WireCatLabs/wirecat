@@ -4,6 +4,29 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.10.6 — 01.12.2026
+
+### Added
+
+- **`wcat organizations update <organization> --own on|off` marks one of your own companies, or says it is not one.**
+  A CRM's own-company flag never undoes your word. Only you say it: an agent's terminal is refused unless
+  `--as-owner` gets a yes, and WireCat Desktop passes `--from-app`. `organizations list` and `show` now say `own` and
+  `own_by` (`owner` or `crm`), and `own:true` lists your own companies ([people](docs/people.md#organizations-and-projects)).
+- **cli-core 3.8.12 and cli-base 3.1.8.** A CRM sync makes its users employees, and its company types customers,
+  suppliers or partners, of every own company you marked, beside the ones that CRM flags; another CRM's own company
+  stays that CRM's. cli-core 3.8.10 to 3.8.12 also bring their own fixes.
+
+### Fixed
+
+- **`wcat organizations show` finds an organization by its id in any store.** It looked among the first 500 by name, so
+  in a larger store some were reported as not found.
+- **Times come in your own time zone, with the offset.** Text answers (`search`, `show`, `messages show`, people,
+  deals, review and digest lines) printed stored times in UTC, often with no mark, so a message sent at 00:30 in Madrid
+  read as the day before. They now show the computer's zone, or the one `--timezone` names, as
+  `2026-01-15 00:30 +01:00`. `--json` keeps every UTC field as it was and adds `<field>_local` beside it, such as
+  `timestamp_local: "2026-01-15T00:30:00.000+01:00"`, with the zone in `meta.timezone`; `--json=ref,timestamp_local`
+  picks it. Read the day from the local field. See [Answers for scripts and agents](docs/usage.md#answers-for-scripts-and-agents).
+
 ## 3.10.5 — 01.12.2026
 
 ### Fixed
