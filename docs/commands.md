@@ -2209,16 +2209,16 @@ wcat owner update [options]
 
 **Example:** `wcat owner update --name 'Noor Test' --text-file bio.md`, `wcat owner update --text 'Founder of Northwind' --revision 2`
 
-### `wcat owner companies`
+### `wcat owner organizations`
 
 your own companies, one or several
 
-#### `wcat owner companies list`
+#### `wcat owner organizations list`
 
 your own companies by id, each with its domains, your role, its text, files and folders
 
 ```sh
-wcat owner companies list [query] [options]
+wcat owner organizations list [query] [options]
 ```
 
 | Argument | | What it is |
@@ -2229,18 +2229,18 @@ wcat owner companies list [query] [options]
 |---|---|
 | `--json` | print JSON; --json=id,title keeps only those fields. |
 
-**Returns:** organization — id, ref, kind, name, scope, sector, own, own_by, and 2 more; every field: wcat commands info owner companies list
+**Returns:** organization — id, ref, kind, name, scope, sector, own, own_by, and 2 more; every field: wcat commands info owner organizations list
 
-**Example:** `wcat owner companies list`, `wcat owner companies list 'name:north*' --json`
+**Example:** `wcat owner organizations list`, `wcat owner organizations list 'name:north*' --json`
 
-#### `wcat owner companies add`
+#### `wcat owner organizations add`
 
 mark a company as one of yours: organization:<id>, or a name, found first by --domain, then by that exact name, and made only when none matches. Only you say it; an agent's terminal asks with --as-owner
 
 This command changes the local store or your files.
 
 ```sh
-wcat owner companies add <company> [options]
+wcat owner organizations add <company> [options]
 ```
 
 | Argument | | What it is |
@@ -2259,16 +2259,16 @@ wcat owner companies add <company> [options]
 | `--as-owner` | act as you although an agent's terminal runs wcat (AI_AGENT or CLAUDECODE set); asks y/N at the terminal. |
 | `--from-app` | you did this in WireCat Desktop: record it as yours, with no terminal question. |
 
-**Example:** `wcat owner companies add Northwind --domain northwind.example --role founder --position CEO`, `wcat owner companies add organization:12`
+**Example:** `wcat owner organizations add Northwind --domain northwind.example --role founder --position CEO`, `wcat owner organizations add organization:12`
 
-#### `wcat owner companies update`
+#### `wcat owner organizations update`
 
-add domains, set your role and position, or the text about one of your own companies; its name changes with wcat organizations rename
+add or remove domains, set your role and position, or the text about one of your own companies; its name changes with wcat organizations rename
 
 This command changes the local store or your files.
 
 ```sh
-wcat owner companies update <organization> [options]
+wcat owner organizations update <organization> [options]
 ```
 
 | Argument | | What it is |
@@ -2278,6 +2278,7 @@ wcat owner companies update <organization> [options]
 | Option | What it does |
 |---|---|
 | `--domain <domain>` | a website domain of the company, such as northwind.example; repeat for more. |
+| `--remove-domain <domain>` | a domain the company no longer has; repeat for more. |
 | `--role <role>` | your part in it: employee, contractor, founder, owner, manager, adviser, contact. |
 | `--position <title>` | your job title there, such as CEO. |
 | `--text <text>` | what the company does, for agents to read; it replaces the text there was. |
@@ -2287,16 +2288,16 @@ wcat owner companies update <organization> [options]
 | `--as-owner` | act as you although an agent's terminal runs wcat (AI_AGENT or CLAUDECODE set); asks y/N at the terminal. |
 | `--from-app` | you did this in WireCat Desktop: record it as yours, with no terminal question. |
 
-**Example:** `wcat owner companies update organization:12 --text-file company.md --domain northwind.example`
+**Example:** `wcat owner organizations update organization:12 --text-file company.md --domain northwind.example`
 
-#### `wcat owner companies remove`
+#### `wcat owner organizations remove`
 
 say a company is not one of yours any more, whatever a CRM says; the organization, its notes and links stay
 
 This command changes the local store or your files.
 
 ```sh
-wcat owner companies remove <organization> [options]
+wcat owner organizations remove <organization> [options]
 ```
 
 | Argument | | What it is |
@@ -2309,7 +2310,7 @@ wcat owner companies remove <organization> [options]
 | `--as-owner` | act as you although an agent's terminal runs wcat (AI_AGENT or CLAUDECODE set); asks y/N at the terminal. |
 | `--from-app` | you did this in WireCat Desktop: record it as yours, with no terminal question. |
 
-**Example:** `wcat owner companies remove organization:12`
+**Example:** `wcat owner organizations remove organization:12`
 
 ## `wcat vocabulary`
 
