@@ -174,9 +174,9 @@ it("prints one line per item with --compact, keeping each reference, and refuses
   await json("facts", "add", "Releases go out on Fridays", "--kind", "decision")
 
   const facts = await run("facts", "list", "--compact")
-  expect(facts.stdout).toMatch(/^fact:1 · decision · accepted · \d\d-\d\d · Releases go out on Fridays$/m)
+  expect(facts.stdout).toMatch(/^fact:1 · decision · accepted · \d{4}-\d\d-\d\d · Releases go out on Fridays$/m)
   const found = await run("search", "all", "budget", "--compact")
-  expect(found.stdout).toContain("msg:telegram/1/-100/7 · message · 10-01")
+  expect(found.stdout).toContain("msg:telegram/1/-100/7 · message · 2026-10-01 ")
   expect(found.stdout).toContain("· Kai Sample · The budget for the harbour plan is ready")
   expect(found.stdout).not.toMatch(/^# (complete|missing)/m)
   await json("projects", "add", "Harbour", "--key", "HBR")

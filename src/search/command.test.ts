@@ -780,6 +780,6 @@ it("search all puts a newer record that may correct the first hit under it, --co
   expect(plain.ref).toBe(first.ref)
   expect(plain).not.toHaveProperty("later")
   expect(await output("--compact")).toMatch(
-    /^ {2}later: msg:telegram\/1\/8\/1 · 06-0[34] \d\d:\d\d · Cancelled Wenheyou, booked the rooftop at Huayuan Hotel instead$/mu,
+    /^ {2}later: msg:telegram\/1\/8\/1 · 2025-06-0[34] \d\d:\d\d (?:[+-]\d\d:\d\d|Z) · Cancelled Wenheyou, booked the rooftop at Huayuan Hotel instead$/mu,
   )
 })

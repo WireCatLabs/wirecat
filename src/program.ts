@@ -25,7 +25,7 @@ import {
 import { Command } from "commander"
 import { actionsCommand } from "./actions/command.js"
 import { agentsCommand } from "./agents/command.js"
-import { answers, itemAnswer, trackAnswers, withLocalFields, withStore } from "./answer.js"
+import { answers, itemAnswer, trackAnswers, withStore } from "./answer.js"
 import { askCommand } from "./answers/command.js"
 import { APP } from "./app.js"
 import { botsCommand } from "./bots/command.js"
@@ -88,7 +88,7 @@ import { VERSION } from "./version.js"
 import { vocabularyCommand } from "./vocabulary/command.js"
 
 /** wcat's own answers, beyond cli-core's entities, so `--json=<field>` is checked against what each row holds. */
-const OWN_ENTITIES = entityFields({
+export const ANSWER_FIELDS = entityFields({
   ...LISTING_ENTITIES,
   person_note_links: ["person", "name", "files"],
   added_source: [
@@ -587,9 +587,6 @@ const OWN_ENTITIES = entityFields({
   records_match: ["linked", "created", "unmatched", "proposed", "errors", "truncated"],
   payment_allocation: ["payment", "invoice", "amount", "currency", "created_at"],
 })
-
-/** The same with `<field>_local` beside each time field, as `--json` prints it. */
-export const ANSWER_FIELDS = withLocalFields(OWN_ENTITIES)
 
 /**
  * The commands that keep to the run's account group (WC-ACCT-13): each reads only the group's accounts and its
