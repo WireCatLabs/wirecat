@@ -24,6 +24,12 @@ None.
 
 ## Next (P2)
 
+- **MEMO-40** · P2 · `search all` drops a mail answer below messages since messages are embedded with their chat
+  title, sender and day (cli-core #3606). Benchmark question k08, whose key record is a mail: in the top 5 for 6 → 5
+  of 7 queries at 1x and 8 → 5 of 12 at 10x. Message cosines rose, and the cross-lane merge orders by cosine after
+  each lane's first hit, so the mail falls out. Starts at cli-core `src/services/search-all-rank.ts:78` (`oneList`).
+  Try comparing a lane's cosines only with its own kind, or a per-lane cosine offset; replay with
+  [cli-testing performance/search/context-fields](https://github.com/WireCatLabs/cli-testing/blob/main/performance/search/context-fields/README.md).
 - **MEMO-34** · P2 · 🟡 `wcat deals` over cli-core's personal CRM tables (slice B2), once CORE-45 ships. Records,
   invoices, payments and the money block in `projects status` shipped in #584, #586 and #588. The commands live in
   wcat (owner, NEED-2161 A). cli-private `plans/2026-11-02-business-ingestion.md` (TASK-886) §4.7.
