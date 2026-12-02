@@ -4,6 +4,34 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.10.8 — 02.12.2026
+
+### Added
+
+- **`wcat search all` points at the tasks that hold your words.** Tasks are not a kind it ranks, so when open tasks
+  hold the words in their title or description, `next` names `wcat tasks list <words>`, which lists them. See
+  [search](docs/search.md).
+- **`wcat documents show` names the organizations a document names**, matched by their whole name in all of its text,
+  as `files sources mentions` matches them; the people it names were already there.
+- **`wcat people link` takes `person:<uid>` and `me`.** `wcat people link telegram:<your id> me` marks you, and
+  `wcat people link email:<address> person:<uid>` joins a mail address to a person. Only you mark who you are. The
+  hints of `wcat context` and of `person:me` now name these commands instead of `tg <profile> contacts link`.
+- **The `mail-triage` and `morning-digest` skills are under 6 KB each**, with the rest in parts that
+  `wcat skill show mail-triage-keep`, `mail-triage-propose`, `mail-triage-stage`, `morning-digest-compare` and
+  `morning-digest-report` print. A scheduled mail-triage run still gets the whole skill in its input.
+
+### Fixed
+
+- **A `--compact` row prints the whole date with its year and your time zone's offset**, now that cli-core 3.9.0
+  draws it (wcat moves to cli-core 3.9.0 and cli-base 3.2.0): `2025-06-03 20:15 +02:00` instead of `06-03 18:15`,
+  and a day as `2025-06-03`, so an agent no longer reads `06-10` as 6 October. `--json` keeps every UTC field and the
+  `<field>_local` beside it, as before.
+- **A search answer with more hits says `# more: change the words`**, not `raise --limit`: a wider limit only pays
+  for more of the same hits.
+- **`wcat search all --help` and the search guide say what CRM search reads.** Deals and leads are found by their
+  title, company, contacts, the notes, calls, emails and tasks a CRM CLI copied onto them, and the text of downloaded
+  CRM files; the help said "title only".
+
 ## 3.10.7 — 02.12.2026
 
 ### Added
