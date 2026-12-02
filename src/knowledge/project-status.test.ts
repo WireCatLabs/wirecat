@@ -116,8 +116,10 @@ it("reads every account the links name, says which, and points next at the chats
       why: expect.stringContaining(": tg <profile> messages sync 555 --since-time 2026-09-03"),
     }),
     expect.objectContaining({
-      kind: "user_action",
-      why: expect.stringContaining(': max work messages list --compact -900 "date>=2026-10-19"'),
+      kind: "command",
+      command: "messages list",
+      args: { chat: "chat:max/11/-900", query: "date>=2026-10-19" },
+      safe_to_auto_execute: true,
     }),
   ])
   expect(body.missing).toContainEqual({
@@ -131,7 +133,7 @@ it("prints the status for a person, and one line per row with --compact", async 
   const text = await status()
   expect(text).toContain("HRB · Harbour site · 2 linked chats in 2 accounts")
   expect(text).toContain('"1C" quiet on their side since 2026-10-12')
-  expect(text).toContain('  2. max work messages list --compact -900 "date>=2026-10-19"')
+  expect(text).toContain('  2. wcat messages list chat:max/11/-900 "date>=2026-10-19"')
   const compact = await status("--compact")
   expect(compact).not.toContain("{")
   expect(compact).toContain("msg:max/11/-900/3")
@@ -148,20 +150,18 @@ it("reads only from --since-time on", async () => {
   expect(await amounts("--since-time", "2026-10-27")).toEqual(["300.00"])
 })
 
-it("names every profile signed in to a chat's account and picks none", async () => {
+it("reads a chat from the store whatever profiles its messenger has, and picks none for a sync", async () => {
   const { status } = await setUp({ work: "11", spare: "11" })
   const body = envelopeOf(await status("--json"))
-  expect(body.next[1].why).toContain("max <profile> messages list")
+  expect(body.next[1].line).toBe('wcat messages list chat:max/11/-900 "date>=2026-10-19"')
   expect(body.missing.filter((one: { field: string }) => one.field === "next_command")).toEqual([
-    {
-      field: "next_command",
-      why:
-        "no tg profile here is signed in to account 22; profiles: none; " +
-        "2 max profiles are signed in to account 11: spare, work — choose one with --sync-profile max=<profile>",
-    },
+    { field: "next_command", why: "no tg profile here is signed in to account 22; profiles: none" },
   ])
-  const chosen = envelopeOf(await status("--json", "--sync-profile", "max=spare"))
-  expect(chosen.next[1].why).toContain("max spare messages list")
+  const chosen = envelopeOf(await status("--json", "--sync-profile", "tg=spare"))
+  expect(chosen.missing).toContainEqual({
+    field: "next_command",
+    why: "tg profile spare is not signed in here; profiles: none",
+  })
 })
 
 it("answers over MCP with the same item", async () => {
@@ -177,7 +177,7 @@ it("answers over MCP with the same item", async () => {
   expect(result.isError, JSON.stringify(result.content)).toBeFalsy()
   const body = result.structuredContent as { item: { key: string }; next: { kind: string; why: string }[] }
   expect(body.item.key).toBe("HRB")
-  expect(body.next.map((step) => step.kind)).toEqual(["user_action", "user_action"])
+  expect(body.next.map((step) => step.kind)).toEqual(["user_action", "command"])
 })
 
 it("reads the linked chats of the purposes asked, and refuses one it does not know", async () => {

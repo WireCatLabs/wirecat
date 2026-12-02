@@ -152,3 +152,62 @@ it("gives an agent a note's text only while the command that reads it is allowed
     })
   }
 })
+
+it("withholds a tracker issue's text from a server that denies tracker.list, and reads a chat by chat or ref", async () => {
+  const env = await ownerStore()
+  const store = await openStore({ env })
+  const linear = { provider: "linear", account: "acme" }
+  await store.accounts.saveAccount(linear, { name: "Acme" })
+  await store.tracker.save(
+    linear,
+    "issue",
+    [{ externalId: "i1", title: "Harbour sheet", description: "The dock row is missing" }],
+    Date.now(),
+  )
+  await store.messages.saveMessages(
+    { provider: "telegram", account: "1" },
+    "-100",
+    [
+      {
+        id: "7",
+        chatId: "-100",
+        senderId: "9",
+        senderName: "Kai Sample",
+        timestamp: "2026-10-01T10:00:00.000Z",
+        editedAt: null,
+        text: "The budget is ready",
+        outgoing: false,
+        attachments: [],
+        replyTo: null,
+        forwardedFrom: null,
+        reactions: null,
+      },
+    ],
+    { via: "test" },
+  )
+  await store.close()
+  const issue = "tracker:linear/acme/issue/i1"
+
+  expect((await shown(env, [issue])).items?.[0]).toMatchObject({ text: expect.stringContaining("dock row") })
+  const denied = await shown(env, [issue], ["tracker.list=deny"])
+  expect(denied.items?.[0]).not.toHaveProperty("text")
+  expect(denied.missing).toContainEqual({ field: "text", why: `${issue}: wcat's MCP server denies tracker.list` })
+
+  const [server, transport] = InMemoryTransport.createLinkedPair()
+  await createMemoServer(env, createProgram).connect(server)
+  const client = new Client({ name: "synthetic-agent", version: "1" })
+  await client.connect(transport)
+  try {
+    const call = await commandCaller(client)
+    for (const input of [
+      { chat: "chat:telegram/1/-100" },
+      { ref: "chat:telegram/1/-100", query: "date>=2026-09-01" },
+    ]) {
+      const listed = await call("messages list", input)
+      expect(listed.isError, JSON.stringify(input)).toBeFalsy()
+      expect(JSON.stringify(listed.structuredContent)).toContain("The budget is ready")
+    }
+  } finally {
+    await client.close()
+  }
+})

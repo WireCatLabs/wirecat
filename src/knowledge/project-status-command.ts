@@ -29,7 +29,7 @@ import { dealsText, openDealsOf } from "../finance/deals-command.js"
 import { financeOf, financeText } from "../finance/finance.js"
 import { collect } from "../options.js"
 import { groupScopeOf } from "../store/group.js"
-import { chatRead, chatSync, syncProfileOf } from "./messenger-sync.js"
+import { chatSync, syncProfileOf } from "./messenger-sync.js"
 import { oldPurposeOption, PURPOSES_HELP, purposesAsked } from "./project-gather-command.js"
 
 interface Options {
@@ -66,9 +66,10 @@ const linked = (chat: StatusChatSummary) => {
 }
 
 /**
- * The chats to read are in tg, max or wa, which wcat cannot run: a step names the command to type, with the profile
- * signed in to that chat's account, or `<profile>` when there is none or more than one; `blocked` keeps why. It is a
- * command step only while cli-core builds the answer, which keeps `line`; `asAction` hands it out as a user action.
+ * A chat held in part is synced by tg, max or wa, which wcat cannot run: a step names the command to type, with the
+ * profile signed in to that chat's account, or `<profile>` when there is none or more than one; `blocked` keeps why.
+ * It is a command step only while cli-core builds the answer, which keeps `line`; `asAction` hands it out as a user
+ * action.
  */
 const outside =
   (blocked: Set<string>) =>
@@ -86,8 +87,19 @@ const outside =
     }
   }
 
+/** The stored messages are read here, so reading a chat never needs its messenger CLI or its sign-in. */
+const storedRead = (chat: string, since: string): NextStep => ({
+  kind: "command",
+  step: "messages.list",
+  command: "messages list",
+  args: { chat, query: `date>=${since}` },
+  line: `wcat messages list ${chat} "date>=${since}"`,
+  why: "",
+  safe_to_auto_execute: true,
+})
+
 const asAction = (step: NextStep): NextStep =>
-  step.kind === "command"
+  step.kind === "command" && step.step === "messages.sync"
     ? { kind: "user_action", step: step.step, why: `${step.why}: ${step.line}`, safe_to_auto_execute: false }
     : step
 
@@ -108,7 +120,8 @@ export const projectStatusCommand = (projects: Command, print: Print, env: NodeJ
         "promises found by words are marked pattern: read the cited message before trusting one. Others' questions " +
         "in a group with no role, and others' word-found promises in a group, are counted on the chat's row as " +
         "unlisted, not listed. next names at most " +
-        "two chats to read, with the messenger command that reads them. No model call; nothing leaves this machine",
+        "two chats to read, with the wcat command that reads their stored messages, or the messenger command that " +
+        "syncs one held in part. No model call; nothing leaves this machine",
     )
     .summary("where a project stands: whose move, open asks, money, chats to read next")
     .argument("<project>", "an existing project's id, project:<id>, key, exact name or alias")
@@ -157,7 +170,8 @@ export const projectStatusCommand = (projects: Command, print: Print, env: NodeJ
       const step = outside(blocked)
       const hints: ProjectStatusHints = {
         sync: (chat, since) => step("messages.sync", chatSync(linked(chat), since, env, chosen)),
-        read: (chat, since) => step("messages.list", chatRead(linked(chat), since, env, chosen)),
+        read: (chat, since) => storedRead(chat.ref, since),
+        readChat: (chat, since) => storedRead(chat.ref, since),
         line: (one) => (one.kind === "command" ? (one.line ?? one.command) : one.why),
       }
       // Under the lock an outside chat's ref would tell the agent that account and chat exist: only a count is said.

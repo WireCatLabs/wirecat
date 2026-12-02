@@ -11,6 +11,7 @@ import * as v from "valibot"
 export const REF_ALIASED = [
   "documents show",
   "messages show",
+  "messages list",
   "people show",
   "bots show",
   "organizations show",

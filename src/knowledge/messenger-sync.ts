@@ -299,14 +299,6 @@ export const chatSync = (
   // A negative group id needs no `--`: no WireCat CLI has a digit short option.
   chatCommand(chat, `messages sync ${chat.chat} --since-time ${since}`, env, chosen)
 
-/** The command that reads one chat's stored messages from `since` (`YYYY-MM-DD`), one line each. */
-export const chatRead = (
-  chat: LinkedChat,
-  since: string,
-  env: NodeJS.ProcessEnv,
-  chosen: Record<string, string> = {},
-): ChatCommand => chatCommand(chat, `messages list --compact ${chat.chat} "date>=${since}"`, env, chosen)
-
 /** `chatSync` as the plain text says it. */
 export const syncHint = (
   chat: LinkedChat,

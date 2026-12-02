@@ -99,17 +99,22 @@ it("says what each reference names and the command that opens it, in the order g
   expect(chat).toMatchObject({
     kind: "chat",
     in: "Telegram",
-    tool: "tg",
+    tool: "wcat",
     state: "available",
-    open: { argv: ["tg", "work", "messages", "list", "chat:telegram/1/-100"], profiles: ["work"], why: null },
+    open: { argv: ["wcat", "messages", "list", "chat:telegram/1/-100"], profiles: [], why: null },
     untrusted: ["title", "in"],
   })
-  expect(message).toMatchObject({ kind: "message", open: { argv: ["tg", "work", "messages", "show", refs[1]] } })
+  expect(message).toMatchObject({
+    kind: "message",
+    open: { argv: ["wcat", "messages", "show", refs[1]] },
+    text: "The budget for the harbour plan is ready",
+    untrusted: ["title", "in", "text"],
+  })
   expect(shownNote).toMatchObject({
     kind: "note",
     title: "Harbour plan",
     state: "available",
-    open: { argv: ["files", "notes", "show", note.ref] },
+    open: { argv: ["wcat", "show", note.ref] },
   })
   expect(shownNote.untrusted).toBeUndefined()
   expect(rest.map((one: { kind: string; state: string }) => [one.kind, one.state])).toEqual([
@@ -131,15 +136,19 @@ it("says what each reference names and the command that opens it, in the order g
   for (const one of answer.items.slice(3, -1)) expect((await run(...one.open.argv.slice(1))).code).toBe(0)
 })
 
-it("never picks a profile: with two on the account it keeps <profile> and lists them", async () => {
+it("names the messenger only for what the store lacks, and never picks its profile", async () => {
   const { root, run } = await setUp()
   writeFileSync(join(root, "tg-state", "accounts", "spare.json"), JSON.stringify({ account: "1" }))
-  const { stdout } = await run("show", "chat:telegram/1/-100")
-  expect(stdout).toContain("open: tg <profile> messages list chat:telegram/1/-100")
+  const missing = "msg:telegram/1/-100/99"
+  const { stdout } = await run("show", missing)
+  expect(stdout).toContain(`open: tg <profile> messages show ${missing}`)
   expect(stdout).toContain("2 tg profiles are signed in to account 1: spare, work")
-  const [item] = envelopeOf((await run("show", "chat:telegram/1/-100", "--json")).stdout).items
-  expect(item.open).toMatchObject({ argv: ["tg", "<profile>", "messages", "list", "chat:telegram/1/-100"] })
+  const [item] = envelopeOf((await run("show", missing, "--json")).stdout).items
+  expect(item).toMatchObject({ state: "unavailable", tool: "tg" })
+  expect(item.open).toMatchObject({ argv: ["tg", "<profile>", "messages", "show", missing] })
   expect(item.open.profiles).toEqual(["spare", "work"])
+  const [stored] = envelopeOf((await run("show", "chat:telegram/1/-100", "--json")).stdout).items
+  expect(stored.open.argv).toEqual(["wcat", "messages", "list", "chat:telegram/1/-100"])
 })
 
 it("refuses a bare number with the references that exist, and a typo with the kind it meant", async () => {
@@ -186,7 +195,7 @@ it("prints one line per item with --compact, keeping each reference, and refuses
   )
   expect(evidence.stdout).toContain("person:2 · Kai Sample · 1 items")
   const show = await run("show", "chat:telegram/1/-100", "--compact")
-  expect(show.stdout).toContain("chat:telegram/1/-100 · chat · available · tg work messages list chat:telegram/1/-100")
+  expect(show.stdout).toContain("chat:telegram/1/-100 · chat · available · wcat messages list chat:telegram/1/-100")
 
   await expect(run("facts", "list", "--compact", "--json")).rejects.toMatchObject({ code: "validation_error" })
   await expect(run("search", "messages", "budget", "--brief", "--compact")).rejects.toThrow(/pick one/)

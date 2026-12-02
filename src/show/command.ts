@@ -7,10 +7,10 @@ import {
   openOf,
   type ProfilesFor,
   parseReference,
-  type RefKindName,
   type RefOpen,
   type RefSummary,
 } from "@wirecat/cli-core"
+import { showMail } from "@wirecat/cli-core/mail"
 import type { Command } from "commander"
 import { answers, shortenedBy, shownTime, wholeList, withStore } from "../answer.js"
 import { profileFor } from "../knowledge/messenger-sync.js"
@@ -41,7 +41,13 @@ const SHOW_WHOLE: StepDefinition = {
 }
 
 /** The wcat command that reads each kind's text: an MCP client denied it gets the title without the text. */
-const TEXT_KEYS: Record<string, string> = { note: "search.notes", document: "documents.show" }
+const TEXT_KEYS: Record<string, string> = {
+  note: "search.notes",
+  document: "documents.show",
+  message: "messages.show",
+  email: "messages.show",
+  tracker: "tracker.list",
+}
 
 const textDenied = (command: Command | undefined, kind: string): string | undefined => {
   const key = TEXT_KEYS[kind]
@@ -52,12 +58,14 @@ const textDenied = (command: Command | undefined, kind: string): string | undefi
 const NUMBERED = ["note", "document", "person", "organization", "project", "task", "fact", "memory"] as const
 
 /**
- * wcat's own read for each kind it holds, and the files CLI's for notes; a messenger's kinds open in the CLI the
- * provider registry names.
+ * wcat's own read for each kind its store holds, so a reference opens here even where the CLI that brought it is
+ * missing or signed out (29 benchmark sessions got a tg sign-in error instead of a stored message). A kind with none
+ * opens in the CLI the provider registry names.
  */
-export const LOCAL_OPENS: Partial<Record<RefKindName, string[]>> = {
-  note: ["files", "notes", "show"],
-  document: ["files", "notes", "show"],
+export const LOCAL_OPENS: Partial<Record<RefSummary["kind"], string[]>> = {
+  note: ["wcat", "show"],
+  document: ["wcat", "documents", "show"],
+  tracker: ["wcat", "show"],
   person: ["wcat", "context"],
   organization: ["wcat", "organizations", "context"],
   project: ["wcat", "projects", "context"],
@@ -65,6 +73,12 @@ export const LOCAL_OPENS: Partial<Record<RefKindName, string[]>> = {
   fact: ["wcat", "facts", "show"],
   memory: ["wcat", "memories", "show"],
   message: ["wcat", "messages", "show"],
+  email: ["wcat", "messages", "show"],
+  chat: ["wcat", "messages", "list"],
+  email_thread: ["wcat", "messages", "list"],
+  contact: ["wcat", "people", "show"],
+  meeting: ["wcat", "meetings", "show"],
+  bot: ["wcat", "bots", "show"],
   invoice: ["wcat", "invoices", "show"],
   payment: ["wcat", "payments", "show"],
   order: ["wcat", "orders", "show"],
@@ -80,7 +94,7 @@ export const LOCAL_OPENS: Partial<Record<RefKindName, string[]>> = {
 }
 
 /** The permission key of the wcat command that opens a kind, such as `invoices.show`. */
-export const openKeyOf = (kind: string) => LOCAL_OPENS[kind as RefKindName]?.slice(1).join(".")
+export const openKeyOf = (kind: string) => LOCAL_OPENS[kind as RefSummary["kind"]]?.slice(1).join(".")
 
 /**
  * `wcat show` tells what the command that opens a reference would, so an MCP client denied that command is refused
@@ -109,6 +123,7 @@ const OTHERS = new Set([
   "meeting",
   "agent",
   "bot",
+  "tracker",
 ])
 
 const ACCOUNT_KEY = /^[a-z][a-z-]*:\S+$/
@@ -124,6 +139,15 @@ const taskOpen = (summary: RefSummary, open: RefOpen): RefOpen => {
     ...open,
     argv: summary.in !== null && ACCOUNT_KEY.test(summary.in) ? [...argv, "--source", summary.in] : argv,
   }
+}
+
+/** `people show` takes a contact as the identity `telegram:9`; every other kind opens by its reference. */
+const localOpen = (summary: RefSummary): RefOpen | undefined => {
+  const words = LOCAL_OPENS[summary.kind]
+  if (words === undefined || summary.state !== "available") return undefined
+  const reference = parseReference(summary.ref)
+  const target = reference.type === "contact" ? `${reference.provider}:${reference.id}` : summary.ref
+  return { argv: [...words, target], profiles: [], why: null }
 }
 
 const shellWord = (word: string) => (/^[\w@%+=:,./<>~-]+$/.test(word) ? word : `'${word.replaceAll("'", "'\\''")}'`)
@@ -188,7 +212,7 @@ export const showReferences = async (
       tool: null,
       state: "unavailable",
     }
-    const open = taskOpen(summary, openOf(summary, ports))
+    const open = taskOpen(summary, localOpen(summary) ?? openOf(summary, ports))
     return {
       ref: summary.ref,
       kind: summary.kind,
@@ -196,7 +220,7 @@ export const showReferences = async (
       in: summary.in,
       at: summary.at,
       provider: summary.provider,
-      tool: summary.tool ?? open.argv?.[0] ?? null,
+      tool: open.argv?.[0] ?? summary.tool,
       state: summary.state,
       open: { ...open, line: open.argv?.map(shellWord).join(" ") ?? null },
       ...(OTHERS.has(summary.kind) ? { untrusted: ["title", "in"] } : {}),
@@ -220,14 +244,41 @@ export const showReferences = async (
   return shown
 }
 
+const notFound = (error: unknown): undefined => {
+  if (isCliError(error) && error.code === "not_found") return undefined
+  throw error
+}
+
+/** A comment's body, or an issue's, project's or sprint's description, under its title. */
+const trackerText = (summary: Pick<Shown, "title">, record: object | undefined): string | undefined => {
+  if (record === undefined) return undefined
+  const body = "body" in record ? record.body : "description" in record ? record.description : null
+  return [summary.title, typeof body === "string" ? body : null].filter((part) => part).join("\n\n")
+}
+
+/** The stored text of a reference: wcat reads it here, never through the CLI that brought it. */
+const storedText = async (store: MessageStore, one: Shown): Promise<string | undefined> => {
+  if (one.kind === "note" || one.kind === "document") return (await store.notes.note(one.ref).catch(notFound))?.text
+  if (one.kind === "email")
+    return (await showMail(store, one.ref, { before: 0, after: 0, full: false }).catch(notFound))?.[0]?.text
+  const reference = parseReference(one.ref)
+  if (reference.type === "message") {
+    const key = { provider: reference.provider, account: reference.account }
+    const message = await store.messages.message(key, reference.message, { chatId: reference.chat })
+    return message === undefined ? undefined : (message.text ?? "")
+  }
+  if (reference.type === "tracker") {
+    const key = { provider: reference.provider, account: reference.account }
+    return trackerText(one, (await store.tracker.get(key, reference.kind, reference.id))?.record)
+  }
+  return undefined
+}
+
 /** Counted in code points, as `documents show` counts them, so a cut never splits a character. */
 const textOf = async (store: MessageStore, one: Shown, maxChars: number): Promise<Partial<Shown>> => {
-  const note = await store.notes.note(one.ref).catch((error: unknown) => {
-    if (isCliError(error) && error.code === "not_found") return undefined
-    throw error
-  })
-  if (note === undefined) return { state: "unavailable" }
-  const whole = Array.from(note.text)
+  const text = await storedText(store, one)
+  if (text === undefined) return { state: "unavailable" }
+  const whole = Array.from(text)
   return {
     text: whole.slice(0, maxChars).join(""),
     text_length: whole.length,
@@ -261,14 +312,13 @@ const blockOf = (one: Shown): string =>
 export const showCommand = (program: Command, streams: Streams, env: NodeJS.ProcessEnv): void => {
   const { print } = answers(program, streams, env)
   annotate(program.command("show"), { effects: LOCAL_READ, partial: true })
-    .description("what any reference names, and the command that opens it; a note or document with its text")
-    .argument("<ref...>", "1 to 100 references any WireCat CLI printed: chat:, msg:, note:, document:, person:, task:…")
-    .option(
-      "--max-chars <n>",
-      `characters of a note's or document's text at most, 1–${MAX_CHARS}`,
-      between(1, MAX_CHARS),
-      SHOWN_CHARS,
+    .description(
+      "what any reference names and the wcat command that opens it, read from the store; a note, document, message, " +
+        "email or tracker item comes with its text",
     )
+    .summary("what a reference names, with its stored text and the wcat command that opens it")
+    .argument("<ref...>", "1 to 100 references any WireCat CLI printed: chat:, msg:, note:, document:, person:, task:…")
+    .option("--max-chars <n>", `characters of each text at most, 1–${MAX_CHARS}`, between(1, MAX_CHARS), SHOWN_CHARS)
     .option("--json", "print JSON; --json=ref,title keeps only those fields")
     .action(async (refs: string[], options: { json?: boolean; maxChars: number }, command: Command) => {
       const { items, notes } = await withStore(env, async (store) => ({
