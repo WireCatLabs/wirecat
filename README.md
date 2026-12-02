@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/WireCatLabs/wirecat/main/docs/images/social-preview.png" alt="Local knowledge for your AI agents" width="100%">
+  <img src="https://raw.githubusercontent.com/WireCatLabs/wirecat/main/docs/images/social-preview.png" alt="wcat: local knowledge for your AI agents, part of WireCat" width="100%">
 </p>
 
 <h1 align="center">wcat</h1>
@@ -30,18 +30,12 @@ about this person, where did we discuss this, what did I promise. Every answer p
 
 **Example** — search two invented notes in a notes folder:
 
-```text
-$ wcat search notes budget Friday
-Searched by words only: embeddinggemma is not downloaded — install it with a WireCat CLI that has `models download` (tg, max or wa); they share the model folder
+<p align="center">
+  <img src="https://raw.githubusercontent.com/WireCatLabs/wirecat/main/docs/images/search-notes.png" alt="$ wcat search notes budget Friday — Projects/Harbour budget.md: Review the Harbour budget by Friday. people/Alice Example.md: Asked for the revised budget by Friday. showing 1–2 of 2" width="100%">
+</p>
 
-Projects/Harbour budget.md
-  Review the Harbour budget by Friday.
-people/Alice Example.md
-  Asked for the revised budget by Friday.
-```
-
-Each hit names its file and shows a matching excerpt. The diagnostic line goes to stderr: the local model
-is missing, so this search used words only. `--json` returns structured results for an agent or script.
+Each hit names its file and shows a matching excerpt. Without the local model, wcat also says on stderr that it
+searched by words only. `--json` returns structured results for an agent or script.
 
 ## Quick start
 

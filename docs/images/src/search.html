@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>wcat search example</title>
+<!-- Rendered to ../search-notes.png by render.ts. The text is real wcat output, copied from a run on a throwaway
+     store seeded with the two invented notes of the README example; never from a real store. -->
+<style>
+  html, body { margin: 0; width: 1280px; height: 420px; background: #000; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; }
+  .terminal {
+    width: 1160px; box-sizing: border-box; padding: 36px 44px; border: 2px solid #2a2f45; border-radius: 16px;
+    font: 28px/1.5 "DejaVu Sans Mono", monospace; color: #eef3df; white-space: pre;
+  }
+  .prompt {
+    background: linear-gradient(90deg, #1ad8ff 0%, #8a5cff 50%, #ff1fd6 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .path { color: #1ad8ff; }
+  .dim { color: #a9b8d9; }
+</style>
+</head>
+<body>
+<div class="terminal"><span class="prompt">$</span> wcat search notes budget Friday
+
+<span class="path">Projects/Harbour budget.md</span>
+<span class="dim">  Review the Harbour budget by Friday.</span>
+<span class="path">people/Alice Example.md</span>
+<span class="dim">  Asked for the revised budget by Friday.</span>
+<span class="dim">showing 1–2 of 2</span></div>
+</body>
+</html>
