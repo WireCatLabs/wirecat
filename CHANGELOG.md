@@ -4,6 +4,38 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.10.7 — 02.12.2026
+
+### Added
+
+- **`wcat owner show` tells agents who you are and what your companies do, in one read.** Your name, the text about
+  you, your files and folders, and each of your own companies with its domains, your role and position, its text,
+  files and folders; `next` names what to read after it. `wcat owner update --name … --text-file …` writes yours, and
+  `wcat owner companies list|add|update|remove` your companies: `add` finds the company by its domain, then its exact
+  name, before it makes one, and refuses free mail and a domain another organization holds. Only you write them: an
+  agent's terminal asks with `--as-owner`, WireCat Desktop passes `--from-app`
+  ([people](docs/people.md#you-and-your-own-companies)).
+- **cli-core 3.8.14 and cli-base 3.1.9.** The store calls behind `wcat owner` (the owner's name, the own company found
+  by domain or name, website domains with the free-mail and held-domain checks) and the word `companies`. cli-core
+  3.8.13 also brings its own changes.
+- **`wcat messages list <chat>` reads one chat's or email thread's stored messages,** the newest page oldest first,
+  narrowed by a `date` query (`'date>=7d'`), with `--limit` and `--cursor` for the page before. It reads wcat's store, as every wcat read does
+  ([search](docs/search.md)).
+
+### Fixed
+
+- **`wcat show` reads every reference from the store and opens it with a wcat command, never another CLI.** A message
+  or email now comes with its text, as a note, document or tracker item does, and `open` names `wcat messages show`,
+  `wcat messages list`, `wcat people show`, `wcat meetings show` or `wcat documents show` instead of `tg`, `max`, `wa`
+  or `files`. Before, `show` sent agents to `tg <profile> messages show`, which failed with a sign-in error wherever
+  tg was missing or signed out, though the message was stored. Only a reference the store lacks still names the CLI
+  that can fetch it.
+- **`wcat projects status` and `projects evidence` read a chat with `wcat messages list`.** The step that reads a
+  chat's messages named the messenger's own `messages list` and needed its profile; a sync of a chat held in part
+  still names the messenger.
+- **The wcat skill says how to read a found record and its neighbours** (`wcat show`, `wcat messages show --before-n
+  --after-n`, `wcat messages list`) and no longer sends an agent to another CLI to read.
+
 ## 3.10.6 — 01.12.2026
 
 ### Added
