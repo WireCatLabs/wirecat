@@ -2,14 +2,12 @@ import { existsSync } from "node:fs"
 import { CliError, createRenderer, type Streams } from "@wirecat/cli-base"
 import { metaOf } from "@wirecat/cli-base/commands"
 import { timezoneOf } from "@wirecat/cli-base/query"
-import { COMPACT_FLAG, clockMeta } from "@wirecat/cli-base/standards"
+import { COMPACT_FLAG } from "@wirecat/cli-base/standards"
 import {
-  answerFields,
   type Body,
   compactText,
   currentRun,
   itemOf,
-  type JsonFieldsResolver,
   type ListInput,
   listOf,
   type MessageStore,
@@ -18,6 +16,7 @@ import {
   resolveOutput,
   rootOf,
   sealed,
+  shownTime,
   storePath,
 } from "@wirecat/cli-core"
 import type { Command } from "commander"
@@ -27,6 +26,8 @@ import { snakeKeys } from "./output.js"
 import { rowOf, sectionRowOf } from "./rows.js"
 import { crmNotes } from "./store/crm-viewer.js"
 import { terminalOf } from "./terminal.js"
+
+export { shownDay, shownTime } from "@wirecat/cli-core"
 
 export const itemAnswer = <T>(value: T, extra?: Parameters<typeof itemOf>[1]) => itemOf(snakeKeys(value), extra)
 
@@ -98,58 +99,11 @@ const zoneOf = (command?: Command) => timezoneOf(command?.opts<{ timezone?: stri
 
 const UTC_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/u
 
-/** The same moment on the zone's wall clock with its offset: `2026-01-15T00:30:00.000+01:00`. */
-const localIso = (iso: string, zone: string) => clockMeta(Date.parse(iso), zone).now_local
-
-/**
- * A stored time as a person reads it, `2026-01-15 00:30 +01:00`: an agent that read UTC near midnight named the wrong
- * day. A value that is not a UTC time is cut as before, since reading it as one would move it.
- */
-export const shownTime = (at: string, zone = timezoneOf()): string => {
-  if (!UTC_TIME.test(at)) return at.slice(0, 16).replace("T", " ")
-  const local = localIso(at, zone)
-  return `${local.slice(0, 16).replace("T", " ")} ${local.slice(23)}`
-}
-
-/** A stored time's day on the zone's calendar. */
-export const shownDay = (at: string, zone = timezoneOf()): string =>
-  UTC_TIME.test(at) ? localIso(at, zone).slice(0, 10) : at.slice(0, 10)
-
 // The owner's or a provider's own words, left as they came.
 const VERBATIM = new Set(["front_matter", "metadata", "headers", "provider_metadata"])
 
 const isFields = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value)
-
-// Names a time field goes by, so `--json=<name>_local` is a field the answer declares.
-const TIME_FIELD = /^(at|since|until|due|timestamp)$|_(at|time|timestamp|since|until|due)$/u
-
-/** An answer's declared fields with `<field>_local` beside each time field, as `--json` prints them. */
-export const withLocalFields =
-  (resolve: JsonFieldsResolver): JsonFieldsResolver =>
-  (command) => {
-    const fields = answerFields(command, resolve)
-    return fields?.flatMap((field) => (TIME_FIELD.test(field) ? [field, `${field}_local`] : [field]))
-  }
-
-/** Each UTC time with `<key>_local` beside it (WC-TIME-2); the UTC key stays as it was for every consumer. */
-const besideLocal = (value: unknown, zone: string, added: { count: number }): unknown => {
-  if (Array.isArray(value)) return value.map((one) => besideLocal(one, zone, added))
-  if (!isFields(value)) return value
-  return Object.fromEntries(
-    Object.entries(value).flatMap(([key, one]) => {
-      if (VERBATIM.has(key)) return [[key, one]]
-      if (typeof one === "string" && UTC_TIME.test(one) && !(`${key}_local` in value)) {
-        added.count++
-        return [
-          [key, one],
-          [`${key}_local`, localIso(one, zone)],
-        ]
-      }
-      return [[key, besideLocal(one, zone, added)]]
-    }),
-  )
-}
 
 /** Each UTC time as a person reads it, for the lines cli-core draws from the answer. */
 const shownLocally = (value: unknown, zone: string): unknown => {
@@ -163,15 +117,6 @@ const shownLocally = (value: unknown, zone: string): unknown => {
 
 const withRecords = (body: Body, change: (value: unknown) => unknown): Body =>
   ("items" in body ? { ...body, items: change(body.items) } : { ...body, item: change(body.item) }) as Body
-
-/** The answer an agent or a pipe reads: UTC kept, the local time beside it, and the zone named in `meta.timezone`. */
-const exchanged = (body: Body, given: string): Body => {
-  // A command that read a typed date in a zone already named it, and its local times follow that zone.
-  const zone = body.meta?.timezone ?? given
-  const added = { count: 0 }
-  const local = withRecords(body, (value) => besideLocal(value, zone, added))
-  return added.count === 0 ? body : ({ ...local, meta: { ...local.meta, timezone: zone } } as Body)
-}
 
 /** A command's answer as lines, drawn by cli-core from the command's row; `next` steps are left to the renderer. */
 export const plainText = (body: Body, command?: Command): string => {
@@ -267,7 +212,7 @@ export const answers = (program: Command, streams: Streams, env: NodeJS.ProcessE
     renderAnswer(
       leaf,
       { renderer: drawn ? { ...renderer, note: () => undefined } : renderer, format, streams },
-      format === "pretty" ? body : exchanged(body, zoneOf(leaf)),
+      body,
       drawn ? compactView(leaf, full === true, noted.has(body)) : () => `${text ?? plainText(body, leaf)}\n`,
     )
   }
