@@ -1,7 +1,10 @@
 ---
 name: wcat
 description: >-
-  Search the owner's chats, mail, notes, meetings and documents in one place, and record facts and memories. Use first for any question about the owner's past, people, agreements or files that names no single channel: who said what, what we agreed, find the document, what do I know about X. Start with `wcat search all '<the question in the owner's words>'`. To act in one channel, use its own tool.
+  Answer any question about the owner's messages, mail, calendar, calls and meetings, documents, notes and CRM, even
+  when it names one channel (Telegram, WhatsApp, MAX, mail, the calendar…), and record facts and memories. Start
+  with `wcat search all '<the question in the owner's words>'`. To send, sync or change something, use that channel's
+  tool.
 metadata:
   openclaw:
     requires:
@@ -14,8 +17,9 @@ metadata:
 
 # wcat — the owner's context across messengers, mail and notes
 
-Start every question that names no single channel with `wcat search all`. wcat reads what it finds from its own
-store. It never sends: to send or sync, use that channel's tool (`tg`, `max`, `wa`, `mail`) and the owner's profile.
+Start every question with `wcat search all`, even one that names a channel (Telegram, mail, the calendar). wcat
+reads from its own store and never sends: to send, sync or change something, use that channel's tool (`tg`, `max`,
+`wa`, `mail`, `gcal`) with the owner's profile.
 
 ## Answer a question
 
