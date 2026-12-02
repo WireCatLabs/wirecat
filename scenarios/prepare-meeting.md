@@ -2,6 +2,8 @@
 title: Prepare for a meeting
 goal: Walk into a recurring meeting knowing what was said last time, what is still open and what the project's documents say.
 steps:
+  - run: wcat owner show
+    why: who you are and what your companies do, so the agenda speaks for you
   - run: wcat meetings prepare 85012345678 --source zoom --project HRB
     why: earlier occurrences, their cues and the related messages and mail, each with a source
   - run: wcat meetings actions list status:proposed --source zoom

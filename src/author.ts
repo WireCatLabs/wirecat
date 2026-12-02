@@ -96,6 +96,21 @@ export const whoRuns = async (
   return "owner"
 }
 
+/**
+ * Runs only as the owner, for what only he states: his own companies, his name, the text about him. An agent proposes
+ * such things instead, so its run is refused, not recorded as a proposal.
+ */
+export const ownerOnly = async (
+  command: Command,
+  env: NodeJS.ProcessEnv,
+  { asOwner, question, what }: { asOwner?: boolean | undefined; question: string; what: string },
+): Promise<void> => {
+  if ((await whoRuns(command, env, { asOwner, question })) !== "owner")
+    throw new CliError("permission_error", `only the owner says ${what}; an agent proposes it to him instead`, {
+      reason: "proposal.owner-only",
+    })
+}
+
 /** The decider a store decide method takes. An unattended run is refused: it could be anyone, its own proposer too. */
 export const deciderOf = async (
   command: Command,

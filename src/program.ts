@@ -64,6 +64,7 @@ import { memoriesCommand } from "./memories/command.js"
 import { mentionsCommand } from "./mentions/command.js"
 import { removeMemoSkills } from "./migrate/skill.js"
 import { modelsCommand } from "./models/command.js"
+import { ownerCommand } from "./owner/command.js"
 import { peopleCommand } from "./people/command.js"
 import { readOnlyAvailability, refuseWritesUnderLock } from "./read-only.js"
 import { REASONS } from "./reasons.js"
@@ -613,6 +614,7 @@ const GROUP_AWARE = [
   "pipelines show",
   "stages",
   "organizations",
+  "owner",
   "people list",
   "people check",
   "people add",
@@ -757,6 +759,7 @@ export const createProgram = ({
   tagsCommand(program, streams, env)
   tasksCommand(program, streams, env)
   knowledgeCommands(program, streams, env)
+  ownerCommand(program, streams, env)
   vocabularyCommand(program, streams, env)
   memoriesCommand(program, streams, env)
   mentionsCommand(program, streams, env)
