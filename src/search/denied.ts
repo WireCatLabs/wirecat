@@ -11,3 +11,11 @@ export const deniedCrm = (command: Command, env: NodeJS.ProcessEnv): LeftOut<Dea
 
 export const deniedCrmKinds = (command: Command, env: NodeJS.ProcessEnv): DealKind[] =>
   deniedCrm(command, env).map(({ kind }) => kind)
+
+/** The CRM files' and activities' text wcat's permissions deny, under the keys the CRM CLIs use. */
+export const deniedCrmText = (command: Command, env: NodeJS.ProcessEnv): LeftOut<"crm_file" | "crm_activity">[] =>
+  deniedKindsOf(
+    memoLevels(env, environmentOf(command).agent?.overrides ?? []),
+    ["crm_file", "crm_activity"],
+    "wcat's permissions",
+  )

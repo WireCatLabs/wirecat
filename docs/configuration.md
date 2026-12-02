@@ -147,9 +147,12 @@ proposal decisions stay refused. The shared WireCat read ceiling and `WCAT_READ_
 `search all` shows an agent business data only as far as its lists are allowed: with `"invoices": "deny"` (or
 `invoices.list`, `payments.list`, `orders.list`) it leaves those hits out and says so in its issues.
 `business.list`, a key that names no command, set to `deny` leaves all of it out: invoices, payments, orders,
-contracts, subscriptions, products and wallets.
+contracts, subscriptions, products, wallets and wallet transactions (`transactions.list` on its own).
 Deals and leads follow `deals.list` and `leads.list` the same way, and `crm.list` set to `deny` leaves the whole CRM
-lane out. `events.list` set to `deny` refuses `wcat events list` and leaves calendar events and phone calls out of
+lane out. `files.list` and `activities.list` are the CRM CLIs' own keys, and wcat takes them the same way: `files.list`
+set to `deny` leaves the text of downloaded CRM files out, and `activities.list` set to `deny` finds no deal by its
+activities' words or meaning. So an agent sent from a CRM CLI to wcat reads no more than its CRM profile allows. A
+saved deny binds an agent at the command line too; you at a terminal read everything. `events.list` set to `deny` refuses `wcat events list` and leaves calendar events and phone calls out of
 `search all`. `tracker.list` set to `deny` leaves a tracker's issues, projects and comments (Linear) out of
 `search all`.
 
