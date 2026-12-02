@@ -4,6 +4,16 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.10.10 — 02.12.2026
+
+### Fixed
+
+- **The wcat skill asks the agent to search with the owner's whole question**, typos and names kept, instead of a
+  few key words. It answers from the compact lines when their text is whole and opens a record only when its line
+  ends with `…`. A second search stays on `wcat search all`, since one kind (`search messages`) needs every word, and
+  a `later:` line is opened before its sender is named. In a benchmark the agent with the old skill picked the wrong
+  sender from a `later:` line and found nothing with `search messages`.
+
 ## 3.10.9 — 02.12.2026
 
 ### Added
