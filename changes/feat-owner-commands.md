@@ -7,3 +7,6 @@
   name, before it makes one, and refuses free mail and a domain another organization holds. Only you write them: an
   agent's terminal asks with `--as-owner`, WireCat Desktop passes `--from-app`
   ([people](../docs/people.md#you-and-your-own-companies)).
+- **cli-core 3.8.14 and cli-base 3.1.9.** The store calls behind `wcat owner` (the owner's name, the own company found
+  by domain or name, website domains with the free-mail and held-domain checks) and the word `companies`. cli-core
+  3.8.13 also brings its own changes.
