@@ -59,7 +59,7 @@ the lock fails closed. These commands run under it:
 
 | Group | Commands |
 |---|---|
-| reads | `context`, `show`, `messages show`, `search all`, `messages`, `mail`, `notes` and `people` |
+| reads | `context`, `show`, `messages show`, `messages list`, `search all`, `messages`, `mail`, `notes` and `people` |
 | groups | `groups list`; `groups add`, `remove` and `move` are refused |
 | CRM | every `deals` and `leads` command, every `organizations` command, `pipelines list` and `pipelines show` |
 | people | `people list`, `people add` |
@@ -112,9 +112,11 @@ MCP: a call through it is always the agent's.
 
 ## Open a cited item
 
-Pass search hits' references to `show` as `ref`, a list: a note or document comes with its first 2000 characters, and
-`max_chars` asks for more. Pass a message or email reference to `messages show` as `message`, and a meeting hit's to
-`meetings passage` as `reference`. `documents show`, `messages show`, `people show`, `organizations show`,
+Pass search hits' references to `show` as `ref`, a list: a message, email, note, document or tracker item comes with
+its first 2000 characters, and `max_chars` asks for more. Pass a message or email reference to `messages show` as
+`message`, with `before_n` and `after_n` for the stored messages around it, a chat's reference to `messages list` as
+`chat`, and a meeting hit's to `meetings passage` as `reference`. Each reads wcat's store, so a messenger CLI that is
+missing or signed out does not matter. `documents show`, `messages show`, `people show`, `organizations show`,
 `review show`, `records show` and the business `show` commands (products, contracts, subscriptions, wallets,
 transactions, pipelines) also take their reference as `ref`; `tasks show` and `meetings show` do not yet. `messages show` returns the stored message or email and takes
 `full: true` for whole attachment text. `tags list` lists tags.

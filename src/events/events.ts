@@ -117,7 +117,7 @@ const plusDays = (date: string, days: number) => {
 const midnight = (date: string, zone: string) => dayBoundary(date, zone, false, { start: 0, end: date.length })
 
 /** As cli-core's own events list reads a `starts_at` term: from `lower` on, and before `upper`. */
-const startsWindow = (node: Predicate, zone: string, now: number) => {
+export const startsWindow = (node: Predicate, zone: string, now: number) => {
   const range =
     node.operator === "range"
       ? dateRange(

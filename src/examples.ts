@@ -63,7 +63,14 @@ export const EXAMPLES: Readonly<Record<string, readonly string[]>> = {
     "wcat review findings list --source email:work --json",
     "wcat review findings list status:reviewed --limit 50 --page 2",
   ],
-  "messages show": ["wcat messages show 'msg:email/me%40example.com/thread/42' --before-n 2 --after-n 2"],
+  "messages show": [
+    "wcat messages show 'msg:email/me%40example.com/thread/42' --before-n 2 --after-n 2",
+    "wcat messages show msg:telegram/1/-1001/77 --before-n 5 --after-n 5",
+  ],
+  "messages list": [
+    "wcat messages list chat:telegram/1/-1001 'date>=7d'",
+    "wcat messages list chat:telegram/1/-1001 --limit 100 --json",
+  ],
   "projects actions add": ["wcat projects actions add findings.json"],
   "projects actions list": [
     "wcat projects actions list SYH",

@@ -41,7 +41,7 @@ wcat context <person> [options]
 
 ## `wcat show`
 
-what any reference names, and the command that opens it; a note or document with its text
+what any reference names and the wcat command that opens it, read from the store; a note, document, message, email or tracker item comes with its text
 
 ```sh
 wcat show <ref> [options]
@@ -53,7 +53,7 @@ wcat show <ref> [options]
 
 | Option | What it does |
 |---|---|
-| `--max-chars <n>` | characters of a note's or document's text at most, 1–200000. Default: `2000`. |
+| `--max-chars <n>` | characters of each text at most, 1–200000. Default: `2000`. |
 | `--json` | print JSON; --json=ref,title keeps only those fields. |
 
 **Example:** `wcat show chat:max/500/-1001 document:413`, `wcat show note:12 msg:telegram/1/77/42 --json`, `wcat show contract:2 invoice:4 --json`
@@ -136,13 +136,38 @@ wcat messages show <message> [options]
 
 | Option | What it does |
 |---|---|
-| `--before-n <n>` | also this many earlier emails of its thread. Default: `0`. |
-| `--after-n <n>` | also this many later emails of its thread. Default: `0`. |
+| `--before-n <n>` | also this many earlier stored messages of its chat or emails of its thread. Default: `0`. |
+| `--after-n <n>` | also this many later stored messages of its chat or emails of its thread. Default: `0`. |
 | `--full` | whole attachment text, not the first 4000 characters of each, and the HTML and AMP versions of the body. |
 | `--trimmed` | each email's own text, without quoted earlier mail or the signature — for an agent's reads. |
 | `--json` | print JSON; --json=id,title keeps only those fields. |
 
-**Example:** `wcat messages show 'msg:email/me%40example.com/thread/42' --before-n 2 --after-n 2`
+**Example:** `wcat messages show 'msg:email/me%40example.com/thread/42' --before-n 2 --after-n 2`, `wcat messages show msg:telegram/1/-1001/77 --before-n 5 --after-n 5`
+
+### `wcat messages list`
+
+one chat's or email thread's stored messages, the newest page, oldest first
+
+```sh
+wcat messages list <chat> [query] [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `chat` | required | the chat:provider/account/chat reference a search, show or projects status gives. |
+| `query` | optional | field:value terms that narrow the list — the fields are below. |
+
+| Option | What it does |
+|---|---|
+| `--limit <n>` | most messages, 1–500. Default: `50`. |
+| `--cursor <cursor>` | the next_cursor of the last page: reads the messages before it. |
+| `--json` | print JSON; --json=ref,text keeps only those fields. |
+
+**Returns:** message — ref, id, chat_id, sender_id, sender_name, sender_is_me, timestamp, edited_at, and 31 more; every field: wcat commands info messages list
+
+**Next usually:** `wcat messages show <message>`
+
+**Example:** `wcat messages list chat:telegram/1/-1001 'date>=7d'`, `wcat messages list chat:telegram/1/-1001 --limit 100 --json`
 
 ### `wcat messages acknowledge`
 
@@ -1475,7 +1500,7 @@ wcat projects evidence <project> [options]
 
 ### `wcat projects status`
 
-where a project stands, from the stored messages of every chat confirmed as the project's or its child projects', in every account those links name (meta.accounts lists them): the last message, who replies next, open questions both ways, promises, amounts found by words with their direction (only when the project has no confirmed invoice or payment), payments recorded, billed, paid and owed per currency from confirmed invoices and payments (finance), up to five open deals (deals), how long each --context-query has been quiet on their side, and how much of each chat is held. Amounts, directions and promises found by words are marked pattern: read the cited message before trusting one. Others' questions in a group with no role, and others' word-found promises in a group, are counted on the chat's row as unlisted, not listed. next names at most two chats to read, with the messenger command that reads them. No model call; nothing leaves this machine
+where a project stands, from the stored messages of every chat confirmed as the project's or its child projects', in every account those links name (meta.accounts lists them): the last message, who replies next, open questions both ways, promises, amounts found by words with their direction (only when the project has no confirmed invoice or payment), payments recorded, billed, paid and owed per currency from confirmed invoices and payments (finance), up to five open deals (deals), how long each --context-query has been quiet on their side, and how much of each chat is held. Amounts, directions and promises found by words are marked pattern: read the cited message before trusting one. Others' questions in a group with no role, and others' word-found promises in a group, are counted on the chat's row as unlisted, not listed. next names at most two chats to read, with the wcat command that reads their stored messages, or the messenger command that syncs one held in part. No model call; nothing leaves this machine
 
 ```sh
 wcat projects status <project> [options]

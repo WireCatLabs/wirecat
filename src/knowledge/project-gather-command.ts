@@ -32,6 +32,9 @@ export const purposesAsked = ({ purposes = [], purpose = [] }: { purposes?: stri
   return asked.length === 0 ? {} : { purposes: asked }
 }
 
+/** A chat left out by its purpose is read from the store, never through its messenger CLI. */
+const storedRead = (chat: { ref: string }, since: string) => `wcat messages list ${chat.ref} "date>=${since}"`
+
 interface Options {
   source: string
   purposes?: string[]
@@ -153,7 +156,7 @@ export const projectGatherCommand = (
       const syncs = found.linkedChats.map((one) =>
         one.completeness === null || one.completeness.state === "complete" ? null : chatSync(one, since, env, chosen),
       )
-      const parts = projectAnswerParts(options.sinceTime, found)
+      const parts = projectAnswerParts(options.sinceTime, found, { read: storedRead })
       const blocked = [...new Set(syncs.flatMap((one) => (one && one.command === null ? [one.why] : [])))]
       const missing = [...(parts.missing ?? []), ...blocked.map((why) => ({ field: "sync_command", why }))]
       const next = [...(parts.next ?? []), ...scan].slice(0, MAX_NEXT_STEPS)
@@ -169,6 +172,7 @@ export const projectGatherCommand = (
         projectEvidenceText(found, {
           sync: (chat, at) => syncHint(chat, at, env, chosen),
           showDocument: "wcat show",
+          read: storedRead,
         }),
       )
     })

@@ -15,6 +15,19 @@ const fact: RowShape = {
   text: ["text"],
 }
 
+/** A stored message or email, as `messages show` and `messages list` give it. */
+const MESSAGE_ROW: RowShape = {
+  columns: [
+    { field: "ref" },
+    { field: ["timestamp", "date"], as: "time" },
+    { field: "chat_title" },
+    { field: ["from", "sender_is_me", "sender_name"], tag: "me" },
+    { field: "subject" },
+    { field: "attachments", as: "files" },
+  ],
+  text: ["text", "excerpt"],
+}
+
 /** An order or an invoice, with a row per line under it. */
 const LINED: RowShape = {
   columns: [{ field: "ref" }, { field: "title" }, { field: "status" }, { field: "review" }],
@@ -143,17 +156,8 @@ export const ROWS: Readonly<Record<string, RowShape>> = {
     ],
     text: ["title", "message.text"],
   },
-  "messages show": {
-    columns: [
-      { field: "ref" },
-      { field: ["timestamp", "date"], as: "time" },
-      { field: "chat_title" },
-      { field: ["from", "sender_is_me", "sender_name"], tag: "me" },
-      { field: "subject" },
-      { field: "attachments", as: "files" },
-    ],
-    text: ["text", "excerpt"],
-  },
+  "messages show": MESSAGE_ROW,
+  "messages list": MESSAGE_ROW,
   "projects evidence": {
     columns: [{ field: "project_ref" }],
     sections: { items: "memo_evidence_item", people: "memo_evidence_person", linked_chats: "linked_chat" },

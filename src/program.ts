@@ -598,6 +598,7 @@ const GROUP_AWARE = [
   "context",
   "show",
   "messages show",
+  "messages list",
   "search all",
   "search messages",
   "search mail",

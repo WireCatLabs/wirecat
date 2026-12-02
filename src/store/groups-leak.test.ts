@@ -177,6 +177,11 @@ describe("a work run shows nothing of the home account (final review cases)", ()
       expect(leaked(await outputOf(locked(...args))), args.join(" ")).toEqual([])
   })
 
+  it("reads a work chat and refuses a home one", async () => {
+    expect(await outputOf(locked("messages", "list", "chat:telegram/2/401"))).toContain("Lockcase at work")
+    await expect(locked("messages", "list", "chat:telegram/1/301")).rejects.toMatchObject({ code: "permission_error" })
+  })
+
   it("neither lists, shows nor decides a home action", async () => {
     expect(leaked(await outputOf(locked("actions", "list")))).toEqual([])
     for (const verb of ["show", "confirm", "reject"])
@@ -235,6 +240,7 @@ const SAMPLES = (top: string): Record<string, string> => ({
   project: "LKW",
   note: "note:1",
   message: "msg:telegram/2/401/1",
+  chat: "chat:telegram/2/401",
   task: "LKW-1",
   ref: top === "memories" ? "memory:1" : top === "facts" ? "fact:1" : top === "leads" ? "lead:1" : refs.deal,
   id: top === "actions" ? homeAction : top === "review" ? homeProposal : top === "tasks" ? "LKW-1" : "1",

@@ -22,7 +22,7 @@
       "path": [
         "show"
       ],
-      "summary": "what any reference names, and the command that opens it; a note or document with its text",
+      "summary": "what a reference names, with its stored text and the wcat command that opens it",
       "effects": {
         "remote": "none",
         "local": "read"
@@ -79,6 +79,19 @@
         "local": "read"
       },
       "permission": "messages.show"
+    },
+    {
+      "path": [
+        "messages",
+        "list"
+      ],
+      "summary": "one chat's or email thread's stored messages, the newest page, oldest first",
+      "effects": {
+        "remote": "none",
+        "local": "read"
+      },
+      "permission": "messages.list",
+      "entity": "message"
     },
     {
       "path": [
@@ -4111,6 +4124,12 @@
         "source_modified_at"
       ]
     },
+    "message": {
+      "fields": [
+        "date",
+        "bulk"
+      ]
+    },
     "task_person": {
       "fields": [
         "name",
@@ -4401,12 +4420,6 @@
     "mail_findings": {
       "fields": [
         "status"
-      ]
-    },
-    "message": {
-      "fields": [
-        "date",
-        "bulk"
       ]
     },
     "mail_subscription": {

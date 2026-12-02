@@ -5,6 +5,7 @@
   "documents tree": "read",
   "documents show": "read",
   "messages show": "read",
+  "messages list": "read",
   "people add": "write",
   "people list": "read",
   "people check": "read",

@@ -661,9 +661,7 @@ it("answers show over MCP as JSON, with no --compact for an agent to pass", asyn
   try {
     const shown = await call("show", { ref: ["note:1"] })
     const body = shown.structuredContent as { items: { ref: string; kind: string; open: { argv: string[] } }[] }
-    expect(body.items).toMatchObject([
-      { ref: "note:1", kind: "note", open: { argv: ["files", "notes", "show", "note:1"] } },
-    ])
+    expect(body.items).toMatchObject([{ ref: "note:1", kind: "note", open: { argv: ["wcat", "show", "note:1"] } }])
     const search = await client.callTool({ name: "wcat_tools_search", arguments: { query: "show" } })
     const { items } = search.structuredContent as { items: { command: string; arguments: Record<string, unknown> }[] }
     const tool = items.find((item) => item.command === "show")
