@@ -20,11 +20,12 @@ never because the names match, and a doubtful match waits for you.
 5. Bots
 6. Bring in a phone's contacts
 7. Organizations and projects
-8. Key documents of a project
-9. Who belongs where
-10. Meetings in a project
-11. Other names for projects and tags
-12. Kinds of people and their fields
+8. You and your own companies
+9. Key documents of a project
+10. Who belongs where
+11. Meetings in a project
+12. Other names for projects and tags
+13. Kinds of people and their fields
 
 ## Everything about a person
 
@@ -363,6 +364,49 @@ account, across eight accounts. Read a full batch before review because it can s
 
 A project's key is also used for its
 tasks, such as `HRB-1` ([tasks](tasks.md#tasks-in-a-project)).
+
+## You and your own companies
+
+Tell agents who you are and what your companies do once, and every agent you connect reads it before it writes a
+proposal, answers a client or prepares a meeting for you. It stays on this computer.
+
+```sh
+wcat owner show
+wcat owner update --name 'Noor Test' --text-file bio.md
+wcat owner companies add Northwind --domain northwind.example --role founder --position CEO
+wcat owner companies update organization:12 --text-file company.md --domain northwind.example
+wcat owner companies list
+wcat owner companies remove organization:12
+```
+
+`owner show` gives, in one read: your name and accounts, the text about you, the files and folders about you, and each
+of your own companies by id with its website domains, your role and position there, the text about it, its files and
+its folders. A text over 20 000 characters is cut, with `truncated: true`, and `next` names `wcat show <note>` to read
+it whole. `next` also names each company's `organizations context` and a search of each company folder.
+
+- **`companies add <name>` looks before it makes.** First the organization that holds one of the `--domain` values,
+  as a domain or as an address at it, then the one of exactly that name; one match becomes yours, none makes a new
+  company, more than one is refused with `organization.ambiguous` and the candidates, for you to pass
+  `organization:<id>`. `companies add organization:12` marks that one, as `organizations update --own on` does.
+- **A domain** is refused when it is free mail (`organization.domain-free-mail`), or when another organization holds
+  it (`organization.domain-held`, naming that organization).
+- **`--text` and `--text-file`** replace the text about you or the company and keep the old one as a revision.
+  `--text-file -` reads stdin, for WireCat Desktop (`--from-app`): at your own shell, a run whose stdin is not the
+  terminal counts as unattended and is refused, so give the file's path. `--revision` is the revision you read: an
+  edit made since is refused, and nothing in the command is written.
+- **`--role`** (`owner`, `founder`, `employee` and the other roles in an organization) and **`--position`** change
+  your one relationship with the company, never add a second.
+- **`companies remove`** says one of your companies is not yours any more, whatever a CRM says; the organization, its
+  notes and its links stay. Rename a company with `wcat organizations rename`.
+- **Files and folders** come from the files CLI: `files sources add <file> --subject person:<id>` or
+  `--subject organization:<id>` adds a file, and a folder of documents the files CLI imports about you or a company
+  is listed with its path, document count and last read. `owner show` lists both.
+- **Only you write it.** An agent over MCP and a run with nobody at a terminal are refused, an agent's terminal with
+  `proposal.owner-only` unless `--as-owner` gets a yes at the terminal, and WireCat Desktop passes `--from-app`. An
+  agent that learns something about you proposes a fact instead. `show` and `companies list` are reads.
+- **Under `WCAT_GROUP_LOCK`** the texts and companies show to every group, as your own notes do. Files and folders
+  show only when the group holds their account: put a company's folder in your `work` group
+  (`wcat groups add work import:<name>`).
 
 ## Key documents of a project
 

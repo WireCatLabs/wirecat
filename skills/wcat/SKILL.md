@@ -48,8 +48,8 @@ then search again. A `<profile>` in it means the owner chooses one. Something mi
 - Reads name accounts with `--source`. Reuse the owner's choice; when wcat lists candidates, ask which one.
 - Never write message, mail or note text to a file: quote it with its reference.
 - A `wcat:` line on stderr about sync or mail settings is for the owner: tell them and quote it.
-- Before you write anything (a fact, a memory, a source, a template), read topic `proposals`: what you write waits
-  for the owner, and some commands are his alone.
+- Writing for the owner: read `wcat owner show` first. Writing into wcat: read topic `proposals`; it waits for
+  the owner, and some commands are his alone.
 
 ## More, when the task needs it
 

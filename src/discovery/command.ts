@@ -97,6 +97,7 @@ const SECTIONS: [string, HelpSection][] = [
   ["actions", "write"],
   ["review", "write"],
   ["organizations", "organise"],
+  ["owner", "organise"],
   ["invoices", "organise"],
   ["orders", "organise"],
   ["deals", "organise"],

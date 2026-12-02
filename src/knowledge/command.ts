@@ -37,7 +37,7 @@ import {
 } from "@wirecat/cli-core"
 import { type Command, InvalidArgumentError } from "commander"
 import { answers, itemAnswer, listAnswer, shortenedBy, wholeList, withStore } from "../answer.js"
-import { byOption, deciderOf, reasonOption, whoRuns } from "../author.js"
+import { byOption, deciderOf, ownerOnly, reasonOption, whoRuns } from "../author.js"
 import { oneOf, positive, readScope, writeScope } from "../options.js"
 import { withOwner } from "../people/owner.js"
 import { decideOne, decisionOf } from "../review/review.js"
@@ -178,16 +178,11 @@ export const knowledgeCommands = (program: Command, streams: Streams, env: NodeJ
       command: Command,
     ) => {
       const ref = `organization:${reference.replace(/^organization:/, "")}`
-      const who = await whoRuns(command, env, {
+      await ownerOnly(command, env, {
         asOwner: options.asOwner,
         question: `mark ${ref} as ${options.own === "on" ? "" : "not "}one of your own companies?`,
+        what: "which companies are his own",
       })
-      if (who !== "owner")
-        throw new CliError(
-          "permission_error",
-          "only the owner says which companies are his own; an agent proposes it to him instead",
-          { reason: "proposal.owner-only" },
-        )
       return owned(options, async (store) => {
         const { ref: marked } = await store.knowledge.setOwnOrganization(ref, options.own === "on")
         const [found] = await store.knowledge.organizations(parseLucene(`id:${marked.slice("organization:".length)}`))

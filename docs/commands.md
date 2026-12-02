@@ -2169,6 +2169,148 @@ wcat reminders update <id> [options]
 
 **Example:** `wcat reminders update 3 --revision 1 --at-time 2026-10-21T09:00:00+02:00 --account telegram:1`
 
+## `wcat owner`
+
+you and your own companies: what agents read before they write for you
+
+### `wcat owner show`
+
+who you are for agents: your name, the text about you, your files and folders, and each of your own companies with its domains, your role, its text, files and folders
+
+```sh
+wcat owner show [options]
+```
+
+| Option | What it does |
+|---|---|
+| `--json` | print JSON; --json=id,title keeps only those fields. |
+
+**Example:** `wcat owner show`, `wcat owner show --json`
+
+### `wcat owner update`
+
+change your name or the text about you that agents read; only you write it, an agent's terminal asks with --as-owner
+
+This command changes the local store or your files.
+
+```sh
+wcat owner update [options]
+```
+
+| Option | What it does |
+|---|---|
+| `--name <name>` | your name, as agents call you. |
+| `--text <text>` | who you are, what you do, how you like to work; it replaces the text there was. |
+| `--text-file <path>` | the same text from a file; - reads stdin. |
+| `--revision <n>` | the text's revision you read, so an edit made since is not overwritten. |
+| `--json` | print JSON; --json=id,title keeps only those fields. |
+| `--as-owner` | act as you although an agent's terminal runs wcat (AI_AGENT or CLAUDECODE set); asks y/N at the terminal. |
+| `--from-app` | you did this in WireCat Desktop: record it as yours, with no terminal question. |
+
+**Example:** `wcat owner update --name 'Noor Test' --text-file bio.md`, `wcat owner update --text 'Founder of Northwind' --revision 2`
+
+### `wcat owner companies`
+
+your own companies, one or several
+
+#### `wcat owner companies list`
+
+your own companies by id, each with its domains, your role, its text, files and folders
+
+```sh
+wcat owner companies list [query] [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `query` | optional | field:value terms that narrow the list — the fields are below. |
+
+| Option | What it does |
+|---|---|
+| `--json` | print JSON; --json=id,title keeps only those fields. |
+
+**Returns:** organization — id, ref, kind, name, scope, sector, own, own_by, and 1 more; every field: wcat commands info owner companies list
+
+**Example:** `wcat owner companies list`, `wcat owner companies list 'name:north*' --json`
+
+#### `wcat owner companies add`
+
+mark a company as one of yours: organization:<id>, or a name, found first by --domain, then by that exact name, and made only when none matches. Only you say it; an agent's terminal asks with --as-owner
+
+This command changes the local store or your files.
+
+```sh
+wcat owner companies add <company> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `company` | required | organization:<id>, or the company's name. |
+
+| Option | What it does |
+|---|---|
+| `--domain <domain>` | a website domain of the company, such as northwind.example; repeat for more. |
+| `--role <role>` | your part in it: employee, contractor, founder, owner, manager, adviser, contact. |
+| `--position <title>` | your job title there, such as CEO. |
+| `--text <text>` | what the company does, for agents to read; it replaces the text there was. |
+| `--text-file <path>` | the same text from a file; - reads stdin. |
+| `--revision <n>` | the text's revision you read, so an edit made since is not overwritten. |
+| `--json` | print JSON; --json=id,title keeps only those fields. |
+| `--as-owner` | act as you although an agent's terminal runs wcat (AI_AGENT or CLAUDECODE set); asks y/N at the terminal. |
+| `--from-app` | you did this in WireCat Desktop: record it as yours, with no terminal question. |
+
+**Example:** `wcat owner companies add Northwind --domain northwind.example --role founder --position CEO`, `wcat owner companies add organization:12`
+
+#### `wcat owner companies update`
+
+add domains, set your role and position, or the text about one of your own companies; its name changes with wcat organizations rename
+
+This command changes the local store or your files.
+
+```sh
+wcat owner companies update <organization> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `organization` | required | organization:<id>, one of your own companies. |
+
+| Option | What it does |
+|---|---|
+| `--domain <domain>` | a website domain of the company, such as northwind.example; repeat for more. |
+| `--role <role>` | your part in it: employee, contractor, founder, owner, manager, adviser, contact. |
+| `--position <title>` | your job title there, such as CEO. |
+| `--text <text>` | what the company does, for agents to read; it replaces the text there was. |
+| `--text-file <path>` | the same text from a file; - reads stdin. |
+| `--revision <n>` | the text's revision you read, so an edit made since is not overwritten. |
+| `--json` | print JSON; --json=id,title keeps only those fields. |
+| `--as-owner` | act as you although an agent's terminal runs wcat (AI_AGENT or CLAUDECODE set); asks y/N at the terminal. |
+| `--from-app` | you did this in WireCat Desktop: record it as yours, with no terminal question. |
+
+**Example:** `wcat owner companies update organization:12 --text-file company.md --domain northwind.example`
+
+#### `wcat owner companies remove`
+
+say a company is not one of yours any more, whatever a CRM says; the organization, its notes and links stay
+
+This command changes the local store or your files.
+
+```sh
+wcat owner companies remove <organization> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `organization` | required | organization:<id>, one of your own companies. |
+
+| Option | What it does |
+|---|---|
+| `--json` | print JSON; --json=id,title keeps only those fields. |
+| `--as-owner` | act as you although an agent's terminal runs wcat (AI_AGENT or CLAUDECODE set); asks y/N at the terminal. |
+| `--from-app` | you did this in WireCat Desktop: record it as yours, with no terminal question. |
+
+**Example:** `wcat owner companies remove organization:12`
+
 ## `wcat vocabulary`
 
 canonical projects, tags and topics with explicit aliases

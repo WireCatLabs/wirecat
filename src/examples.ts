@@ -215,6 +215,20 @@ export const EXAMPLES: Readonly<Record<string, readonly string[]>> = {
     "wcat organizations update organization:1 --own on",
     "wcat organizations update organization:1 --own off",
   ],
+  "owner show": ["wcat owner show", "wcat owner show --json"],
+  "owner update": [
+    "wcat owner update --name 'Noor Test' --text-file bio.md",
+    "wcat owner update --text 'Founder of Northwind' --revision 2",
+  ],
+  "owner companies list": ["wcat owner companies list", "wcat owner companies list 'name:north*' --json"],
+  "owner companies add": [
+    "wcat owner companies add Northwind --domain northwind.example --role founder --position CEO",
+    "wcat owner companies add organization:12",
+  ],
+  "owner companies update": [
+    "wcat owner companies update organization:12 --text-file company.md --domain northwind.example",
+  ],
+  "owner companies remove": ["wcat owner companies remove organization:12"],
   "organizations show": ["wcat organizations show organization:1"],
   "organizations list": [
     "wcat organizations list name:*harbour*",
