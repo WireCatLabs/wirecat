@@ -331,7 +331,9 @@ describe("digests by name", () => {
     const weekly = await run("skill", "show", "morning-digest")
     expect(weekly).toContain("## This digest: weekly")
     expect(weekly).toMatch(/wcat review agenda --compact --limit 40 --since-time \S+ --source mail/)
-    expect(weekly).toContain("Only money.")
+    expect(weekly).not.toContain("Only money.")
+    expect(weekly).toContain("it ends `wcat skill show morning-digest-report`")
+    expect(await run("skill", "show", "morning-digest-report")).toMatch(/Only money\.$/)
 
     env.WCAT_SCHEDULED = "morning-digest"
     const morning = await run("skill", "show", "morning-digest")

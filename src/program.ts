@@ -34,7 +34,7 @@ import { configCommand } from "./config-command.js"
 import { contextCommand } from "./context/command.js"
 import { SHELL_OVERRIDES } from "./contract-overrides.js"
 import { digestCommand } from "./digest/backfill.js"
-import { digestAddendum, withBrief } from "./digest/brief.js"
+import { digestAddendum, withBrief, withBriefNote } from "./digest/brief.js"
 import { commandsCommand, placeInSections } from "./discovery/command.js"
 import { doctorCommand } from "./doctor/command.js"
 import { documentsCommand } from "./documents/command.js"
@@ -75,6 +75,7 @@ import { syncCommand } from "./run/import.js"
 import { scheduleCommand } from "./schedule/command.js"
 import { searchCommand } from "./search/command.js"
 import { showCommand } from "./show/command.js"
+import { MAIL_TRIAGE_PARTS, MORNING_DIGEST_PARTS } from "./skill-parts.js"
 import { memoListContext, scopeRunsToGroup } from "./store/group.js"
 import { groupsCommand } from "./store/groups-command.js"
 import { storeCommand } from "./store/info-command.js"
@@ -833,7 +834,19 @@ export const createProgram = ({
             SKILL_TOPICS.map((topic) => [topic, new URL(`../skills/wcat/topics/${topic}.md`, import.meta.url)]),
           ),
           "mail-triage": new URL("../skills/mail-triage/SKILL.md", import.meta.url),
+          ...Object.fromEntries(
+            MAIL_TRIAGE_PARTS.map((part) => [
+              `mail-triage-${part}`,
+              new URL(`../skills/mail-triage/references/${part}.md`, import.meta.url),
+            ]),
+          ),
           "morning-digest": new URL("../skills/morning-digest/SKILL.md", import.meta.url),
+          ...Object.fromEntries(
+            MORNING_DIGEST_PARTS.map((part) => [
+              `morning-digest-${part}`,
+              new URL(`../skills/morning-digest/references/${part}.md`, import.meta.url),
+            ]),
+          ),
           "task-triage": new URL("../skills/task-triage/SKILL.md", import.meta.url),
         },
       )
@@ -842,10 +855,19 @@ export const createProgram = ({
       const show = skill.commands.find((command) => command.name() === "show")
       // cli-base's show is synchronous, so the owner's brief is read before it runs.
       show?.description(
-        `${show.description()}; morning-digest ends with your brief from \`wcat digest brief\` when you wrote one`,
+        `${show.description()}; morning-digest-report ends with your brief from \`wcat digest brief\` when you wrote one`,
       )
+      // The digest's window goes where the run starts, the brief after the part read last, so it keeps the last word.
       show?.hook("preAction", async (command) => {
-        brief = command.args[0] === "morning-digest" ? await digestAddendum(env) : undefined
+        const name = command.args[0]
+        const read =
+          name === "morning-digest" || name === "morning-digest-report" ? await digestAddendum(env) : undefined
+        brief =
+          read === undefined
+            ? undefined
+            : name === "morning-digest"
+              ? { brief: undefined, digest: withBriefNote(read) }
+              : { brief: read.brief, digest: undefined }
       })
       return skill
     },

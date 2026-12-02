@@ -18,6 +18,7 @@ import type { Command } from "commander"
 import { answers, itemAnswer, listAnswer, plainText, withStore } from "../answer.js"
 import { configPath } from "../config.js"
 import { between, collect, positive } from "../options.js"
+import { LISTED_ORGANIZATIONS, organizationsNamedIn } from "./organizations.js"
 
 const NOTE =
   "\nEvery account holding documents is read: Drive accounts, notes folders, sources added by hand and imports. " +
@@ -126,7 +127,7 @@ export const documentsCommand = (program: Command, streams: Streams, env: NodeJS
     })
 
   annotate(documents.command("show"), { effects: LOCAL_READ, output: { entity: "document_entry_details" } })
-    .description("one document: a part of its text, its tags, the people it names and its meetings")
+    .description("one document: a part of its text, its tags, the people and organizations it names and its meetings")
     .summary("one document with its text")
     .argument("<document>", "document:<id>, from documents list")
     .option(
@@ -138,9 +139,16 @@ export const documentsCommand = (program: Command, streams: Streams, env: NodeJS
     .option("--max-chars <n>", "characters of text at most, 1–200000", between(1, 200_000), 20_000)
     .option("--json", "print JSON; --json=ref,text keeps only those fields")
     .action(async (ref: string, { json, cursor, maxChars }: { cursor: number; maxChars: number; json?: boolean }) => {
-      const item = await withStore(env, async (store) =>
-        (await withLocalPaths(env, store))(await showDocument(store, ref, { offset: cursor, limit: maxChars })),
-      )
-      print(json, itemAnswer(item))
+      const { item, organizations } = await withStore(env, async (store) => {
+        const shown = (await withLocalPaths(env, store))(
+          await showDocument(store, ref, { offset: cursor, limit: maxChars }),
+        )
+        const named = { ref: shown.ref, title: shown.title, textLength: shown.text_length }
+        return { item: shown, organizations: await organizationsNamedIn(store, named) }
+      })
+      const missing = organizations.complete
+        ? []
+        : [{ field: "organizations", why: `only the first ${LISTED_ORGANIZATIONS} organizations were matched by name` }]
+      print(json, itemAnswer({ ...item, organizations: organizations.items }, { missing }))
     })
 }

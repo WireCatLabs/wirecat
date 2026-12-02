@@ -26,6 +26,7 @@ import { crmViewers as viewersOf } from "../store/crm-viewer.js"
 import { accountsByKind, groupScopeOf, scopedAccounts, WCAT_ACCOUNT } from "../store/group.js"
 import { accountsOf } from "../store/source-list.js"
 import { taskPage } from "../tasks/context.js"
+import { listTasks } from "../tasks/list.js"
 
 export interface EvidenceItem {
   kind: "message" | "note" | "email" | "task"
@@ -214,6 +215,8 @@ export interface QueryInput {
 interface EverywhereExtras {
   tasks: (Awaited<ReturnType<typeof taskPage>>["items"][number] & { heldBy: AccountKey })[]
   tasksIncomplete: boolean
+  /** Open tasks whose own title or description holds the words; tasks are no lane of cli-core's search all. */
+  tasksHolding?: { count: number; query: string }
   /** Why `--harder` sent nothing before cli-core was asked. */
   harderSkipped?: string
 }
@@ -357,12 +360,26 @@ export const searchEverywhere = async (
     tasksIncomplete ||= page.hasMore
   }
   const suspicious = plainOrder ? new Set<string>() : await suspiciousRefs(store, found.items)
+  const asksTasks = only === undefined && group === undefined && source === undefined && !quick
+  const holding = asksTasks ? await tasksHolding(store, text) : 0
   return {
     ...found,
+    ...(holding ? { tasksHolding: { count: holding, query: text } } : {}),
     items: lowerSuspicious(found.items, (item) => suspicious.has(item.ref)),
     tasks: tasks.slice(0, limit),
     tasksIncomplete: tasksIncomplete || tasks.length > limit,
     ...(harderSkipped === undefined ? {} : { harderSkipped }),
+  }
+}
+
+/** A query `tasks list` refuses (a field only messages have) counts no task: the hits still answer. */
+const tasksHolding = async (store: MessageStore, text: string) => {
+  try {
+    const page = await listTasks(store, [text], { limit: 1 }, async () => [])
+    return page.page.total?.value ?? 0
+  } catch (error) {
+    if (isCliError(error) && error.code === "validation_error") return 0
+    throw error
   }
 }
 

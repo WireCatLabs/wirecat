@@ -11,7 +11,7 @@ export const withOwner = async (store: MessageStore, reference: string): Promise
   if (owner === undefined || owner.identities.length === 0)
     throw new CliError(
       "not_found",
-      "person:me: no person is marked as you in the store; mark yours with `tg <profile> contacts link <your id> me`",
+      "person:me: no person is marked as you in the store; mark yours with `wcat people link <messenger>:<your id> me`",
       { reason: "person.no-owner" },
     )
   return `person:${owner.uid}`

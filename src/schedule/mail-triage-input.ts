@@ -1,4 +1,5 @@
 import { AGENT_INPUT_MAX_CHARS, type AgentInput } from "@wirecat/cli-core"
+import { MAIL_TRIAGE_PARTS } from "../skill-parts.js"
 
 const SKILL = "mail-triage"
 
@@ -161,7 +162,7 @@ export const mailboxBlock = (source: string, review: Review, room = Number.POSIT
 }
 
 const PREAMBLE =
-  "Your first reads are below, already done: the mail-triage skill and each mailbox's review. Do not run " +
+  "Your first reads are below, already done: the mail-triage skill with its parts and each mailbox's review. Do not run " +
   "`wcat skill show` or `wcat review mail`. Start at step 2 of the skill. Stage each mailbox's findings in ONE " +
   "`wcat review findings add` call, all mailboxes in the same turn, without `--dry-run`. Then acknowledge each " +
   'mailbox\'s cursor (also a mailbox with nothing to stage) except one marked "do not acknowledge", then write the report.'
@@ -176,7 +177,9 @@ export const mailTriageInput =
     const holder = schedule.onNewMail
     if (!holder) return undefined
     const skill = await run(["skill", "show", SKILL])
-    const parts = [PREAMBLE, "# The skill", skill.trim(), "# The review"]
+    const references = []
+    for (const part of MAIL_TRIAGE_PARTS) references.push((await run(["skill", "show", `${SKILL}-${part}`])).trim())
+    const parts = [PREAMBLE, "# The skill", skill.trim(), ...references, "# The review"]
     const separator = "\n\n"
     let used = parts.join(separator).length + separator.length * 2
     let alone = true

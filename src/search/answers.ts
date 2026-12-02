@@ -91,6 +91,14 @@ const TASKS_OF_HIT: StepDefinition = {
   why: "{count} open tasks point at this result",
 }
 
+const TASKS_HOLDING: StepDefinition = {
+  id: "search.tasks",
+  kind: "command",
+  command: "tasks list",
+  args: [{ name: "query", required: true }],
+  why: "{count} open tasks hold these words in their title or description",
+}
+
 const MEETING_PASSAGE: StepDefinition = {
   id: "hit.passage",
   kind: "command",
@@ -141,6 +149,7 @@ export const allAnswer = (
   found: SearchAllFound & {
     tasks: { source: string; heldBy: AccountKey }[]
     tasksIncomplete: boolean
+    tasksHolding?: { count: number; query: string }
     harderSkipped?: string
   },
   limit: number,
@@ -174,7 +183,15 @@ export const allAnswer = (
       ? [stepOf(MEETINGS_INDEX, {})]
       : []
   // What fills a gap in the answer goes before what reads one hit further.
-  const steps = [...waiting.next, ...archive.next, ...indexing, ...next].slice(0, MAX_NEXT_STEPS)
+  const holding = found.tasksHolding
+    ? [
+        stepOf(TASKS_HOLDING, {
+          args: { query: found.tasksHolding.query },
+          values: { count: found.tasksHolding.count },
+        }),
+      ]
+    : []
+  const steps = [...waiting.next, ...archive.next, ...indexing, ...next, ...holding].slice(0, MAX_NEXT_STEPS)
   return listAnswer("search all", {
     items: found.items.map(allHitItem),
     limit,

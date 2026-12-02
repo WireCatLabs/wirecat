@@ -29,7 +29,7 @@ export const skill: readonly SharedContractOverride[] = [
     command: ["skill", "show"],
     field: "description",
     before: SHOW_DESCRIPTION,
-    after: `${SHOW_DESCRIPTION}; morning-digest ends with your brief from \`wcat digest brief\` when you wrote one`,
+    after: `${SHOW_DESCRIPTION}; morning-digest-report ends with your brief from \`wcat digest brief\` when you wrote one`,
     reason: REASON,
   },
   {
@@ -71,7 +71,7 @@ export const skill: readonly SharedContractOverride[] = [
         required: false,
         variadic: false,
         description:
-          "a part of this skill, or a skill shipped for a task: vocabulary, search, proposals, projects, money, meetings, mcp, mail, mail-triage, morning-digest, task-triage",
+          "a part of this skill, or a skill shipped for a task: vocabulary, search, proposals, projects, money, meetings, mcp, mail, mail-triage, mail-triage-keep, mail-triage-propose, mail-triage-stage, morning-digest, morning-digest-compare, morning-digest-report, task-triage",
       },
     ],
     reason: REASON,

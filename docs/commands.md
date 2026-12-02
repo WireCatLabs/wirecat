@@ -100,7 +100,7 @@ wcat documents tree [options]
 
 ### `wcat documents show`
 
-one document: a part of its text, its tags, the people it names and its meetings
+one document: a part of its text, its tags, the people and organizations it names and its meetings
 
 ```sh
 wcat documents show <document> [options]
@@ -487,8 +487,8 @@ wcat people link <identity> <other> [options]
 
 | Argument | | What it is |
 |---|---|---|
-| `identity` | required | <messenger>:<name or id>. |
-| `other` | required | <messenger>:<name or id> of the person it joins. |
+| `identity` | required | <messenger>:<name or id>, or person:<uid>. |
+| `other` | required | <messenger>:<name or id> or person:<uid> of the person it joins; me: it is you, yours only. |
 
 | Option | What it does |
 |---|---|
@@ -7127,7 +7127,7 @@ your digests: each a name, its times, what it reads, where it is sent and your b
 
 ### `wcat digest brief`
 
-your own instructions on what the morning digest collects: projects, people, topics, what to skip, how many items. The morning-digest skill ends with them, and where they contradict its rules they win; the run stays read only, with wcat as its only tool and the schedule's cost cap. At most 4000 characters
+your own instructions on what the morning digest collects: projects, people, topics, what to skip, how many items. The morning-digest skill's report part ends with them, and where they contradict its rules they win; the run stays read only, with wcat as its only tool and the schedule's cost cap. At most 4000 characters
 
 #### `wcat digest brief show`
 
@@ -7432,7 +7432,7 @@ the instructions an agent is given for this tool
 
 ### `wcat skill show`
 
-print SKILL.md — `wcat skill install` puts it where Claude Code, Codex, Gemini CLI and OpenClaw look for it, and where Hermes does on request; --for prints the copy already there; morning-digest ends with your brief from `wcat digest brief` when you wrote one
+print SKILL.md — `wcat skill install` puts it where Claude Code, Codex, Gemini CLI and OpenClaw look for it, and where Hermes does on request; --for prints the copy already there; morning-digest-report ends with your brief from `wcat digest brief` when you wrote one
 
 ```sh
 wcat skill show [name] [options]
@@ -7440,7 +7440,7 @@ wcat skill show [name] [options]
 
 | Argument | | What it is |
 |---|---|---|
-| `name` | optional | a part of this skill, or a skill shipped for a task: vocabulary, search, proposals, projects, money, meetings, mcp, mail, mail-triage, morning-digest, task-triage. |
+| `name` | optional | a part of this skill, or a skill shipped for a task: vocabulary, search, proposals, projects, money, meetings, mcp, mail, mail-triage, mail-triage-keep, mail-triage-propose, mail-triage-stage, morning-digest, morning-digest-compare, morning-digest-report, task-triage. |
 
 | Option | What it does |
 |---|---|

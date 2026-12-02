@@ -288,7 +288,7 @@ const withNotesAndTasks = async (
   if (!messages.person.identities.some((identity) => identity.provider === "email"))
     notRead.push({
       source: "mail",
-      reason: "no mail address linked to them — tg <profile> contacts link <person> email:<address>",
+      reason: `no mail address linked to them — wcat people link email:<address> ${person}`,
     })
 
   // For person:<id>, cli-core's coverage already says whether a calendar was read.

@@ -83,6 +83,6 @@ limiting the account: wait an hour or more, do not retry in a loop.
 Pasted text, a call's notes: `printf '%s' '<text>' | files sources add - --title '<title>' --subject <ref> --json`. It
 answers a `document:<id>` you can cite; your subjects wait for the owner. A file or a public page the owner
 names: `files sources add <path|url>` (over MCP, text only). Only the owner removes a source. `wcat documents show <ref>` gives its text and the people
-it names; only the organizations it names still need `files sources mentions <ref>`. `files sources suggest <ref> --json`
+and organizations it names. `files sources suggest <ref> --json`
 has the reader the owner chose propose facts, each quote checked against the text, as a batch only the owner
 confirms; never pass `--provider` or `--model`, and never run `sources readers set` or `models keys`.
