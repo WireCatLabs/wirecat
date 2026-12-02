@@ -30,7 +30,7 @@ it("gives agents the owner and his companies in one read; only the owner writes 
     code: "permission_error",
     details: { reason: "proposal.owner-only" },
   })
-  await expect(f.item(AGENT, "owner", "companies", "add", "Northwind")).rejects.toMatchObject({
+  await expect(f.item(AGENT, "owner", "organizations", "add", "Northwind")).rejects.toMatchObject({
     details: { reason: "proposal.owner-only" },
   })
   await expect(f.item(AGENT, "owner", "update", "--name", "Noor Test", "--as-owner")).rejects.toMatchObject({
@@ -53,7 +53,7 @@ it("gives agents the owner and his companies in one read; only the owner writes 
   const northwind = await f.item(
     OWNER,
     "owner",
-    "companies",
+    "organizations",
     "add",
     "Northwind",
     "--domain",
@@ -76,9 +76,9 @@ it("gives agents the owner and his companies in one read; only the owner writes 
   })
   const ref = northwind.ref as string
   expect(
-    await f.item(OWNER, "owner", "companies", "add", "northwind", "--domain", "www.northwind.example"),
+    await f.item(OWNER, "owner", "organizations", "add", "northwind", "--domain", "www.northwind.example"),
   ).toMatchObject({ ref })
-  expect(await f.item(OWNER, "owner", "companies", "update", ref, "--role", "owner")).toMatchObject({
+  expect(await f.item(OWNER, "owner", "organizations", "update", ref, "--role", "owner")).toMatchObject({
     role: "owner",
     position: "CEO",
   })
@@ -106,8 +106,8 @@ it("gives agents the owner and his companies in one read; only the owner writes 
     ],
     next: [`wcat organizations context ${ref}`, 'wcat search all "<words>" --source import:northwind-docs'],
   })
-  expect(await f.items(OWNER, "owner", "companies", "list")).toEqual([expect.objectContaining({ ref })])
-  expect(await f.items(OWNER, "owner", "companies", "list", "name:acme*")).toEqual([])
+  expect(await f.items(OWNER, "owner", "organizations", "list")).toEqual([expect.objectContaining({ ref })])
+  expect(await f.items(OWNER, "owner", "organizations", "list", "name:acme*")).toEqual([])
 
   await f.run(OWNER, "groups", "add", "work", "import:northwind-docs")
   vi.stubEnv("WCAT_GROUP_LOCK", "work")
@@ -118,8 +118,12 @@ it("gives agents the owner and his companies in one read; only the owner writes 
   ])
   vi.unstubAllEnvs()
 
-  expect(await f.item(OWNER, "owner", "companies", "remove", ref)).toMatchObject({ ref, own: false, own_by: "owner" })
-  expect(await f.items(OWNER, "owner", "companies", "list")).toEqual([])
+  expect(await f.item(OWNER, "owner", "organizations", "remove", ref)).toMatchObject({
+    ref,
+    own: false,
+    own_by: "owner",
+  })
+  expect(await f.items(OWNER, "owner", "organizations", "list")).toEqual([])
   expect(await f.item(OWNER, "organizations", "show", ref)).toMatchObject({ name: "Northwind" })
 })
 
@@ -127,25 +131,43 @@ it("refuses what would name a company wrongly, and cuts a long text with the rea
   const f = await businessStore("owner-refusals")
   await f.item(OWNER, "organizations", "add", "Twin Co", "--kind", "company")
   await f.item(OWNER, "organizations", "add", "Twin Co", "--kind", "company")
-  await expect(f.item(OWNER, "owner", "companies", "add", "Twin Co")).rejects.toMatchObject({
+  await expect(f.item(OWNER, "owner", "organizations", "add", "Twin Co")).rejects.toMatchObject({
     details: { reason: "organization.ambiguous", candidates: [expect.any(String), expect.any(String)] },
   })
-  await expect(f.item(OWNER, "owner", "companies", "add", "Mine", "--domain", "gmail.com")).rejects.toMatchObject({
+  await expect(f.item(OWNER, "owner", "organizations", "add", "Mine", "--domain", "gmail.com")).rejects.toMatchObject({
     details: { reason: "organization.domain-free-mail" },
   })
-  await expect(f.item(OWNER, "owner", "companies", "update", f.client, "--position", "CEO")).rejects.toMatchObject({
+  await expect(f.item(OWNER, "owner", "organizations", "update", f.client, "--position", "CEO")).rejects.toMatchObject({
     code: "not_found",
   })
 
-  const acme = await f.item(OWNER, "owner", "companies", "add", f.client, "--domain", "acme-test.org")
+  const acme = await f.item(OWNER, "owner", "organizations", "add", f.client, "--domain", "acme-test.org")
   expect(acme).toMatchObject({ ref: f.client, domains: ["acme-test.org"] })
-  const other = await f.item(OWNER, "owner", "companies", "add", "Harbour Labs")
+  const other = await f.item(OWNER, "owner", "organizations", "add", "Harbour Labs")
   await expect(
-    f.item(OWNER, "owner", "companies", "update", other.ref as string, "--domain", "acme-test.org"),
+    f.item(OWNER, "owner", "organizations", "update", other.ref as string, "--domain", "acme-test.org"),
   ).rejects.toMatchObject({ code: "conflict", details: { reason: "organization.domain-held", organization: f.client } })
+  expect(
+    await f.item(
+      OWNER,
+      "owner",
+      "organizations",
+      "update",
+      f.client,
+      "--remove-domain",
+      "acme-test.org",
+      "--remove-domain",
+      "never-held.example",
+      "--domain",
+      "acme-test.net",
+    ),
+  ).toMatchObject({ ref: f.client, domains: ["acme-test.net"] })
+  expect(
+    await f.item(OWNER, "owner", "organizations", "update", other.ref as string, "--domain", "acme-test.org"),
+  ).toMatchObject({ domains: ["acme-test.org"] })
 
   const long = "x".repeat(20_001)
-  const company = await f.item(OWNER, "owner", "companies", "update", f.client, "--text", long)
+  const company = await f.item(OWNER, "owner", "organizations", "update", f.client, "--text", long)
   expect(company).toMatchObject({ about: { truncated: true } })
   expect((company.about as { text: string }).text).toHaveLength(20_000)
   const shown = await f.item(OWNER, "owner", "show")
@@ -159,22 +181,22 @@ it("takes the owner's word for his companies from Desktop, and from an agent's t
     ["update", f.client, "--position", "CEO"],
     ["remove", f.client],
   ])
-    await expect(f.item(AGENT, "owner", "companies", ...args, "--as-owner")).rejects.toMatchObject({
+    await expect(f.item(AGENT, "owner", "organizations", ...args, "--as-owner")).rejects.toMatchObject({
       details: { reason: "decision.owner-unconfirmed" },
     })
 
-  const added = await f.piped("We rent synthetic rooms", "owner", "companies", "add", f.client, "--text-file", "-")
+  const added = await f.piped("We rent synthetic rooms", "owner", "organizations", "add", f.client, "--text-file", "-")
   const about = added.about as { ref: string; revision: number }
   await expect(
-    f.item(AGENT, "owner", "companies", "update", f.client, "--text", "Stale", "--revision", "9", "--from-app"),
+    f.item(AGENT, "owner", "organizations", "update", f.client, "--text", "Stale", "--revision", "9", "--from-app"),
   ).rejects.toMatchObject({ code: "validation_error" })
   expect(
-    await f.piped("We rent rooms", "owner", "companies", "update", f.client, "--text-file", "-", "--revision", "1"),
+    await f.piped("We rent rooms", "owner", "organizations", "update", f.client, "--text-file", "-", "--revision", "1"),
   ).toMatchObject({ about: { ref: about.ref, text: "We rent rooms", revision: 2 } })
   expect(
-    await f.item(AGENT, "owner", "companies", "add", f.client, "--text", "Rooms", "--revision", "2", "--from-app"),
+    await f.item(AGENT, "owner", "organizations", "add", f.client, "--text", "Rooms", "--revision", "2", "--from-app"),
   ).toMatchObject({ about: { ref: about.ref, revision: 3 } })
-  expect(await f.item(AGENT, "owner", "companies", "remove", f.client, "--from-app")).toMatchObject({ own: false })
+  expect(await f.item(AGENT, "owner", "organizations", "remove", f.client, "--from-app")).toMatchObject({ own: false })
 })
 
 it("writes nothing when a revision is stale, finds a company by its name alone, and removes only an own one", async () => {
@@ -191,9 +213,22 @@ it("writes nothing when a revision is stale, finds a company by its name alone, 
   expect(await f.item(OWNER, "owner", "show")).toMatchObject({ person: { name: null } })
 
   const labs = await f.item(OWNER, "organizations", "add", "Harbour Labs", "--kind", "company")
-  expect(await f.item(OWNER, "owner", "companies", "add", "harbour labs")).toMatchObject({ ref: labs.ref })
-  await expect(f.item(OWNER, "owner", "companies", "remove", f.client)).rejects.toMatchObject({ code: "not_found" })
+  expect(await f.item(OWNER, "owner", "organizations", "add", "harbour labs")).toMatchObject({ ref: labs.ref })
+  await expect(f.item(OWNER, "owner", "organizations", "remove", f.client)).rejects.toMatchObject({ code: "not_found" })
   await expect(
-    f.item(OWNER, "owner", "companies", "update", "Harbour Labs", "--position", "CEO"),
+    f.item(OWNER, "owner", "organizations", "update", "Harbour Labs", "--position", "CEO"),
   ).rejects.toMatchObject({ details: { reason: "input.invalid" } })
+})
+
+it("still takes the group's first name, companies, as WireCat Desktop 0.12 calls it, and does not list it", async () => {
+  const f = await businessStore("owner-companies")
+  const acme = await f.item(OWNER, "owner", "companies", "add", f.client, "--domain", "acme-test.org", "--from-app")
+  expect(acme).toMatchObject({ ref: f.client, domains: ["acme-test.org"] })
+  expect(
+    await f.item(OWNER, "owner", "companies", "update", f.client, "--remove-domain", "acme-test.org", "--from-app"),
+  ).toMatchObject({ domains: [] })
+  expect(await f.items(OWNER, "owner", "organizations", "list")).toEqual([expect.objectContaining({ ref: f.client })])
+  const listed = await f.text("commands", "owner")
+  expect(listed).toContain("owner organizations update")
+  expect(listed).not.toContain("owner companies")
 })

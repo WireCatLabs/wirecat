@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**1551 ✅ · 2 ⛔ · 0 ❌** — 328 commands, 1225 options.
+**1562 ✅ · 19 ⛔ · 0 ❌** — 332 commands, 1249 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -498,32 +498,60 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `owner update` | `--json` | ✅ |  |
 | `owner update` | `--as-owner` | ✅ |  |
 | `owner update` | `--from-app` | ✅ |  |
+| `owner organizations list` |  | ✅ |  |
+| `owner organizations list` | `--json` | ✅ |  |
+| `owner organizations add` |  | ✅ |  |
+| `owner organizations add` | `--domain` | ✅ |  |
+| `owner organizations add` | `--role` | ✅ |  |
+| `owner organizations add` | `--position` | ✅ |  |
+| `owner organizations add` | `--text` | ✅ |  |
+| `owner organizations add` | `--text-file` | ✅ |  |
+| `owner organizations add` | `--revision` | ✅ |  |
+| `owner organizations add` | `--json` | ✅ |  |
+| `owner organizations add` | `--as-owner` | ✅ |  |
+| `owner organizations add` | `--from-app` | ✅ |  |
+| `owner organizations update` |  | ✅ |  |
+| `owner organizations update` | `--domain` | ✅ |  |
+| `owner organizations update` | `--remove-domain` | ✅ |  |
+| `owner organizations update` | `--role` | ✅ |  |
+| `owner organizations update` | `--position` | ✅ |  |
+| `owner organizations update` | `--text` | ✅ |  |
+| `owner organizations update` | `--text-file` | ✅ |  |
+| `owner organizations update` | `--revision` | ✅ |  |
+| `owner organizations update` | `--json` | ✅ |  |
+| `owner organizations update` | `--as-owner` | ✅ |  |
+| `owner organizations update` | `--from-app` | ✅ |  |
+| `owner organizations remove` |  | ✅ |  |
+| `owner organizations remove` | `--json` | ✅ |  |
+| `owner organizations remove` | `--as-owner` | ✅ |  |
+| `owner organizations remove` | `--from-app` | ✅ |  |
 | `owner companies list` |  | ✅ |  |
 | `owner companies list` | `--json` | ✅ |  |
 | `owner companies add` |  | ✅ |  |
 | `owner companies add` | `--domain` | ✅ |  |
-| `owner companies add` | `--role` | ✅ |  |
-| `owner companies add` | `--position` | ✅ |  |
-| `owner companies add` | `--text` | ✅ |  |
-| `owner companies add` | `--text-file` | ✅ |  |
-| `owner companies add` | `--revision` | ✅ |  |
+| `owner companies add` | `--role` | ⛔ | the hidden old name of owner organizations, kept for WireCat Desktop 0.12; it runs the same code, tested there |
+| `owner companies add` | `--position` | ⛔ | the hidden old name of owner organizations, kept for WireCat Desktop 0.12; it runs the same code, tested there |
+| `owner companies add` | `--text` | ⛔ | the hidden old name of owner organizations, kept for WireCat Desktop 0.12; it runs the same code, tested there |
+| `owner companies add` | `--text-file` | ⛔ | the hidden old name of owner organizations, kept for WireCat Desktop 0.12; it runs the same code, tested there |
+| `owner companies add` | `--revision` | ⛔ | the hidden old name of owner organizations, kept for WireCat Desktop 0.12; it runs the same code, tested there |
 | `owner companies add` | `--json` | ✅ |  |
-| `owner companies add` | `--as-owner` | ✅ |  |
+| `owner companies add` | `--as-owner` | ⛔ | the hidden old name of owner organizations, kept for WireCat Desktop 0.12; it runs the same code, tested there |
 | `owner companies add` | `--from-app` | ✅ |  |
 | `owner companies update` |  | ✅ |  |
-| `owner companies update` | `--domain` | ✅ |  |
-| `owner companies update` | `--role` | ✅ |  |
-| `owner companies update` | `--position` | ✅ |  |
-| `owner companies update` | `--text` | ✅ |  |
-| `owner companies update` | `--text-file` | ✅ |  |
-| `owner companies update` | `--revision` | ✅ |  |
+| `owner companies update` | `--domain` | ⛔ | the hidden old name of owner organizations, kept for WireCat Desktop 0.12; it runs the same code, tested there |
+| `owner companies update` | `--remove-domain` | ✅ |  |
+| `owner companies update` | `--role` | ⛔ | the hidden old name of owner organizations, kept for WireCat Desktop 0.12; it runs the same code, tested there |
+| `owner companies update` | `--position` | ⛔ | the hidden old name of owner organizations, kept for WireCat Desktop 0.12; it runs the same code, tested there |
+| `owner companies update` | `--text` | ⛔ | the hidden old name of owner organizations, kept for WireCat Desktop 0.12; it runs the same code, tested there |
+| `owner companies update` | `--text-file` | ⛔ | the hidden old name of owner organizations, kept for WireCat Desktop 0.12; it runs the same code, tested there |
+| `owner companies update` | `--revision` | ⛔ | the hidden old name of owner organizations, kept for WireCat Desktop 0.12; it runs the same code, tested there |
 | `owner companies update` | `--json` | ✅ |  |
-| `owner companies update` | `--as-owner` | ✅ |  |
+| `owner companies update` | `--as-owner` | ⛔ | the hidden old name of owner organizations, kept for WireCat Desktop 0.12; it runs the same code, tested there |
 | `owner companies update` | `--from-app` | ✅ |  |
-| `owner companies remove` |  | ✅ |  |
-| `owner companies remove` | `--json` | ✅ |  |
-| `owner companies remove` | `--as-owner` | ✅ |  |
-| `owner companies remove` | `--from-app` | ✅ |  |
+| `owner companies remove` |  | ⛔ | the hidden old name of owner organizations, kept for WireCat Desktop 0.12; it runs the same code, tested there |
+| `owner companies remove` | `--json` | ⛔ | the hidden old name of owner organizations, kept for WireCat Desktop 0.12; it runs the same code, tested there |
+| `owner companies remove` | `--as-owner` | ⛔ | the hidden old name of owner organizations, kept for WireCat Desktop 0.12; it runs the same code, tested there |
+| `owner companies remove` | `--from-app` | ⛔ | the hidden old name of owner organizations, kept for WireCat Desktop 0.12; it runs the same code, tested there |
 | `vocabulary inspect` |  | ✅ |  |
 | `vocabulary inspect` | `--fingerprint` | ✅ |  |
 | `vocabulary inspect` | `--max-rows` | ✅ |  |

@@ -220,15 +220,15 @@ export const EXAMPLES: Readonly<Record<string, readonly string[]>> = {
     "wcat owner update --name 'Noor Test' --text-file bio.md",
     "wcat owner update --text 'Founder of Northwind' --revision 2",
   ],
-  "owner companies list": ["wcat owner companies list", "wcat owner companies list 'name:north*' --json"],
-  "owner companies add": [
-    "wcat owner companies add Northwind --domain northwind.example --role founder --position CEO",
-    "wcat owner companies add organization:12",
+  "owner organizations list": ["wcat owner organizations list", "wcat owner organizations list 'name:north*' --json"],
+  "owner organizations add": [
+    "wcat owner organizations add Northwind --domain northwind.example --role founder --position CEO",
+    "wcat owner organizations add organization:12",
   ],
-  "owner companies update": [
-    "wcat owner companies update organization:12 --text-file company.md --domain northwind.example",
+  "owner organizations update": [
+    "wcat owner organizations update organization:12 --text-file company.md --domain northwind.example",
   ],
-  "owner companies remove": ["wcat owner companies remove organization:12"],
+  "owner organizations remove": ["wcat owner organizations remove organization:12"],
   "organizations show": ["wcat organizations show organization:1"],
   "organizations list": [
     "wcat organizations list name:*harbour*",
@@ -618,8 +618,12 @@ export const EXAMPLES: Readonly<Record<string, readonly string[]>> = {
   help: ["wcat help options", "wcat help tasks agenda"],
 }
 
+/** A hidden group is an old name kept for callers; its leaves share examples and checks with the listed group's. */
+export const listed = (command: Command): Command[] =>
+  command.commands.filter((child) => !(child.commands.length > 0 && (child as Command & { _hidden?: boolean })._hidden))
+
 export const leaves = (command: Command, path: string[] = []): [string, Command][] =>
-  command.commands.flatMap((child) => {
+  listed(command).flatMap((child) => {
     const at = [...path, child.name()]
     return child.commands.length ? leaves(child, at) : [[at.join(" "), child] as [string, Command]]
   })

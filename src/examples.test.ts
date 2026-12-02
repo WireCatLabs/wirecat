@@ -2,14 +2,14 @@ import { metaOf } from "@wirecat/cli-base/commands"
 import { openStore } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
-import { EXAMPLES } from "./examples.js"
+import { EXAMPLES, listed } from "./examples.js"
 import { createProgram } from "./program.js"
 
 /** Groups that also run on their own, so they keep examples of their own. */
 const RUNNABLE_GROUPS = ["commands", "recover"]
 
 const leaves = (command: Command, path: string[] = []): string[] =>
-  command.commands.flatMap((child) =>
+  listed(command).flatMap((child) =>
     child.commands.length
       ? [
           ...(RUNNABLE_GROUPS.includes(child.name()) ? [[...path, child.name()].join(" ")] : []),

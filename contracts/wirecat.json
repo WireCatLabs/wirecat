@@ -1185,7 +1185,7 @@
     {
       "path": [
         "owner",
-        "companies",
+        "organizations",
         "list"
       ],
       "summary": "your own companies",
@@ -1193,13 +1193,13 @@
         "remote": "none",
         "local": "read"
       },
-      "permission": "owner.companies.list",
+      "permission": "owner.organizations.list",
       "entity": "organization"
     },
     {
       "path": [
         "owner",
-        "companies",
+        "organizations",
         "add"
       ],
       "summary": "mark a company as one of your own",
@@ -1207,12 +1207,12 @@
         "remote": "none",
         "local": "write"
       },
-      "permission": "owner.companies.add"
+      "permission": "owner.organizations.add"
     },
     {
       "path": [
         "owner",
-        "companies",
+        "organizations",
         "update"
       ],
       "summary": "change one of your own companies",
@@ -1220,12 +1220,12 @@
         "remote": "none",
         "local": "write"
       },
-      "permission": "owner.companies.update"
+      "permission": "owner.organizations.update"
     },
     {
       "path": [
         "owner",
-        "companies",
+        "organizations",
         "remove"
       ],
       "summary": "say a company is not one of your own",
@@ -1233,7 +1233,7 @@
         "remote": "none",
         "local": "write"
       },
-      "permission": "owner.companies.remove"
+      "permission": "owner.organizations.remove"
     },
     {
       "path": [
