@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**1515 ✅ · 2 ⛔ · 0 ❌** — 322 commands, 1195 options.
+**1551 ✅ · 2 ⛔ · 0 ❌** — 328 commands, 1225 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -488,6 +488,42 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `reminders update` | `--json` | ✅ |  |
 | `reminders update` | `--at-time` | ✅ |  |
 | `reminders update` | `--revision` | ✅ |  |
+| `owner show` |  | ✅ |  |
+| `owner show` | `--json` | ✅ |  |
+| `owner update` |  | ✅ |  |
+| `owner update` | `--name` | ✅ |  |
+| `owner update` | `--text` | ✅ |  |
+| `owner update` | `--text-file` | ✅ |  |
+| `owner update` | `--revision` | ✅ |  |
+| `owner update` | `--json` | ✅ |  |
+| `owner update` | `--as-owner` | ✅ |  |
+| `owner update` | `--from-app` | ✅ |  |
+| `owner companies list` |  | ✅ |  |
+| `owner companies list` | `--json` | ✅ |  |
+| `owner companies add` |  | ✅ |  |
+| `owner companies add` | `--domain` | ✅ |  |
+| `owner companies add` | `--role` | ✅ |  |
+| `owner companies add` | `--position` | ✅ |  |
+| `owner companies add` | `--text` | ✅ |  |
+| `owner companies add` | `--text-file` | ✅ |  |
+| `owner companies add` | `--revision` | ✅ |  |
+| `owner companies add` | `--json` | ✅ |  |
+| `owner companies add` | `--as-owner` | ✅ |  |
+| `owner companies add` | `--from-app` | ✅ |  |
+| `owner companies update` |  | ✅ |  |
+| `owner companies update` | `--domain` | ✅ |  |
+| `owner companies update` | `--role` | ✅ |  |
+| `owner companies update` | `--position` | ✅ |  |
+| `owner companies update` | `--text` | ✅ |  |
+| `owner companies update` | `--text-file` | ✅ |  |
+| `owner companies update` | `--revision` | ✅ |  |
+| `owner companies update` | `--json` | ✅ |  |
+| `owner companies update` | `--as-owner` | ✅ |  |
+| `owner companies update` | `--from-app` | ✅ |  |
+| `owner companies remove` |  | ✅ |  |
+| `owner companies remove` | `--json` | ✅ |  |
+| `owner companies remove` | `--as-owner` | ✅ |  |
+| `owner companies remove` | `--from-app` | ✅ |  |
 | `vocabulary inspect` |  | ✅ |  |
 | `vocabulary inspect` | `--fingerprint` | ✅ |  |
 | `vocabulary inspect` | `--max-rows` | ✅ |  |
