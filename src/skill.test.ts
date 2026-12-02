@@ -6,11 +6,17 @@ import { validateSkill } from "@wirecat/cli-core/testing"
 import type { Command } from "commander"
 import { expect, it } from "vitest"
 import { createProgram, SKILL_TOPICS } from "./program.js"
+import { MAIL_TRIAGE_PARTS, MORNING_DIGEST_PARTS } from "./skill-parts.js"
 import { VERSION } from "./version.js"
 
 const skill = new URL("../skills/wcat/SKILL.md", import.meta.url)
 const topics = SKILL_TOPICS.map((topic) => new URL(`../skills/wcat/topics/${topic}.md`, import.meta.url))
 const morning = new URL("../skills/morning-digest/SKILL.md", import.meta.url)
+const parts = [
+  ...MAIL_TRIAGE_PARTS.map((part) => ["mail-triage", part] as const),
+  ...MORNING_DIGEST_PARTS.map((part) => ["morning-digest", part] as const),
+]
+const references = parts.map(([skill, part]) => new URL(`../skills/${skill}/references/${part}.md`, import.meta.url))
 
 it("ships a skill whose frontmatter and every wcat command it names are valid", () => {
   expect(validateSkill(readFileSync(skill, "utf8"), { folder: "wcat", program: createProgram() })).toEqual([])
@@ -27,13 +33,26 @@ it("keeps the skill every session reads short, the rest in topics it names", asy
   }
 })
 
-// Claude Code saves a longer Bash output to a file a scheduled agent may not read: 16.7 KB was cut off, 14.7 KB was not.
-it("keeps the mail-triage skill short enough that a scheduled agent reads it whole from one wcat call", () => {
-  expect(readFileSync(new URL("../skills/mail-triage/SKILL.md", import.meta.url), "utf8").length).toBeLessThan(14_700)
+// WC-GUIDE-3 and WC-GUIDE-6; Claude Code also saves a Bash output past about 16 KB to a file a scheduled agent may not read.
+it("keeps each scheduled skill within the size caps, its parts one wcat call each", async () => {
+  for (const name of ["mail-triage", "morning-digest", "task-triage"]) {
+    const text = readFileSync(new URL(`../skills/${name}/SKILL.md`, import.meta.url))
+    expect(text.byteLength, name).toBeLessThanOrEqual(6_144)
+  }
+  for (const [at, [skill, part]] of parts.entries()) {
+    const file = readFileSync(references[at] as URL)
+    expect(file.byteLength, `${skill} ${part}`).toBeLessThanOrEqual(12_288)
+    expect(readFileSync(new URL(`../skills/${skill}/SKILL.md`, import.meta.url), "utf8")).toContain(
+      `wcat skill show ${skill}-${part}`,
+    )
+    const streams = captureStreams()
+    await createProgram({ streams }).parseAsync(["skill", "show", `${skill}-${part}`], { from: "user" })
+    expect(streams.stdout.join("")).toContain(`# ${skill} — `)
+  }
 })
 
 it("has the morning digest keep what the agenda missed in internal.gaps, never in a section", () => {
-  const text = readFileSync(morning, "utf8")
+  const text = readFileSync(new URL("../skills/morning-digest/references/report.md", import.meta.url), "utf8")
   const example = /^```json\n([\s\S]*?)^```/m.exec(text)?.[1] ?? ""
   const report = JSON.parse(example.replaceAll("…", "x"))
   expect(report.internal.gaps).toEqual([
@@ -75,7 +94,7 @@ const memoLines = (text: string): string[][] => {
 
 it("names only commands that exist, and `wcat commands` only with a path that exists", () => {
   const program = createProgram()
-  const lines = [skill, ...topics, morning].flatMap((file) => memoLines(readFileSync(file, "utf8")))
+  const lines = [skill, ...topics, morning, ...references].flatMap((file) => memoLines(readFileSync(file, "utf8")))
   expect(lines.length).toBeGreaterThan(10)
   for (const words of lines.filter((line) => line.length > 0)) {
     const { path } = commandPath(program, words)

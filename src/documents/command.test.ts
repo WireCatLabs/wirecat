@@ -89,6 +89,29 @@ it("lists the documents of every account, narrows them, shows one and gives the 
   expect(shallow.items).toEqual([expect.objectContaining({ folders: [] })])
 })
 
+it("names the organizations a document names, past the part of its text shown too", async () => {
+  const f = await setUp()
+  const store = await openStore({ path: join(f.dir, "s.db") })
+  let ref: string
+  try {
+    await store.knowledge.addOrganization({ name: "Northwind Synthetic", kind: "company" })
+    await store.knowledge.addOrganization({ name: "Wind", kind: "company" })
+    const { note } = await store.notes.saveFileNote({
+      folderId: f.folder,
+      path: "deal.md",
+      title: "Deal",
+      text: `${"x ".repeat(50)}signed with Northwind Synthetic`,
+    })
+    ref = note.ref
+  } finally {
+    await store.close()
+  }
+  const shown = (await f.json("documents", "show", ref, "--max-chars", "10")) as {
+    item: { organizations: { ref: string; name: string }[] }
+  }
+  expect(shown.item.organizations).toEqual([{ ref: "organization:1", name: "Northwind Synthetic" }])
+})
+
 it("lists a phone call and a calendar-free meeting window as rows, oldest first on asking", async () => {
   const f = await setUp()
   const header = { schema_version: 1, source: { provider: "phone", account: "pixel", batch_id: "b1" } }

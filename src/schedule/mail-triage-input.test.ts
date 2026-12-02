@@ -24,13 +24,18 @@ it("hands the skill and each mailbox's review to the agent, compactly", async ()
   const asked: string[][] = []
   const run = async (argv: string[]) => {
     asked.push(argv)
-    return argv[0] === "skill" ? "SKILL TEXT\n" : review("mail-triage:9", "9.1", [{ ref: "msg:email/1", text: "hi" }])
+    return argv[0] === "skill"
+      ? `SKILL TEXT ${argv[2]}\n`
+      : review("mail-triage:9", "9.1", [{ ref: "msg:email/1", text: "hi" }])
   }
   const input = await mailTriageInput(async () => ["a@x.org"])({ ...schedule, onNewMail: "mail-triage" }, run)
-  expect(input).toContain("SKILL TEXT")
+  expect(input).toContain(
+    "SKILL TEXT mail-triage\n\nSKILL TEXT mail-triage-keep\n\nSKILL TEXT mail-triage-propose\n\n" +
+      "SKILL TEXT mail-triage-stage\n\n# The review",
+  )
   expect(input).toContain("## email:a@x.org\nkey: mail-triage:9\ncursor: 9.1")
   expect(input).toContain('{"ref":"msg:email/1","text":"hi"}')
-  expect(asked[1]?.slice(0, 5)).toEqual(["review", "mail", "--holder", "mail-triage", "--source"])
+  expect(asked[4]?.slice(0, 5)).toEqual(["review", "mail", "--holder", "mail-triage", "--source"])
 })
 
 it("says so when a mailbox has no emails", async () => {

@@ -75,6 +75,7 @@ import { syncCommand } from "./run/import.js"
 import { scheduleCommand } from "./schedule/command.js"
 import { searchCommand } from "./search/command.js"
 import { showCommand } from "./show/command.js"
+import { MAIL_TRIAGE_PARTS, MORNING_DIGEST_PARTS } from "./skill-parts.js"
 import { memoListContext, scopeRunsToGroup } from "./store/group.js"
 import { groupsCommand } from "./store/groups-command.js"
 import { storeCommand } from "./store/info-command.js"
@@ -833,7 +834,19 @@ export const createProgram = ({
             SKILL_TOPICS.map((topic) => [topic, new URL(`../skills/wcat/topics/${topic}.md`, import.meta.url)]),
           ),
           "mail-triage": new URL("../skills/mail-triage/SKILL.md", import.meta.url),
+          ...Object.fromEntries(
+            MAIL_TRIAGE_PARTS.map((part) => [
+              `mail-triage-${part}`,
+              new URL(`../skills/mail-triage/references/${part}.md`, import.meta.url),
+            ]),
+          ),
           "morning-digest": new URL("../skills/morning-digest/SKILL.md", import.meta.url),
+          ...Object.fromEntries(
+            MORNING_DIGEST_PARTS.map((part) => [
+              `morning-digest-${part}`,
+              new URL(`../skills/morning-digest/references/${part}.md`, import.meta.url),
+            ]),
+          ),
           "task-triage": new URL("../skills/task-triage/SKILL.md", import.meta.url),
         },
       )

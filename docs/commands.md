@@ -100,7 +100,7 @@ wcat documents tree [options]
 
 ### `wcat documents show`
 
-one document: a part of its text, its tags, the people it names and its meetings
+one document: a part of its text, its tags, the people and organizations it names and its meetings
 
 ```sh
 wcat documents show <document> [options]
@@ -487,8 +487,8 @@ wcat people link <identity> <other> [options]
 
 | Argument | | What it is |
 |---|---|---|
-| `identity` | required | <messenger>:<name or id>. |
-| `other` | required | <messenger>:<name or id> of the person it joins. |
+| `identity` | required | <messenger>:<name or id>, or person:<uid>. |
+| `other` | required | <messenger>:<name or id> or person:<uid> of the person it joins; me: it is you, yours only. |
 
 | Option | What it does |
 |---|---|
@@ -7440,7 +7440,7 @@ wcat skill show [name] [options]
 
 | Argument | | What it is |
 |---|---|---|
-| `name` | optional | a part of this skill, or a skill shipped for a task: vocabulary, search, proposals, projects, money, meetings, mcp, mail, mail-triage, morning-digest, task-triage. |
+| `name` | optional | a part of this skill, or a skill shipped for a task: vocabulary, search, proposals, projects, money, meetings, mcp, mail, mail-triage, mail-triage-keep, mail-triage-propose, mail-triage-stage, morning-digest, morning-digest-compare, morning-digest-report, task-triage. |
 
 | Option | What it does |
 |---|---|

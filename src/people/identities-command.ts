@@ -45,9 +45,21 @@ const personAnswer = (person: PersonRecord) => ({
   })),
 })
 
+const ME = /^(person:)?me$/
+
+/** A `person:<uid>` stands for any identity of the person: a link joins whole people, not one identity. */
 const identitiesOf = async (store: MessageStore, refs: string[]): Promise<IdentityRef[]> => {
   const found: IdentityRef[] = []
-  for (const ref of refs) found.push(await identityOf(store, ref))
+  for (const ref of refs) {
+    if (!FROM.test(ref.trim())) {
+      found.push(await identityOf(store, ref))
+      continue
+    }
+    const [first] = (await personOf(store, ref)).identities
+    if (first === undefined)
+      throw new CliError("not_found", `${ref} has no identity to link yet`, { reason: "person.no-identity" })
+    found.push({ provider: first.provider, id: first.id })
+  }
   return found
 }
 
@@ -116,8 +128,11 @@ export const identitiesCommands = (people: Command, program: Command, streams: S
             "two sources, one of them a messenger or a call for a phone), and otherwise waits for you as a match that says why; " +
             "agent_merges: propose makes every agent's link wait; wcat people unmerge undoes a merge",
         )
-        .argument("<identity>", "<messenger>:<name or id>")
-        .argument("<other>", "<messenger>:<name or id> of the person it joins"),
+        .argument("<identity>", "<messenger>:<name or id>, or person:<uid>")
+        .argument(
+          "<other>",
+          "<messenger>:<name or id> or person:<uid> of the person it joins; me: it is you, yours only",
+        ),
     ),
   )
     .option("--json", "print JSON; --json=id,title keeps only those fields")
@@ -137,7 +152,16 @@ export const identitiesCommands = (people: Command, program: Command, streams: S
             reason: "proposal.reason-required",
             param: "reason",
           })
+        if (ME.test(other.trim()) && who !== "owner")
+          throw new CliError("permission_error", "only you mark an identity as yours; run it yourself", {
+            reason: "identity.owner-only",
+          })
         const done = await withStore(env, async (store) => {
+          if (ME.test(other.trim())) {
+            const [identity] = (await identitiesOf(store, [one])) as [IdentityRef]
+            const person = await store.people.linkToOwner(identity)
+            return { outcome: "linked" as const, person: `person:${person.uid}` }
+          }
           const [identity, joined] = (await identitiesOf(store, [one, other])) as [IdentityRef, IdentityRef]
           if (who === "owner") {
             const person = await store.people.linkIdentities(joined, identity, { method: "manual", by: "owner" })
