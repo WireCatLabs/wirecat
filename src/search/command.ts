@@ -137,8 +137,8 @@ const searchCommandDefinition = (program: Command, streams: Streams, env: NodeJS
 Each of the first hits can carry \`later\`: up to 2 newer records that mention the same rare words or follow in the same chat, so a plan that changed shows its update. --no-later leaves them out.
 content: narrows a search to the text of files, transcript: to voice transcripts, filename: to file names — wcat search all 'content:invoice'.
 Calendar events come from every calendar gcal stored; an event's title, description and place are written by whoever sent the invitation.
-crm finds deals and leads by the words of their title, company, contacts, and the notes, calls, emails and tasks a CRM CLI copied onto them (its activities setting on), and the text of downloaded CRM files; with vectors, by the meaning of those activities too. The CRM's own custom fields are not searched.
-Tasks are no kind of search all: when open tasks hold the words in their title or description, next names \`wcat tasks list <words>\`, which lists them.
+crm finds deals and leads by their title, company, contacts, the activities a CRM CLI copied and downloaded CRM files; not by custom fields.
+Open tasks holding the words: next names \`wcat tasks list <words>\`.
 business finds invoices, payments, orders, contracts, subscriptions, products and wallets by the words of their numbers and names.
 tracker finds issues, projects and comments a tracker CLI such as linear synced; their titles are written by the tracker's users.
 people, tags, projects and organizations are found by their names and aliases, memories and posts by their words; --source leaves them out.

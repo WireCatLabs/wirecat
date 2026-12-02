@@ -152,7 +152,7 @@ export const identitiesCommands = (people: Command, program: Command, streams: S
             reason: "proposal.reason-required",
             param: "reason",
           })
-        if (ME.test(other.trim()) && who !== "owner")
+        if ((ME.test(one.trim()) || ME.test(other.trim())) && who !== "owner")
           throw new CliError("permission_error", "only you mark an identity as yours; run it yourself", {
             reason: "identity.owner-only",
           })

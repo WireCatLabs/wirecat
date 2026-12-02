@@ -143,7 +143,8 @@ export const documentsCommand = (program: Command, streams: Streams, env: NodeJS
         const shown = (await withLocalPaths(env, store))(
           await showDocument(store, ref, { offset: cursor, limit: maxChars }),
         )
-        return { item: shown, organizations: await organizationsNamedIn(store, shown.ref) }
+        const named = { ref: shown.ref, title: shown.title, textLength: shown.text_length }
+        return { item: shown, organizations: await organizationsNamedIn(store, named) }
       })
       const missing = organizations.complete
         ? []

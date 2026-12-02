@@ -94,7 +94,12 @@ it("marks the owner and links a mail address as the hints say, and an agent may 
       .exitOverride()
       .parseAsync([...args, "--json"], { from: "user" })
   }
-  await expect(agent("people", "link", "telegram:202", "me", "--reason", "same voice")).rejects.toMatchObject({
-    code: "permission_error",
-  })
+  for (const pair of [
+    ["telegram:202", "me"],
+    ["telegram:202", "person:me"],
+    ["person:me", "telegram:202"],
+  ])
+    await expect(agent("people", "link", ...pair, "--reason", "same voice")).rejects.toMatchObject({
+      code: "permission_error",
+    })
 })

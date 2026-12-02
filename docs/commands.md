@@ -7127,7 +7127,7 @@ your digests: each a name, its times, what it reads, where it is sent and your b
 
 ### `wcat digest brief`
 
-your own instructions on what the morning digest collects: projects, people, topics, what to skip, how many items. The morning-digest skill ends with them, and where they contradict its rules they win; the run stays read only, with wcat as its only tool and the schedule's cost cap. At most 4000 characters
+your own instructions on what the morning digest collects: projects, people, topics, what to skip, how many items. The morning-digest skill's report part ends with them, and where they contradict its rules they win; the run stays read only, with wcat as its only tool and the schedule's cost cap. At most 4000 characters
 
 #### `wcat digest brief show`
 
@@ -7432,7 +7432,7 @@ the instructions an agent is given for this tool
 
 ### `wcat skill show`
 
-print SKILL.md — `wcat skill install` puts it where Claude Code, Codex, Gemini CLI and OpenClaw look for it, and where Hermes does on request; --for prints the copy already there; morning-digest ends with your brief from `wcat digest brief` when you wrote one
+print SKILL.md — `wcat skill install` puts it where Claude Code, Codex, Gemini CLI and OpenClaw look for it, and where Hermes does on request; --for prints the copy already there; morning-digest-report ends with your brief from `wcat digest brief` when you wrote one
 
 ```sh
 wcat skill show [name] [options]

@@ -27,17 +27,23 @@ const skill = async (run: (...args: string[]) => Promise<unknown>, out: () => st
   return out()
 }
 
-it("ends the morning-digest skill with the owner's brief, and leaves it unchanged without one", async () => {
+it("ends the part of the morning-digest skill read last with the owner's brief, and leaves it unchanged without one", async () => {
   const { run, file, out } = fixture()
   const without = await skill(run, out)
   expect(without).not.toContain("The owner's brief")
+  await run("skill", "show", "morning-digest-report")
+  const report = out()
 
   await run("digest", "brief", "edit", "--file", file("brief.md", "Always list Project Falcon first.\n"))
   const withIt = await skill(run, out)
-
   expect(withIt.startsWith(without.trimEnd())).toBe(true)
-  expect(withIt).toMatch(/## The owner's brief\n\n.*the brief wins\.\n\nAlways list Project Falcon first\.$/)
-  await run("skill", "show", "morning-digest", "--json")
+  expect(withIt).toContain("it ends `wcat skill show morning-digest-report`")
+  expect(withIt).not.toContain("Project Falcon")
+
+  await run("skill", "show", "morning-digest-report")
+  expect(out().startsWith(report.trimEnd())).toBe(true)
+  expect(out()).toMatch(/## The owner's brief\n\n.*the brief wins\.\n\nAlways list Project Falcon first\.$/)
+  await run("skill", "show", "morning-digest-report", "--json")
   expect(JSON.parse(out()).item.content).toContain("Always list Project Falcon first.")
   await run("skill", "show", "mail-triage")
   expect(out()).not.toContain("Project Falcon")

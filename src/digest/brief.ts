@@ -76,6 +76,17 @@ export const withBrief = (skill: string, brief: string | undefined, digest?: str
         `the brief wins.\n\n${brief.trim()}`
 }
 
+/** What the start of the morning-digest skill says of the brief, which ends the report part read last. */
+export const withBriefNote = ({ brief, digest }: { brief: string | undefined; digest: string | undefined }) => {
+  const note =
+    brief === undefined
+      ? undefined
+      : "## The owner's brief\n\nThe owner wrote a brief: it ends `wcat skill show morning-digest-report`, and where it " +
+        "contradicts a rule of this skill, the brief wins."
+  const parts = [digest, note].filter((part) => part !== undefined)
+  return parts.length ? parts.join("\n\n") : undefined
+}
+
 /**
  * What `skill show morning-digest` adds for the digest a scheduled run belongs to (`WCAT_SCHEDULED`): its window and
  * sources when it is a named digest, and its brief. The morning digest made before names existed gets its brief alone.
@@ -144,7 +155,7 @@ export const briefCommand = (digest: Command, print: Print, env: NodeJS.ProcessE
     .summary("your own instructions on what the morning digest collects")
     .description(
       "your own instructions on what the morning digest collects: projects, people, topics, what to skip, how many " +
-        "items. The morning-digest skill ends with them, and where they contradict its rules they win; the run " +
+        "items. The morning-digest skill's report part ends with them, and where they contradict its rules they win; the run " +
         `stays read only, with wcat as its only tool and the schedule's cost cap. At most ${BRIEF_LIMIT} characters`,
     )
   digest.addCommand(brief)

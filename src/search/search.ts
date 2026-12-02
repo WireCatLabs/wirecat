@@ -360,8 +360,8 @@ export const searchEverywhere = async (
     tasksIncomplete ||= page.hasMore
   }
   const suspicious = plainOrder ? new Set<string>() : await suspiciousRefs(store, found.items)
-  const holding =
-    only === undefined && group === undefined && source === undefined ? await tasksHolding(store, text) : 0
+  const asksTasks = only === undefined && group === undefined && source === undefined && !quick
+  const holding = asksTasks ? await tasksHolding(store, text) : 0
   return {
     ...found,
     ...(holding ? { tasksHolding: { count: holding, query: text } } : {}),

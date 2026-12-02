@@ -34,7 +34,7 @@ import { configCommand } from "./config-command.js"
 import { contextCommand } from "./context/command.js"
 import { SHELL_OVERRIDES } from "./contract-overrides.js"
 import { digestCommand } from "./digest/backfill.js"
-import { digestAddendum, withBrief } from "./digest/brief.js"
+import { digestAddendum, withBrief, withBriefNote } from "./digest/brief.js"
 import { commandsCommand, placeInSections } from "./discovery/command.js"
 import { doctorCommand } from "./doctor/command.js"
 import { documentsCommand } from "./documents/command.js"
@@ -855,10 +855,19 @@ export const createProgram = ({
       const show = skill.commands.find((command) => command.name() === "show")
       // cli-base's show is synchronous, so the owner's brief is read before it runs.
       show?.description(
-        `${show.description()}; morning-digest ends with your brief from \`wcat digest brief\` when you wrote one`,
+        `${show.description()}; morning-digest-report ends with your brief from \`wcat digest brief\` when you wrote one`,
       )
+      // The digest's window goes where the run starts, the brief after the part read last, so it keeps the last word.
       show?.hook("preAction", async (command) => {
-        brief = command.args[0] === "morning-digest" ? await digestAddendum(env) : undefined
+        const name = command.args[0]
+        const read =
+          name === "morning-digest" || name === "morning-digest-report" ? await digestAddendum(env) : undefined
+        brief =
+          read === undefined
+            ? undefined
+            : name === "morning-digest"
+              ? { brief: undefined, digest: withBriefNote(read) }
+              : { brief: read.brief, digest: undefined }
       })
       return skill
     },
