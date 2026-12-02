@@ -1,3 +1,8 @@
+### Added
+
+- **`wcat search` finds a message by its chat's title, its sender's name and its date as well as its text**;
+  messenger CLIs re-embed their messages on the next `conversations embed`. wcat moves to cli-core 3.10.1.
+
 ### Fixed
 
 - **The wcat skill takes every question about the owner's data, even one that names a channel.** Its description
