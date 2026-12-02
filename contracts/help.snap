@@ -2,6 +2,7 @@ wcat — your notes, mail and messages in one local store, linked to people; eve
 source.
 
 Usage: wcat <command> [options]
+For agents: wcat skill show — read it before anything else
 
 What you can do:
   context <person>              one person's messages, mail, notes and tasks
@@ -13,27 +14,10 @@ What you can do:
   agents list                   every agent tool call, without its arguments
   mcp                           search, people, memories and facts for any MCP agent
 
-Works with:
-  tg                            Telegram in the same local store: search, review and tasks offline
-  max                           MAX in the same local store: search, review and tasks offline
-  wa                            WhatsApp in the same local store: search, review and tasks offline
-  zm                            Zoom meetings: transcripts and summaries, searchable with your other WireCat data
-  drive                         Google Drive and Docs as local text, searchable with your other WireCat data
-  gcal                          Google Calendar events, searchable with your other WireCat data
-  files                         notes folders, Obsidian vaults, PDF and Word files, searchable with your other WireCat data
-  mail                          IMAP mail in the same local store: search your mailbox offline, next to your other WireCat data
-  b24                           Bitrix24 CRM: deals, leads and pipelines, searchable with your other WireCat data
-  amo                           amoCRM and Kommo: deals, contacts and companies, searchable with your other WireCat data
-  attio                         Attio CRM: deals, people and companies, searchable with your other WireCat data
-  pbx                           Asterisk PBX calls and recordings, searchable with your other WireCat data
-  notion                        Notion pages and databases as local text, searchable with your other WireCat data
-  ydisk                         Yandex Disk folders as local text, searchable with your other WireCat data
-  wordpress                     WordPress posts and pages, searchable with your other WireCat data
-  linear                        Linear issues and projects, searchable with your other WireCat data
-  hubspot                       HubSpot CRM: deals, contacts, companies and pipelines, searchable with your other WireCat data
+Works with: tg, max, wa, zm, drive, gcal, files, mail, b24, amo, attio, pbx, notion, ydisk,
+wordpress, linear, hubspot
 
 Start here:   wcat sync
 Next:         wcat commands      every command, by section
               wcat guide         scenarios: command sequences for common tasks
               wcat help options  the options every command takes
-For agents:   wcat skill show    rules and the discovery loop
