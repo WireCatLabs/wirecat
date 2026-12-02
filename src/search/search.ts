@@ -290,6 +290,8 @@ export const searchEverywhere = async (
     limit,
     only,
     crmKinds,
+    crmFiles,
+    crmActivities,
     source,
     exact,
     timezone,
@@ -305,6 +307,8 @@ export const searchEverywhere = async (
     named?: SearchedResource[]
     source?: string
     crmKinds?: readonly DealKind[]
+    crmFiles?: false
+    crmActivities?: false
     shows?: (item: SearchAllItem) => boolean
     /** A hosted model reorders the first hits, if the owner consented (`models search-consents`). */
     harder?: boolean
@@ -333,6 +337,8 @@ export const searchEverywhere = async (
         ...(offset === undefined ? {} : { offset }),
         ...(group === undefined ? (only === undefined ? {} : { only }) : { only: group.only, scope: group.scope }),
         ...(crmKinds === undefined ? {} : { crmKinds }),
+        ...(crmFiles === undefined ? {} : { crmFiles }),
+        ...(crmActivities === undefined ? {} : { crmActivities }),
         ...(source === undefined ? {} : { source }),
         ...(crmViewers.length ? { crmViewers } : {}),
         // wcat is the owner's own view of every account, personal and work alike.

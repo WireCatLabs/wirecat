@@ -26,7 +26,7 @@ import { crmNotes } from "../store/crm-viewer.js"
 import { accountsByKind, groupScopeOf } from "../store/group.js"
 import { ACCOUNTS_HELP, MAIL_SOURCES, mailboxesOf } from "../store/source-list.js"
 import { allAnswer, eventsMeaningNote, harderNote, kindAnswer, messagesMeaningNote, notesAnswer } from "./answers.js"
-import { deniedCrm } from "./denied.js"
+import { deniedCrm, deniedCrmText } from "./denied.js"
 import { lanesFor } from "./lane-gates.js"
 import { searchText } from "./notes-text.js"
 import { peopleAnswer, peopleText, searchPeople } from "./people.js"
@@ -176,7 +176,11 @@ hold your words.`,
         // The owner at a terminal reads everything (#739); any other run, an agent's shell included, follows the saved
         // CRM permissions as the contexts do.
         const owner = (await whoRuns(command, env, { question: "search all" })) === "owner"
-        const gate = lanesFor(command, wanted, owner ? [] : deniedCrm(command, env))
+        const gate = lanesFor(
+          command,
+          wanted,
+          owner ? [] : [...deniedCrm(command, env), ...deniedCrmText(command, env)],
+        )
         const answer = await withStore(
           env,
           async (store) => {
@@ -187,6 +191,8 @@ hold your words.`,
               named: options.only ?? [],
               ...(gate.shows === undefined ? {} : { shows: gate.shows }),
               ...(gate.crmKinds === undefined ? {} : { crmKinds: gate.crmKinds }),
+              ...(gate.crmFiles === undefined ? {} : { crmFiles: gate.crmFiles }),
+              ...(gate.crmActivities === undefined ? {} : { crmActivities: gate.crmActivities }),
               ...(options.source === undefined ? {} : { source: options.source }),
               ...(options.exact ? { exact: true } : {}),
               ...(options.plainOrder ? { plainOrder: true } : {}),
