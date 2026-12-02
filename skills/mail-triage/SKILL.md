@@ -1,7 +1,7 @@
 ---
 name: mail-triage
 description: >-
-  Read the owner's new mail past the mail-triage mark, one mailbox at a time, and stage cited proposals for him:
+  Read the owner's new mail in wcat past the mail-triage mark, one mailbox at a time, and stage cited proposals for him:
   tasks, closes and updates of open tasks, invoices, payments, orders and deliveries, facts (account and certificate
   data among them), memories, links and new contacts, and sure envelope rules. Use for the scheduled mail-triage
   run; it never sends, changes mail or decides.
