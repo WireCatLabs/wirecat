@@ -46,7 +46,7 @@ const TEXT_KEYS: Record<string, string> = {
   document: "documents.show",
   message: "messages.show",
   email: "messages.show",
-  tracker: "search.all",
+  tracker: "tracker.list",
 }
 
 const textDenied = (command: Command | undefined, kind: string): string | undefined => {
