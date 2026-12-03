@@ -4,6 +4,14 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.10.18 — 04.12.2026
+
+### Fixed
+
+- **The wcat skill tells the agent to search again when the lines answer only part of a question.** It allowed a
+  second search only when no hit was about the question, so an agent that found one part of a two-part question
+  answered with that part alone. It now searches for the missing part on its own.
+
 ## 3.10.17 — 03.12.2026
 
 ### Fixed
