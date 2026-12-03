@@ -53,7 +53,8 @@ wcat show <ref> [options]
 
 | Option | What it does |
 |---|---|
-| `--max-chars <n>` | characters of each text at most, 1–200000. Default: `2000`. |
+| `--max-chars <n>` | characters of each text's page, 1–200000; without it the texts share 10000. |
+| `--page <n>` | which page of each text, from 1. Default: `1`. |
 | `--json` | print JSON; --json=ref,title keeps only those fields. |
 
 **Example:** `wcat show chat:max/500/-1001 document:413`, `wcat show note:12 msg:telegram/1/77/42 --json`, `wcat show contract:2 invoice:4 --json`
