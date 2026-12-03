@@ -241,8 +241,9 @@ describe("people resolve organization (NEED-2573)", () => {
   it("gives both mailboxes of a match to one company, and they leave the people list", async () => {
     const store = await openStore({ env })
     await store.people.savePeople(MAIL, [
-      { id: "pro@synthetic-telco.com", name: "Telco Business", email: "pro@synthetic-telco.com" },
-      { id: "b2b@synthetic-telco.com", name: "telco business", email: "b2b@synthetic-telco.com" },
+      // One word: since cli-core 3.12 scan joins a first and last name itself, with no match to review.
+      { id: "pro@synthetic-telco.com", name: "Telcobiz", email: "pro@synthetic-telco.com" },
+      { id: "b2b@synthetic-telco.com", name: "telcobiz", email: "b2b@synthetic-telco.com" },
     ])
     await store.close()
     await run({}, NOBODY, "people", "scan")

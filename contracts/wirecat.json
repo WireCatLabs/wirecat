@@ -3249,7 +3249,7 @@
         "local": "write"
       },
       "permission": "models.ai.remove",
-      "entity": "ai_model"
+      "entity": "ai_key"
     },
     {
       "path": [
@@ -3269,6 +3269,36 @@
       "path": [
         "models",
         "ai",
+        "keys",
+        "set"
+      ],
+      "summary": "store the key for an address, without choosing a model",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "models.ai.keys.set",
+      "entity": "ai_key"
+    },
+    {
+      "path": [
+        "models",
+        "ai",
+        "keys",
+        "remove"
+      ],
+      "summary": "remove the key stored for an address; the chosen AI model stays as it is",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "models.ai.keys.remove",
+      "entity": "ai_key"
+    },
+    {
+      "path": [
+        "models",
+        "ai",
         "check"
       ],
       "summary": "send one short paid request and say what is wrong",
@@ -3278,6 +3308,48 @@
       },
       "permission": "models.ai.check",
       "entity": "ai_model_check"
+    },
+    {
+      "path": [
+        "models",
+        "speech",
+        "show"
+      ],
+      "summary": "show how every tool transcribes recordings",
+      "effects": {
+        "remote": "none",
+        "local": "read"
+      },
+      "permission": "models.speech.show",
+      "entity": "speech_setting"
+    },
+    {
+      "path": [
+        "models",
+        "speech",
+        "set"
+      ],
+      "summary": "transcribe recordings on this computer, or by an OpenAI-compatible service",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "models.speech.set",
+      "entity": "speech_setting"
+    },
+    {
+      "path": [
+        "models",
+        "speech",
+        "unset"
+      ],
+      "summary": "go back to transcribing on this computer",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "models.speech.unset",
+      "entity": "speech_setting"
     },
     {
       "path": [
@@ -3565,6 +3637,141 @@
         "local": "write"
       },
       "permission": "recordings.rules.import"
+    },
+    {
+      "path": [
+        "recordings",
+        "rules",
+        "test"
+      ],
+      "summary": "what a rule would do with stored recordings; saves and sends nothing",
+      "effects": {
+        "remote": "read",
+        "local": "write"
+      },
+      "permission": "recordings.rules.test"
+    },
+    {
+      "path": [
+        "recordings",
+        "rules",
+        "run"
+      ],
+      "summary": "run your rules now, as the background job does; owner only",
+      "effects": {
+        "remote": "read",
+        "local": "write"
+      },
+      "permission": "recordings.rules.run"
+    },
+    {
+      "path": [
+        "recordings",
+        "list"
+      ],
+      "summary": "the recordings your rules worked on, with what each rule did",
+      "effects": {
+        "remote": "none",
+        "local": "read"
+      },
+      "permission": "recordings.list",
+      "entity": "recording_run"
+    },
+    {
+      "path": [
+        "recordings",
+        "show"
+      ],
+      "summary": "one recording's run log: each step, what it made, its cost, and where it went",
+      "effects": {
+        "remote": "none",
+        "local": "read"
+      },
+      "permission": "recordings.show"
+    },
+    {
+      "path": [
+        "recordings",
+        "start"
+      ],
+      "summary": "process recordings in the background from now on; owner only",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "recordings.start"
+    },
+    {
+      "path": [
+        "recordings",
+        "stop"
+      ],
+      "summary": "stop processing recordings in the background; owner only",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "recordings.stop"
+    },
+    {
+      "path": [
+        "recordings",
+        "status"
+      ],
+      "summary": "whether recordings are processed in the background, the last run, and what waits",
+      "effects": {
+        "remote": "none",
+        "local": "read"
+      },
+      "permission": "recordings.status"
+    },
+    {
+      "path": [
+        "recordings",
+        "retry"
+      ],
+      "summary": "send a recording's outputs again where sending failed; owner only",
+      "effects": {
+        "remote": "read",
+        "local": "write"
+      },
+      "permission": "recordings.retry"
+    },
+    {
+      "path": [
+        "recordings",
+        "confirm"
+      ],
+      "summary": "send a proposal of a rule that asks first; owner only",
+      "effects": {
+        "remote": "read",
+        "local": "write"
+      },
+      "permission": "recordings.confirm"
+    },
+    {
+      "path": [
+        "recordings",
+        "reject"
+      ],
+      "summary": "drop a proposal of a rule that asks first; owner only",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "recordings.reject"
+    },
+    {
+      "path": [
+        "recordings",
+        "update"
+      ],
+      "summary": "write the answer of a step a rule leaves to your agent",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "recordings.update"
     },
     {
       "path": [
@@ -4672,6 +4879,13 @@
       "fields": [
         "name",
         "enabled"
+      ]
+    },
+    "recording_run": {
+      "fields": [
+        "provider",
+        "rule",
+        "status"
       ]
     },
     "event": {

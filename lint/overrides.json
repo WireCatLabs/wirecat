@@ -236,12 +236,5 @@
     "reason": "A WhatsApp chat export writes dates without saying whether the day or the month comes first; --date-order dmy|mdy settles a file that cannot tell, never guessed (imports plan, cli-core docs/dev/plans/2026-12-01-imports.md, section C). The shared flag vocabulary in cli-base 3.1 has no flag for a date's field order. Add one there, then drop this.",
     "owner": "@leemour",
     "review_after": "2027-03-01"
-  },
-  {
-    "rule": "unknown-resource",
-    "target": "models speech",
-    "reason": "The owner's ruling NEED-231 (2026-12-03) gives every WireCat tool one shared transcription setting, managed by `wcat models speech show | set | unset` beside `models ai`, and WireCat Desktop calls exactly these. The cli-base vocabulary has no singular noun for a shared speech setting. Register speech there, then drop this.",
-    "owner": "@leemour",
-    "review_after": "2027-03-03"
   }
 ]

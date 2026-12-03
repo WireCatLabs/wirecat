@@ -95,6 +95,51 @@ describe("the shared model settings wcat mounts", () => {
     expect(await run(["models", "ai", "show"])).toMatchObject({ provider: "openai", model: "m" })
   })
 
+  it("stores a transcription key for one address and chooses the shared transcription, as the owner from the app", async () => {
+    const address = "https://speech.example.test/v1"
+    const owner = { as: AGENT }
+    const keys = (verb: string) => ["models", "ai", "keys", verb, address, "--from-app"]
+    const speech = ["models", "speech", "set", "openai", "--model", "whisper-synthetic", "--base-url", address]
+
+    expect(await run(keys("set"), { ...owner, stdin: "sk-synthetic-speech-0000" })).toMatchObject({
+      origin: "https://speech.example.test",
+      stored: true,
+    })
+    expect(await run([...speech, "--from-app"], owner)).toMatchObject({
+      engine: "openai",
+      model: "whisper-synthetic",
+      base_url: address,
+      address_from: "speech",
+      leaves_computer: true,
+      key: { stored: true },
+      changed: true,
+    })
+    expect(await run(["models", "speech", "unset", "--from-app"], owner)).toMatchObject({
+      engine: "local",
+      chosen: false,
+      changed: true,
+    })
+    expect(await run(keys("remove"), owner)).toMatchObject({ origin: "https://speech.example.test", removed: true })
+
+    const plain = async (args: string[], stdin?: string) => {
+      const streams = captureStreams()
+      await createProgram({
+        streams,
+        env: AGENT,
+        keyring,
+        terminal: { present: false },
+        ...(stdin === undefined ? {} : { stdin: Readable.from([stdin]) }),
+      })
+        .exitOverride()
+        .parseAsync(args, { from: "user" })
+      return streams.stdout.join("")
+    }
+    expect(await plain(keys("set"), "sk-synthetic-speech-0000")).toContain("speech.example.test")
+    expect(await plain([...speech, "--from-app"])).toContain("whisper-synthetic")
+    expect(await plain(["models", "speech", "unset", "--from-app"])).not.toBe("")
+    expect(await plain(keys("remove"))).toContain("speech.example.test")
+  })
+
   it("asks before chat text goes to a model off this computer, and the owner changes that from the app", async () => {
     expect(await run(["models", "chats", "show"])).toMatchObject({ mode: "ask", since: null })
     expect(await run(["models", "chats", "set", "denied"])).toMatchObject({ mode: "denied", changed: true })
