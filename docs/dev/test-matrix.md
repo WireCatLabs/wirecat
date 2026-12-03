@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**1570 ✅ · 19 ⛔ · 0 ❌** — 334 commands, 1255 options.
+**1598 ✅ · 19 ⛔ · 0 ❌** — 343 commands, 1274 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -1347,6 +1347,34 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `templates reset` | `--channel` | ✅ |  |
 | `templates reset` | `--locale` | ✅ |  |
 | `templates reset` | `--json` | ✅ |  |
+| `templates create` |  | ✅ |  |
+| `templates create` | `--file` | ✅ |  |
+| `templates create` | `--locale` | ✅ |  |
+| `templates create` | `--json` | ✅ |  |
+| `templates delete` |  | ✅ |  |
+| `templates delete` | `--json` | ✅ |  |
+| `recordings rules list` |  | ✅ |  |
+| `recordings rules list` | `--json` | ✅ |  |
+| `recordings rules show` |  | ✅ |  |
+| `recordings rules show` | `--json` | ✅ |  |
+| `recordings rules create` |  | ✅ |  |
+| `recordings rules create` | `--file` | ✅ |  |
+| `recordings rules create` | `--status` | ✅ |  |
+| `recordings rules create` | `--json` | ✅ |  |
+| `recordings rules update` |  | ✅ |  |
+| `recordings rules update` | `--file` | ✅ |  |
+| `recordings rules update` | `--name` | ✅ |  |
+| `recordings rules update` | `--field` | ✅ |  |
+| `recordings rules update` | `--status` | ✅ |  |
+| `recordings rules update` | `--json` | ✅ |  |
+| `recordings rules delete` |  | ✅ |  |
+| `recordings rules delete` | `--json` | ✅ |  |
+| `recordings rules export` |  | ✅ |  |
+| `recordings rules export` | `--output` | ✅ |  |
+| `recordings rules export` | `--json` | ✅ |  |
+| `recordings rules import` |  | ✅ |  |
+| `recordings rules import` | `--name` | ✅ |  |
+| `recordings rules import` | `--json` | ✅ |  |
 | `search all` |  | ✅ |  |
 | `search all` | `--limit` | ✅ |  |
 | `search all` | `--exact` | ✅ |  |

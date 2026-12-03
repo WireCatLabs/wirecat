@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync } from "node:fs"
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { captureStreams } from "@wirecat/cli-base"
@@ -23,7 +23,7 @@ const fixture = async () => {
   const last = () => JSON.parse(streams.stdout.at(-1) ?? "{}")
   const file = join(root, "rule.json")
   writeFileSync(file, JSON.stringify(RULE))
-  return { run, last, file }
+  return { root, run, last, file }
 }
 
 /** Splits a command line as a shell would for these hints: words, and double-quoted words with spaces. */
@@ -49,6 +49,32 @@ it("runs the command a limit error tells the owner to run, exactly as printed", 
     await run(...args, "--json")
     expect(last().item.limits[field]).toBe(raised)
   }
+})
+
+it("renames, switches off, exports and imports a rule with its own prompt, then deletes both", async () => {
+  const { root, run, last, file } = await fixture()
+  const prompt = join(root, "prompt.liquid")
+  writeFileSync(prompt, "Summarise the call with {{ client.name }} in three lines.\n{{ transcript }}")
+  await run("templates", "create", "prompt/acme-review", "--file", prompt, "--locale", "en", "--json")
+  writeFileSync(file, JSON.stringify({ ...RULE, steps: [{ id: "review", prompt: "acme-review", output: "note" }] }))
+
+  await run("recordings", "rules", "create", "sales calls", "--file", file, "--status", "disabled", "--json")
+  expect(last().item).toMatchObject({ name: "sales calls", enabled: false })
+  await run("recordings", "rules", "update", "sales calls", "--file", file, "--name", "acme calls", "--json")
+  await run("recordings", "rules", "update", "acme calls", "--status", "enabled", "--json")
+  expect(last().item).toMatchObject({ name: "acme calls", enabled: true })
+
+  const exported = join(root, "acme-calls.json")
+  await run("recordings", "rules", "export", "acme calls", "--output", exported, "--json")
+  expect(JSON.parse(readFileSync(exported, "utf8")).prompts).toHaveProperty("acme-review")
+  await run("recordings", "rules", "export", "acme calls", "--json")
+
+  await run("recordings", "rules", "import", exported, "--name", "acme calls copy", "--json")
+  expect(last().item).toMatchObject({ name: "acme calls copy" })
+  for (const name of ["acme calls", "acme calls copy"]) await run("recordings", "rules", "delete", name, "--json")
+  await run("templates", "delete", "prompt/acme-review", "--json")
+  await run("recordings", "rules", "list", "--json")
+  expect(last().items).toEqual([])
 })
 
 it("refuses a rule change under WCAT_READ_ONLY", async () => {
