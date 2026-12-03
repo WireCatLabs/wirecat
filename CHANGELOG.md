@@ -4,6 +4,35 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.10.17 — 03.12.2026
+
+### Fixed
+
+- **`wcat show` gives a long document whole in one call, and a huge one in pages.** It cut each text at 2000
+  characters, so an agent opened a 9,000-character document a second time. The texts of one answer now share 10000
+  characters: one document gets all of them, several split them, a short one keeps what it has and leaves the rest to
+  the longer ones, and each keeps at least 500. A longer text comes in pages: the answer says `page 1 of 4`, the
+  number of characters in all, and the exact command for the next page (`wcat show <ref> --page 2`), or that this is
+  the last page. `--json` gives `page`, `pages`, `page_chars` and `next_page`, and a `show.page` next step.
+  `--max-chars` sets each text's page size. `--compact` now prints the text too.
+- **`wcat search all --compact` names who each record is from, and prints a short record whole.** A phone call
+  printed as an `event`, often titled only by its number, and no event, issue, comment or note named a person, so an
+  agent could not cite the source. A call is now `call` with its other side in the sender column; an event shows its
+  organizer (`me` when it is the owner), an issue its assignee or creator, a comment its author, a note or document
+  the `author:` of its front matter, and a mail the owner sent `to` whom. A record up to 1200 characters is printed
+  whole instead of a 240-character excerpt cut again at 400.
+- **A month in a question no longer pushes the answer off the page.** `wcat search` now
+  moves a hit dated inside the month or date the question names past only the hit right above it, not past up to 50.
+  "The court booking in August" now finds the mail written in June about it.
+- **A mail is found by the name of the person it was sent to.** `wcat search "Арсений бронь корта"` finds the mail you
+  sent to Арсений, not only the mails he wrote.
+- **A question about a named person shows their mail on top, next to their chat.** `wcat search all` already put a
+  named person's chat first; their mail now joins it there instead of sinking below other people's records.
+- **`wcat search all` puts a hit that holds every word of the question above one that holds only some.** Each source's
+  best hit still leads its lane.
+- **A short record given whole shows its hidden characters again.** Search dropped a byte order mark (U+FEFF) from
+  it, so the agent saw neither the character nor the `﻿` that marks it. It is shown as `﻿` again.
+
 ## 3.10.16 — 03.12.2026
 
 ### Added
