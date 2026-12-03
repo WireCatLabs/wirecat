@@ -156,3 +156,14 @@ describe("memories", () => {
     expect(await fromApp(...args)).toMatchObject({ status: "proposed" })
   })
 })
+
+describe("organizations", () => {
+  it("merges and unmerges as the owner under --from-app; --as-owner asks first", async () => {
+    const keep = (await owner("organizations", "add", "Umbrella Test", "--kind", "company")).ref as string
+    const other = (await owner("organizations", "add", "Umbrella Test Ltd", "--kind", "company")).ref as string
+    expect(await asOwner("organizations", "merge", keep, other)).toMatchObject(UNCONFIRMED)
+    expect(await fromApp("organizations", "merge", keep, other)).toMatchObject({ merged: other, method: "owner" })
+    expect(await asOwner("organizations", "unmerge", other)).toMatchObject(UNCONFIRMED)
+    expect(await fromApp("organizations", "unmerge", other)).toMatchObject({ merged: other })
+  })
+})

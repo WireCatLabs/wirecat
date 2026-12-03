@@ -26,6 +26,8 @@ export interface PersonHit {
   aliases: string[]
   /** Why `people list` shows them; empty for someone with no tie to the owner, who is listed after the rest. */
   ties: string[]
+  /** Where they work now: the organizations they are `member-of`, with position. */
+  work: { organization: string; name: string; position: string | null }[]
 }
 
 export interface PeopleFound {
@@ -62,7 +64,8 @@ export const searchPeople = async (
   { limit, source }: { limit: number; source?: string },
 ): Promise<PeopleFound> => {
   const wanted = words.flatMap((word) => fold(word).split(/\s+/)).filter(Boolean)
-  if (wanted.length === 0) throw new CliError("validation_error", "give a part of the name to find")
+  if (wanted.length === 0)
+    throw new CliError("validation_error", "give a part of the name, a company or a position to find")
   const accounts = await scopeOf(store, env, source)
   const hits = new Map<string, PersonHit>()
   const record = new Map<string, PersonRecord | undefined>()
@@ -82,7 +85,14 @@ export const searchPeople = async (
       const ref = person
         ? `person:${person.uid}`
         : formatReference({ type: "contact", provider: key.provider, id: contact.id })
-      const hit = hits.get(ref) ?? { ref, name: person?.name ?? contact.name, identities: [], aliases: [], ties: [] }
+      const hit = hits.get(ref) ?? {
+        ref,
+        name: person?.name ?? contact.name,
+        identities: [],
+        aliases: [],
+        ties: [],
+        work: [],
+      }
       hit.identities.push({
         provider: key.provider,
         account: key.account,
@@ -111,6 +121,7 @@ export const searchPeople = async (
         identities,
         aliases: [],
         ties: [],
+        work: [],
       })
   }
   // A person added by name alone has no identity in any account, so no account above lists them; they are the owner's.
@@ -119,8 +130,33 @@ export const searchPeople = async (
     if (hits.has(person) || name === null || !wanted.every((word) => fold(name).includes(word))) continue
     const known = await store.people.personByUid(person.slice("person:".length))
     if (known && known.identities.length === 0)
-      hits.set(person, { ref: person, name, identities: [], aliases: [], ties: [] })
+      hits.set(person, { ref: person, name, identities: [], aliases: [], ties: [], work: [] })
   }
+  // Companies and positions are the owner's own reach: not under --source or a group, which name accounts.
+  const ownReach = source === undefined && groupOf(env) === undefined
+  const members = ownReach ? await store.knowledge.organizationMembers() : []
+  const byWork = new Set<string>()
+  for (const member of members) {
+    const starts = fold([member.organizationName, member.position].filter(Boolean).join(" "))
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter(Boolean)
+    if (hits.has(member.person) || !wanted.every((word) => starts.some((one) => one.startsWith(word)))) continue
+    byWork.add(member.person)
+    hits.set(member.person, {
+      ref: member.person,
+      name: member.personName,
+      identities: [],
+      aliases: [],
+      ties: [],
+      work: [],
+    })
+  }
+  for (const member of members)
+    hits.get(member.person)?.work.push({
+      organization: member.organization,
+      name: member.organizationName,
+      position: member.position,
+    })
   for (const { person } of (await store.people.list({ kind: "test", limit: 5000 })).items) hits.delete(person)
   const people = [...hits.keys()].filter((ref) => ref.startsWith("person:"))
   const ties = people.length === 0 ? {} : await store.people.ties(people)
@@ -129,6 +165,7 @@ export const searchPeople = async (
   const rank = (hit: PersonHit) => (fold(hit.name ?? "").startsWith(first) ? 0 : 1)
   const sorted = [...hits.values()].sort(
     (a, b) =>
+      Number(byWork.has(a.ref)) - Number(byWork.has(b.ref)) ||
       Number(b.ties.length > 0) - Number(a.ties.length > 0) ||
       rank(a) - rank(b) ||
       (a.name ?? "").localeCompare(b.name ?? "") ||
@@ -150,6 +187,7 @@ export const peopleText = (found: PeopleFound) =>
     .map((hit) =>
       [
         `${hit.ref}  ${hit.name ?? "(no name)"}${hit.aliases.length ? `  alias ${hit.aliases.join(", ")}` : ""}${hit.ties.length ? "" : "  no tie"}`,
+        ...hit.work.map((one) => `  ${one.position ? `${one.position}, ` : ""}${one.name}  ${one.organization}`),
         ...hit.identities.map(
           (one) =>
             `  ${one.provider}:${one.account}  ${one.id}  ${one.name ?? ""}${one.username ? `  @${one.username}` : ""}`,

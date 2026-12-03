@@ -414,6 +414,17 @@ export const ANSWER_FIELDS = entityFields({
   records_templates: ["types"],
   records_template: ["type", "format", "columns", "text"],
   organization_erasure: ["organization", "name", "erased", "identities", "deleted", "detached"],
+  organization_merge: [
+    "organization",
+    "merged",
+    "merged_name",
+    "method",
+    "reason",
+    "evidence",
+    "author",
+    "at",
+    "undone_at",
+  ],
   person_erasure: ["person", "erased", "merged", "identities", "kept", "deleted", "detached"],
   records_clear: ["account", "records"],
   records_receipt: [
@@ -434,6 +445,7 @@ export const ANSWER_FIELDS = entityFields({
     "time_zone",
     "errors",
     "truncated",
+    "organizations",
   ],
   product: [
     "id",
@@ -642,6 +654,7 @@ const isSimpleKind = (name: string) => REF_KINDS.some(({ type }) => type === nam
 /** What a `<ref>` or `<id>` argument names in each top-level group; ids of owner-only queues name no account. */
 const REF_KINDS_OF: Record<string, Record<string, string>> = {
   deals: { ref: "deal" },
+  organizations: { keep: "organization", other: "organization", merged: "organization" },
   leads: { ref: "lead" },
   memories: { ref: "memory" },
   facts: { ref: "fact" },

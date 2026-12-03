@@ -685,6 +685,32 @@
     {
       "path": [
         "organizations",
+        "merge"
+      ],
+      "summary": "merge two organizations that are one company; only you",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "organizations.merge",
+      "entity": "organization_merge"
+    },
+    {
+      "path": [
+        "organizations",
+        "unmerge"
+      ],
+      "summary": "undo a merge of organizations; only you",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "organizations.unmerge",
+      "entity": "organization_merge"
+    },
+    {
+      "path": [
+        "organizations",
         "show"
       ],
       "summary": "one organization",
@@ -3494,7 +3520,7 @@
         "search",
         "people"
       ],
-      "summary": "people by name or e-mail address across every account",
+      "summary": "people by name, e-mail address, company or position across every account",
       "effects": {
         "remote": "none",
         "local": "read"

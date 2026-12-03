@@ -126,6 +126,12 @@ export const REASONS: ErrorReason[] = defineReasons([
     details: ["plan"],
   },
   {
+    reason: "organization.merged",
+    code: "not_found",
+    message: "this organization was merged into {organization}; read that one, or undo with wcat organizations unmerge",
+    details: ["organization"],
+  },
+  {
     reason: "person.delete-confirm",
     code: "confirmation_required",
     message: "this deletes the person, their identities and what names them alone; nothing was changed — add --yes",

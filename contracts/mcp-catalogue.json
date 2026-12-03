@@ -40,6 +40,8 @@
   "organizations rename": "write",
   "organizations update": "write",
   "organizations delete": "write",
+  "organizations merge": "write",
+  "organizations unmerge": "write",
   "organizations show": "read",
   "organizations list": "read",
   "organizations context": "read",
