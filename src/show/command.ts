@@ -15,7 +15,7 @@ import type { Command } from "commander"
 import { answers, shortenedBy, shownTime, wholeList, withStore } from "../answer.js"
 import { profileFor } from "../knowledge/messenger-sync.js"
 import { grantedLevel } from "../mcp/granted.js"
-import { between } from "../options.js"
+import { between, positive } from "../options.js"
 import { imported, readSourced, recordsHidden, type SourcesOf, sourcesOf, sourcesText } from "../records/sources.js"
 import { refuseBareNumber } from "../refs.js"
 import { crmNotes } from "../store/crm-viewer.js"
@@ -23,22 +23,44 @@ import { crmNotes } from "../store/crm-viewer.js"
 const MAX_REFS = 100
 
 /**
- * A note's text comes with it, so an agent cites it without opening it again (199 second opens in 150 agent runs);
- * a longer one is cut here, and the step reads the rest.
+ * A note's text comes with it, so an agent cites it without opening it again (199 second opens in 150 agent runs).
+ * The texts of one answer share this many characters: a 2,000 cut sent agents back for a 9,000-character document
+ * (benchmark of 2026-12-03). 10,000 of text with its header lines stays under 12,000, the most one call should print
+ * by that benchmark's own rule. A longer text comes in pages of this size.
  */
-export const SHOWN_CHARS = 2000
+export const SHOWN_CHARS = 10_000
+/** What each text keeps however many share the answer, so 100 references print at most 50,000 characters of text. */
+const LEAST_CHARS = 500
 const MAX_CHARS = 200_000
 
-const SHOW_WHOLE: StepDefinition = {
-  id: "show.whole",
+/** Each text's share of `budget`: a short one takes what it has, and what it leaves goes to the longer ones. */
+export const sharesOf = (lengths: readonly number[], budget = SHOWN_CHARS): number[] => {
+  const shares = lengths.map(() => 0)
+  let left = budget
+  const shortestFirst = lengths.map((length, at) => ({ length, at })).sort((a, b) => a.length - b.length)
+  for (const [index, { length, at }] of shortestFirst.entries()) {
+    const share = Math.min(length, Math.max(LEAST_CHARS, Math.floor(left / (shortestFirst.length - index))))
+    shares[at] = share
+    left = Math.max(0, left - share)
+  }
+  return shares
+}
+
+const SHOW_PAGE: StepDefinition = {
+  id: "show.page",
   kind: "command",
   command: "show",
   args: [
     { name: "ref", required: true },
-    { name: "max_chars", required: true },
+    { name: "page", required: true },
+    { name: "max_chars", required: false },
   ],
-  why: "the whole text of {ref}",
+  why: "page {page} of the text of {ref}",
 }
+
+/** The page after this one, as a command; a page size other than the default goes with it, or the pages would shift. */
+const nextPageLine = (ref: string, page: number, size: number) =>
+  `wcat show ${ref} --page ${page}${size === SHOWN_CHARS ? "" : ` --max-chars ${size}`}`
 
 /** The wcat command that reads each kind's text: an MCP client denied it gets the title without the text. */
 const TEXT_KEYS: Record<string, string> = {
@@ -165,10 +187,15 @@ export interface Shown {
   untrusted?: string[]
   /** Business data only: the source records it came from and those that name it. */
   sources?: SourcesOf
-  /** A note's or document's text, at most `max_chars` of it; `text_length` is the whole text's. */
+  /** A note's or document's text: one page of it, `page_chars` long at most; `text_length` is the whole text's. */
   text?: string
   text_length?: number
+  page?: number
+  pages?: number
+  page_chars?: number
   has_more?: boolean
+  /** The command that reads the next page, while there is one. */
+  next_page?: string
 }
 
 const profilesFor =
@@ -192,7 +219,9 @@ export const showReferences = async (
   env: NodeJS.ProcessEnv,
   texts: readonly string[],
   command?: Command,
-  maxChars = SHOWN_CHARS,
+  /** Each text's own page size; without it the texts share `SHOWN_CHARS`. */
+  maxChars?: number,
+  page = 1,
 ): Promise<Shown[]> => {
   if (texts.length > MAX_REFS) throw new CliError("validation_error", `at most ${MAX_REFS} references at once`)
   for (const text of texts) await refuseBareNumber(store, text, NUMBERED)
@@ -227,9 +256,17 @@ export const showReferences = async (
     }
   })
   const withRecords = command === undefined || !recordsHidden(command)
+  const stored = new Map<Shown, string[]>()
   for (const one of shown) {
-    if (one.state === "available" && TEXT_KEYS[one.kind] !== undefined && !textDenied(command, one.kind))
-      Object.assign(one, await textOf(store, one, maxChars))
+    if (one.state !== "available" || TEXT_KEYS[one.kind] === undefined || textDenied(command, one.kind)) continue
+    const text = await storedText(store, one)
+    if (text === undefined) one.state = "unavailable"
+    else stored.set(one, Array.from(text))
+  }
+  const shares = sharesOf([...stored.values()].map((whole) => whole.length))
+  for (const [index, [one, whole]] of [...stored].entries())
+    Object.assign(one, textOf(one, whole, maxChars ?? (shares[index] as number), page))
+  for (const one of shown) {
     const entity = one.state === "available" ? await readSourced(store, one.kind, one.ref)?.catch(hidden) : undefined
     if (entity === null) {
       Object.assign(one, { title: null, in: null, at: null, state: "unavailable" })
@@ -275,25 +312,35 @@ const storedText = async (store: MessageStore, one: Shown): Promise<string | und
 }
 
 /** Counted in code points, as `documents show` counts them, so a cut never splits a character. */
-const textOf = async (store: MessageStore, one: Shown, maxChars: number): Promise<Partial<Shown>> => {
-  const text = await storedText(store, one)
-  if (text === undefined) return { state: "unavailable" }
-  const whole = Array.from(text)
+const textOf = (one: Shown, whole: readonly string[], size: number, page: number): Partial<Shown> => {
+  const pages = Math.max(1, Math.ceil(whole.length / size))
+  const hasMore = page < pages
   return {
-    text: whole.slice(0, maxChars).join(""),
+    text: whole.slice((page - 1) * size, page * size).join(""),
     text_length: whole.length,
-    has_more: whole.length > maxChars,
+    page,
+    pages,
+    page_chars: size,
+    has_more: hasMore,
+    ...(hasMore ? { next_page: nextPageLine(one.ref, page + 1, size) } : {}),
     // Whoever wrote a document's text, or the system it came from, is not the owner.
     ...(one.untrusted ? { untrusted: [...one.untrusted, "text"] } : {}),
   }
 }
 
-const wholeSteps = (items: readonly Shown[]): NextStep[] =>
-  items.flatMap((one) =>
-    one.has_more
-      ? [stepOf(SHOW_WHOLE, { args: { ref: one.ref, max_chars: Math.min(MAX_CHARS, one.text_length ?? 0) } })]
-      : [],
-  )
+const pageSteps = (items: readonly Shown[]): NextStep[] =>
+  items.flatMap((one) => {
+    if (!one.has_more || one.page === undefined || one.page_chars === undefined) return []
+    const sized = one.page_chars === SHOWN_CHARS ? {} : { max_chars: one.page_chars }
+    return [stepOf(SHOW_PAGE, { args: { ref: one.ref, page: one.page + 1, ...sized } })]
+  })
+
+/** Which page of how many, and the command for the next one: said on every text longer than one page. */
+const pageLine = (one: Shown): string[] => {
+  if (one.pages === undefined || one.pages <= 1) return []
+  const where = `  page ${one.page} of ${one.pages}, ${one.text_length} characters in all`
+  return [one.next_page === undefined ? `${where}; this is the last page` : `${where}; next: ${one.next_page}`]
+}
 
 const minute = (at: string | null) => (at === null ? null : shownTime(at))
 
@@ -304,9 +351,7 @@ const blockOf = (one: Shown): string =>
     `  open: ${one.open.line ?? "none"}`,
     ...(one.open.why === null ? [] : [`        ${one.open.why}`]),
     ...(one.sources === undefined ? [] : sourcesText(one.ref, one.sources)),
-    ...(one.text === undefined
-      ? []
-      : ["", one.text, ...(one.has_more ? [`  … ${one.text_length} characters in all`] : [])]),
+    ...(one.text === undefined ? [] : ["", one.text, ...pageLine(one)]),
   ].join("\n")
 
 export const showCommand = (program: Command, streams: Streams, env: NodeJS.ProcessEnv): void => {
@@ -318,11 +363,16 @@ export const showCommand = (program: Command, streams: Streams, env: NodeJS.Proc
     )
     .summary("what a reference names, with its stored text and the wcat command that opens it")
     .argument("<ref...>", "1 to 100 references any WireCat CLI printed: chat:, msg:, note:, document:, person:, task:…")
-    .option("--max-chars <n>", `characters of each text at most, 1–${MAX_CHARS}`, between(1, MAX_CHARS), SHOWN_CHARS)
+    .option(
+      "--max-chars <n>",
+      `characters of each text's page, 1–${MAX_CHARS}; without it the texts share ${SHOWN_CHARS}`,
+      between(1, MAX_CHARS),
+    )
+    .option("--page <n>", "which page of each text, from 1", positive, 1)
     .option("--json", "print JSON; --json=ref,title keeps only those fields")
-    .action(async (refs: string[], options: { json?: boolean; maxChars: number }, command: Command) => {
+    .action(async (refs: string[], options: { json?: boolean; maxChars?: number; page: number }, command: Command) => {
       const { items, notes } = await withStore(env, async (store) => ({
-        items: await showReferences(store, env, refs, command, options.maxChars),
+        items: await showReferences(store, env, refs, command, options.maxChars, options.page),
         notes: crmNotes(store),
       }))
       const gone = items.filter((one) => one.state !== "available")
@@ -331,7 +381,7 @@ export const showCommand = (program: Command, streams: Streams, env: NodeJS.Proc
         return key === undefined ? [] : [{ field: "text", why: `${one.ref}: wcat's MCP server denies ${key}` }]
       })
       const body = shortenedBy(notes, wholeList("show", items))
-      const next = wholeSteps(items)
+      const next = pageSteps(items)
       if (next.length > 0) body.next = [...next, ...(body.next ?? [])]
       if (gone.length > 0 || withheld.length > 0) {
         body.missing = [...gone.map((one) => ({ field: "state", why: `${one.ref} is ${one.state}` })), ...withheld]

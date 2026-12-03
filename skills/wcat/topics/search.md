@@ -62,7 +62,8 @@ leads are their own lane. When the owner denies `business.list` to the MCP serve
 
 Cite each result by its reference (`msg:…`, `note:…`, `document:…`) so the owner can open it.
 `wcat show <ref>` tells what any reference is and the wcat command that opens it, and gives the text of a message,
-email, note, document or tracker item (the first 2000 characters; its next step reads the rest); a bare number is
+email, note, document or tracker item (up to 10000 characters, shared by the texts of one call; a longer text says `page 1 of N` and the
+`wcat show <ref> --page 2` that reads the next); a bare number is
 refused with the reference it may mean. Every read comes from wcat's store: never open a reference with tg, max, wa,
 mail, files or gcal. Only a reference shown `unavailable` (not stored) names its source CLI, to fetch it. Read with `--compact`: one line per item, every reference kept, paging and next steps as `#`
 lines; `--json` when you need the fields. Never write message, mail or note text to a file.
