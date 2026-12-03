@@ -37,7 +37,7 @@ even with search by meaning. When the second search finds nothing either, say wh
 
 ```sh
 wcat search people <name> --json                 # who: person:<id> for --contact, across every account
-wcat context telegram:<id or name> --json        # one person: messages, mail, events, notes, tasks
+wcat context person:<id> --limit 10 --json       # one person, every source: messages, mail, events, notes, tasks
 wcat projects context <key> --json               # one project: key documents first
 wcat projects status <key> --compact             # whose move, open asks, money; next names the chats to read
 wcat search all '<words>' --project <key> --json # everything, the project's key documents first

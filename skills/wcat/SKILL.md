@@ -17,17 +17,16 @@ metadata:
 
 # wcat — the owner's context across messengers, mail and notes
 
-Start every question with `wcat search all`, even one that names a channel (Telegram, mail, the calendar). wcat
-reads from its own store and never sends: to send, sync or change something, use that channel's tool (`tg`, `max`,
-`wa`, `mail`, `gcal`) with the owner's profile.
+Start every question with `wcat search all`, even one that names a channel. wcat reads from its own store and never
+sends: to send, sync or change something, use that channel's tool (`tg`, `max`, `wa`, `mail`, `gcal`) with the
+owner's profile.
 
 ## Answer a question
 
 1. Search once: `wcat search all '<the question in the owner's words>' --compact`. Pass the whole phrase, typos
    and names kept, not key words: wcat matches a message's text, chat title, sender, date and meaning. It
-   reads messages, mail, notes, documents, events, deals, business data and meetings, best 10 hits first, one line
-   each. The answer is nearly always in the first five. An indented `later:` line is a newer record that may
-   change a hit: a rebooking, a cancellation.
+   reads every kind of record, best 10 hits first, one line each. The answer is nearly always in the first five.
+   An indented `later:` line is a newer record that may change a hit: a rebooking, a cancellation.
 2. Answer from the lines when their text is whole. Run `wcat show <ref>` only when a line ends with `…` or lacks
    the part you need. A `later:` line names no sender: open it before naming who wrote it. Read the dates: a later
    message can replace an earlier one, and a suggestion is not a decision. Around a message:
@@ -37,14 +36,17 @@ reads from its own store and never sends: to send, sync or change something, use
    When that search finds nothing either, say what you searched.
 4. Cite each record by its reference exactly as printed (`msg:…`, `note:…`, `document:…`, `meeting:…`).
 
-A project: `wcat projects context <key>`, then `wcat projects status <key> --compact`. Open a meeting hit with the
-`meetings passage` step it gives before citing it. A client, person, deal or events: topic `search`.
+One person: `wcat search people '<name>' --json` gives `person:<id>`, then `wcat context person:<id> --limit 10`
+lists their messages, mail, events and notes from every source. `joined by name only` there, and records of two
+people: tell the owner; never unmerge. A project: `wcat projects context <key>`, then
+`wcat projects status <key> --compact`. Open a meeting hit with the `meetings passage` step it gives before citing
+it. A client, deal or events: topic `search`.
 
-What a search could not cover (chats never fetched, records found by words only) is under `missing` in `--json`, and
-`wcat sync` names what still lacks vectors. A `# missing: coverage:` line comes only when nothing is found or the
-query's `date:` is outside what an account holds. It says what period each messenger and mail account holds, so read
-it before you answer "nothing there". When it names a sync, tell the owner and run it only after the owner agrees,
-then search again. A `<profile>` in it means the owner chooses one. Something missing or broken: `wcat doctor --json`.
+What a search could not cover is under `missing` in `--json`, and `wcat sync` names what still lacks vectors. A
+`# missing: coverage:` line comes only when nothing is found or the query's `date:` is outside what an account
+holds. It says what period each messenger and mail account holds, so read it before you answer "nothing there".
+When it names a sync, tell the owner and run it only after the owner agrees, then search again. A `<profile>` in it
+means the owner chooses one. Something missing or broken: `wcat doctor --json`.
 
 ## Rules
 
@@ -57,7 +59,6 @@ then search again. A `<profile>` in it means the owner chooses one. Something mi
 
 ## More, when the task needs it
 
-`wcat skill show <topic>` prints one: `search` (fields, `content:`, JSON, time windows, sources), `projects`
-(status, evidence, chat links), `meetings`, `mail` (the `mail` CLI, new-mail review), `mail-triage`, `proposals`
-(writes, facts, owner review, who is who), `money` (amounts, refunds, products, contracts, wallets), `mcp`,
-`vocabulary` (duplicate tags). One command's options: `wcat <command> --help`.
+`wcat skill show <topic>` prints one: `search` (fields, JSON, time windows, sources), `projects`, `meetings`,
+`mail` (the `mail` CLI), `mail-triage`, `proposals` (writes, facts, who is who), `money`, `mcp`, `vocabulary`
+(duplicate tags). One command's options: `wcat <command> --help`.
