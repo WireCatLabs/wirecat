@@ -24,16 +24,16 @@ owner's profile.
 ## Answer a question
 
 1. Search once: `wcat search all '<the question in the owner's words>' --compact`. Pass the whole phrase, typos
-   and names kept, not key words: wcat matches a message's text, chat title, sender, date and meaning. It
-   reads every kind of record, best 10 hits first, one line each. The answer is nearly always in the first five.
+   and names kept, not key words: wcat matches a message's text, chat title, sender, date and meaning. Best 10
+   hits first, one line each. The answer is nearly always in the first five.
    An indented `later:` line is a newer record that may change a hit: a rebooking, a cancellation.
 2. Answer from the lines when their text is whole. Run `wcat show <ref>` only when a line ends with `…` or lacks
    the part you need. A `later:` line names no sender: open it before naming who wrote it. Read the dates: a later
    message can replace an earlier one, and a suggestion is not a decision. Around a message:
    `wcat messages show <msg:ref> --before-n 5 --after-n 5`. Never read with another CLI.
-3. Search again only when no hit is about the question, again with `wcat search all`: other words, a title, the
-   other language, without a date the owner may misremember. `wcat search mail|messages|notes` needs every word.
-   When that search finds nothing either, say what you searched.
+3. Search again when no hit is about the question or the lines answer only part of it, with `wcat search all`:
+   the missing part alone, other words, a title, the other language, without a date the owner may misremember.
+   `wcat search mail|messages|notes` needs every word. When it finds nothing either, say what you searched.
 4. Cite each record by its reference exactly as printed (`msg:…`, `note:…`, `document:…`, `meeting:…`).
 
 One person: `wcat search people '<name>' --json` gives `person:<id>`, then `wcat context person:<id> --limit 10`
