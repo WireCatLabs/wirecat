@@ -4,6 +4,16 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.10.14 — 03.12.2026
+
+### Added
+
+- **`wcat organizations list` pages with `--limit` (500 by default, as before) and `--page`, says `has_more`, and gives
+  each organization's `categories`**; `organizations show` and `context` name its `sources`, the source accounts whose
+  records it joins (under a group lock, only the group's).
+- **`wcat deals list person:"person:12"`** and `wcat leads list person:` keep the deals or leads that person is on, in
+  any role.
+
 ## 3.10.13 — 03.12.2026
 
 ### Added
