@@ -148,9 +148,15 @@ if [ "$next" != "$version" ]; then
   # npm's next free number is a patch; a break needs a minor, never a major (WC-REL-7, cli-base 3.1.0).
   # cli-base 3.x has commander as an optional peer. npx skips a package this checkout's node_modules already holds,
   # and cli-base in npx's folder cannot import that copy, so npx runs from a folder with no node_modules.
+  # The installed cli-base's version, not a written pin: a pin went stale whenever cli-base moved, and cli-core's
+  # parity run, which installs a newer cli-base, then failed on this file.
   changelog=$(pwd)/CHANGELOG.md
+  base=$(node -p 'require("./node_modules/@wirecat/cli-base/package.json").version') || {
+    echo "bin/release reads cli-base's version from node_modules: run pnpm install first" >&2
+    exit 1
+  }
   levelled=$(cd "${TMPDIR:-/tmp}" &&
-    npx -y -p commander@15.0.0 -p @wirecat/cli-base@3.2.3 cli-dev changelog level --file "$changelog" --next "$next")
+    npx -y -p commander@15.0.0 -p "@wirecat/cli-base@$base" cli-dev changelog level --file "$changelog" --next "$next")
   if [ "$levelled" != "$next" ]; then
     levelled=$(node scripts/next-version.mjs "$levelled" "$latest" "$versions")
     echo "its changelog needs a higher level — publishing $levelled instead"
