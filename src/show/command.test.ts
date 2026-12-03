@@ -208,10 +208,10 @@ it("gives a note's text with it and cuts a long one, with the step that reads th
 
   const shown = await json("show", short.ref, long.ref)
   expect(shown.items[0]).toMatchObject({ ref: short.ref, text: "Harbour plan draft", text_length: 18, has_more: false })
-  expect(shown.items[1]).toMatchObject({ text_length: SHOWN_CHARS + 4, has_more: true })
-  expect(shown.items[1].text).toBe("é".repeat(SHOWN_CHARS))
+  expect(shown.items[1]).toMatchObject({ text_length: SHOWN_CHARS + 4, has_more: true, page: 1, pages: 2 })
+  expect(shown.items[1].text).toBe("é".repeat(SHOWN_CHARS - 18))
   expect(shown.next).toEqual([
-    expect.objectContaining({ step: "show.whole", args: { ref: long.ref, max_chars: SHOWN_CHARS + 4 } }),
+    expect.objectContaining({ step: "show.page", args: { ref: long.ref, page: 2, max_chars: SHOWN_CHARS - 18 } }),
   ])
 
   const whole = await json("show", long.ref, "--max-chars", String(SHOWN_CHARS + 4))
@@ -228,6 +228,72 @@ it("marks a document's text as written by someone else, and prints the text to a
   expect(item.text).toBe("Dock budget brief.")
   expect(item.untrusted).toContain("text")
   expect((await run("show", ref)).stdout).toContain("Dock budget brief.")
+})
+
+it("reads a 9,000-character document whole in one call, and two long ones share what one call prints", async () => {
+  const { json, run, env } = await setUp()
+  const paragraph = "Quay crane rota for the winter season, shift by shift. "
+  const memo = `${paragraph.repeat(170)}Signed off by the harbour master.`
+  const report = `${"Dredging survey line ".repeat(1000)}end of survey`
+  const { notes } = await addFolderNotes(env, { "Shared/rota.md": memo, "Shared/survey.md": report })
+  const [rota, survey] = notes.map(({ ref }) => ref) as [string, string]
+  expect(Array.from(memo).length).toBeGreaterThan(9000)
+
+  const text = (await run("show", rota)).stdout
+  expect(text).toContain("Signed off by the harbour master.")
+  expect(text).not.toContain("page 1 of")
+  expect((await run("show", rota, "--compact")).stdout).toContain("Signed off by the harbour master.")
+  const one = await json("show", rota)
+  expect(one.items[0]).toMatchObject({ has_more: false, page: 1, pages: 1 })
+  expect(one.next).toBeUndefined()
+
+  const both = await json("show", rota, survey)
+  const [first, second] = both.items as { text: string; text_length: number; has_more: boolean }[]
+  expect(Array.from(first?.text ?? "").length + Array.from(second?.text ?? "").length).toBe(SHOWN_CHARS)
+  expect(second).toMatchObject({ has_more: true, text_length: Array.from(report).length })
+  expect(both.next).toContainEqual(
+    expect.objectContaining({ step: "show.page", args: { ref: survey, page: 2, max_chars: SHOWN_CHARS / 2 } }),
+  )
+})
+
+it("pages a huge document: says which page of how many, the command for the next, and the last page", async () => {
+  const { json, run, env } = await setUp()
+  const lines = Array.from({ length: 1500 }, (_, at) => `Line ${String(at + 1).padStart(4, "0")} of the dock log.`)
+  const log = `${lines.join("\n")}\nEnd of the dock log.`
+  const { notes } = await addFolderNotes(env, { "Shared/dock-log.md": log })
+  const ref = notes[0]?.ref as string
+  const length = Array.from(log).length
+  const pages = Math.ceil(length / SHOWN_CHARS)
+  expect(pages).toBeGreaterThan(2)
+
+  const first = (await run("show", ref)).stdout
+  expect(first).toContain("Line 0001 of the dock log.")
+  expect(first).not.toContain("End of the dock log.")
+  expect(first).toContain(`page 1 of ${pages}, ${length} characters in all; next: wcat show ${ref} --page 2`)
+  const firstJson = await json("show", ref)
+  expect(firstJson.items[0]).toMatchObject({
+    page: 1,
+    pages,
+    page_chars: SHOWN_CHARS,
+    has_more: true,
+    next_page: `wcat show ${ref} --page 2`,
+  })
+  expect(firstJson.next).toContainEqual(expect.objectContaining({ step: "show.page", args: { ref, page: 2 } }))
+
+  const second = await json("show", ref, "--page", "2")
+  expect(second.items[0].text).toBe(
+    Array.from(log)
+      .slice(SHOWN_CHARS, 2 * SHOWN_CHARS)
+      .join(""),
+  )
+
+  const last = (await run("show", ref, "--page", String(pages))).stdout
+  expect(last).toContain("End of the dock log.")
+  expect(last).toContain(`page ${pages} of ${pages}, ${length} characters in all; this is the last page`)
+  const lastJson = await json("show", ref, "--page", String(pages))
+  expect(lastJson.items[0]).toMatchObject({ page: pages, pages, has_more: false })
+  expect(lastJson.items[0].next_page).toBeUndefined()
+  expect(lastJson.next).toBeUndefined()
 })
 
 it("answers a pipe in JSON as every CLI does, and a terminal in text", async () => {

@@ -113,7 +113,8 @@ MCP: a call through it is always the agent's.
 ## Open a cited item
 
 Pass search hits' references to `show` as `ref`, a list: a message, email, note, document or tracker item comes with
-its first 2000 characters, and `max_chars` asks for more. Pass a message or email reference to `messages show` as
+its text, the texts of one call sharing 10000 characters; a longer text comes in pages, each item says its `page`
+of `pages` and gives `next_page`, and `page` reads another. Pass a message or email reference to `messages show` as
 `message`, with `before_n` and `after_n` for the stored messages around it, a chat's reference to `messages list` as
 `chat`, and a meeting hit's to `meetings passage` as `reference`. Each reads wcat's store, so a messenger CLI that is
 missing or signed out does not matter. `documents show`, `messages show`, `people show`, `organizations show`,
