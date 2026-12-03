@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**1570 ✅ · 19 ⛔ · 0 ❌** — 334 commands, 1255 options.
+**1576 ✅ · 19 ⛔ · 0 ❌** — 336 commands, 1259 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -1347,6 +1347,12 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `templates reset` | `--channel` | ✅ |  |
 | `templates reset` | `--locale` | ✅ |  |
 | `templates reset` | `--json` | ✅ |  |
+| `templates create` |  | ✅ |  |
+| `templates create` | `--file` | ✅ |  |
+| `templates create` | `--locale` | ✅ |  |
+| `templates create` | `--json` | ✅ |  |
+| `templates delete` |  | ✅ |  |
+| `templates delete` | `--json` | ✅ |  |
 | `search all` |  | ✅ |  |
 | `search all` | `--limit` | ✅ |  |
 | `search all` | `--exact` | ✅ |  |

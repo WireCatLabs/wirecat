@@ -73,3 +73,14 @@ it("lists the templates, undoes the last edit, and previews a draft --file", asy
   await run("preview", KEY, "--channel", "text", "--locale", "ru", "--file", second, "--json")
   expect(JSON.stringify(last().item)).toContain("ВТОРОЙ")
 })
+
+it("adds the owner's own prompt, then deletes it, and refuses to delete a shipped one", async () => {
+  const { run, streams, file } = fixture()
+  writeFileSync(file, "{{ transcript }}")
+
+  await run("create", "prompt/mine", "--locale", "en", "--file", file, "--json")
+  expect(JSON.parse(streams.stdout.at(-1) ?? "{}").item).toMatchObject({ key: "prompt/mine" })
+  await run("delete", "prompt/mine", "--json")
+  expect(JSON.parse(streams.stdout.at(-1) ?? "{}").item).toMatchObject({ key: "prompt/mine" })
+  await expect(run("delete", "prompt/crm-note")).rejects.toMatchObject({ details: { reason: "template.built-in" } })
+})
