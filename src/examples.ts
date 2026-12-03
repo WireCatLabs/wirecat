@@ -207,6 +207,11 @@ export const EXAMPLES: Readonly<Record<string, readonly string[]>> = {
     "wcat organizations add 'Harbour Studio' --kind company --scope work",
     "wcat organizations add 'Harbour Family' --kind family",
   ],
+  "organizations merge": [
+    "wcat organizations merge organization:3 organization:7",
+    "wcat organizations merge 3 7 --json",
+  ],
+  "organizations unmerge": ["wcat organizations unmerge organization:7", "wcat organizations unmerge 7 --json"],
   "organizations rename": [
     "wcat organizations rename organization:1 'Harbour Studio Ltd'",
     "wcat organizations rename 1 'Harbour Studio Ltd' --json",

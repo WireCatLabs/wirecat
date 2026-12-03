@@ -33,6 +33,7 @@ export const REVIEW_KINDS = [
   "transaction",
   "identity_link",
   "identity_split",
+  "organization_merge",
 ] as const
 
 const BY_ACCOUNT: readonly string[] = [MEETING_FINDINGS_KIND, MAIL_FINDINGS_KIND]

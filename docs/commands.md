@@ -1288,6 +1288,51 @@ wcat organizations delete <organization> [options]
 
 **Example:** `wcat organizations delete organization:12`, `wcat organizations delete organization:12 --yes`
 
+### `wcat organizations merge`
+
+merge the second organization into the first: its people, deals, records, identities, notes and links move, and it is kept as merged. A later sync keeps them one. Undo with organizations unmerge <second>. WireCat merges on its own when both hold one website or company e-mail domain or tax id, or share a name and a person or phone; a name alone waits in wcat review as kind:organization_merge
+
+This command changes the local store or your files.
+
+```sh
+wcat organizations merge <keep> <other> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `keep` | required | the organization that stays: its id or organization:<id>. |
+| `other` | required | the organization merged into it. |
+
+| Option | What it does |
+|---|---|
+| `--as-owner` | act as you although an agent's terminal runs wcat (AI_AGENT or CLAUDECODE set); asks y/N at the terminal. |
+| `--from-app` | you did this in WireCat Desktop: record it as yours, with no terminal question. |
+| `--json` | print JSON; --json=id,title keeps only those fields. |
+
+**Example:** `wcat organizations merge organization:3 organization:7`, `wcat organizations merge 3 7 --json`
+
+### `wcat organizations unmerge`
+
+take back the merge that took this organization, whether WireCat or you made it: what the merge moved goes back and the organization is listed again. What was written to the kept one after the merge stays there; a CRM's next sync moves its own back. No rule merges the two again. Refused while the kept organization is itself merged into another: unmerge that one first
+
+This command changes the local store or your files.
+
+```sh
+wcat organizations unmerge <merged> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `merged` | required | the organization that was merged: its id or organization:<id>, as organizations show lists it under merges. |
+
+| Option | What it does |
+|---|---|
+| `--as-owner` | act as you although an agent's terminal runs wcat (AI_AGENT or CLAUDECODE set); asks y/N at the terminal. |
+| `--from-app` | you did this in WireCat Desktop: record it as yours, with no terminal question. |
+| `--json` | print JSON; --json=id,title keeps only those fields. |
+
+**Example:** `wcat organizations unmerge organization:7`, `wcat organizations unmerge 7 --json`
+
 ### `wcat organizations show`
 
 one organization by its id or organization:<id>, without its relationships, notes and tags
@@ -4619,7 +4664,7 @@ what a source said, kept per account; what it says about money waits for your re
 
 ### `wcat records import`
 
-bring a source's records into the store, once: an envelope, a table, a folder of tables, a vCard or an export of LinkedIn, Google Contacts, a calendar or WhatsApp. The same file twice changes nothing, a lower revision is refused, and anything that feeds money totals becomes a proposal for you, never confirmed money. Each refusal is also printed on stderr as it happens, one line each, past the receipt's 1000
+bring a source's records into the store, once: an envelope, a table, a folder of tables, a vCard or an export of LinkedIn, Google Contacts, a calendar or WhatsApp. The same file twice changes nothing, a lower revision is refused, and anything that feeds money totals becomes a proposal for you, never confirmed money. Each refusal is also printed on stderr as it happens, one line each, past the receipt's 1000. After it, organizations that turn out to be one company are merged across the whole store, each undoable with wcat organizations unmerge; a shared name alone waits for your review
 
 This command changes the local store or your files.
 
@@ -6376,7 +6421,7 @@ wcat search memories <query> [options]
 
 ### `wcat search people`
 
-people whose name, username or alias holds every word, or who have the one e-mail address given, in every account unless --source narrows it; each with its person:<id> for --contact and its identities
+people whose name, username or alias holds every word, or who have the one e-mail address given, in every account unless --source narrows it; without --source, also those whose company or position holds every word (search people acme finds who works at Acme). Each with its person:<id> for --contact, its identities and where it works
 
 ```sh
 wcat search people <name> [options]
@@ -6384,7 +6429,7 @@ wcat search people <name> [options]
 
 | Argument | | What it is |
 |---|---|---|
-| `name` | required | parts of the name, username or alias, or one e-mail address; case and accents do not matter. |
+| `name` | required | parts of the name, username, alias, company or position, or one e-mail address; case and accents do not matter. |
 
 | Option | What it does |
 |---|---|

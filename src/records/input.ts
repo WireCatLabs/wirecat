@@ -52,6 +52,7 @@ export type Receipt = Omit<IngestReceipt, "errors"> & {
   vcard?: VcardIssue[]
   export?: ImportIssue[]
   timeZone?: string
+  organizations?: { merged: number; proposed: number }
 }
 
 /** What `--format` names: an export of another app, a folder or sheet of tables, or a records envelope. */

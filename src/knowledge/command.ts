@@ -58,6 +58,7 @@ import { KEY_DOCUMENTS_QUERY, keyDocument } from "./list-queries.js"
 import { meetingProjectsCommand } from "./meeting-projects-command.js"
 import { notesAbout } from "./notes-about.js"
 import { organizationDeleteCommand } from "./organization-delete-command.js"
+import { organizationMergeCommands } from "./organization-merge-command.js"
 import { organizationText } from "./organization-text.js"
 import { projectActionsCommand } from "./project-actions-command.js"
 import { projectActivityCommand } from "./project-activity-command.js"
@@ -116,6 +117,23 @@ const OWN = ["on", "off"] as const
 
 const ENGAGEMENT_HELP =
   "a person on a project: how much you deal with them yourself, not how active they are: none, low, medium or high"
+
+const mergesOf = async (store: MessageStore, ref: string) => {
+  try {
+    return await store.knowledge.organizationMerges(ref)
+  } catch (error) {
+    if ((error as { details?: { reason?: unknown } }).details?.reason === "organization.not-found") return []
+    throw error
+  }
+}
+
+const countsOf = async (store: MessageStore, refs: readonly string[]) => {
+  const wanted = new Set(refs)
+  const rows = (await store.knowledge.organizationIndex()).filter(({ ref }) => wanted.has(ref))
+  return new Map(
+    rows.map(({ ref, identifiers, people, openDeals }) => [ref, { identifiers, people, openDeals }] as const),
+  )
+}
 
 export const knowledgeCommands = (program: Command, streams: Streams, env: NodeJS.ProcessEnv) => {
   const { run, print } = answers(program, streams, env)
@@ -191,6 +209,7 @@ export const knowledgeCommands = (program: Command, streams: Streams, env: NodeJ
     },
   )
   organizationDeleteCommand(organizations, program, streams, env)
+  organizationMergeCommands(organizations, program, streams, env)
   annotate(organizations.command("show"), { effects: LOCAL_READ })
     .description("one organization by its id or organization:<id>, without its relationships, notes and tags")
     .summary("one organization")
@@ -203,9 +222,19 @@ export const knowledgeCommands = (program: Command, streams: Streams, env: NodeJ
         const [found] = /^[1-9]\d*$/.test(wanted)
           ? await store.knowledge.organizations(parseLucene(`id:${wanted}`))
           : []
-        if (found === undefined)
+        const merges = /^[1-9]\d*$/.test(wanted) ? await mergesOf(store, `organization:${wanted}`) : []
+        if (found === undefined) {
+          const took = merges.find((one) => one.merged === `organization:${wanted}` && one.undoneAt === null)
+          if (took)
+            throw new CliError(
+              "not_found",
+              `organization:${wanted} was merged into ${took.organization} (${took.reason}); wcat organizations ` +
+                `show ${took.organization}, or wcat organizations unmerge organization:${wanted} to undo it`,
+              { reason: "organization.merged", organization: took.organization },
+            )
           throw new CliError("not_found", `no organization ${reference}; wcat organizations list shows them`)
-        return found
+        }
+        return { ...found, ...(await countsOf(store, [found.ref])).get(found.ref), merges }
       }),
     )
   withQuery(annotate(organizations.command("list"), { effects: LOCAL_READ }), ORGANIZATIONS_LIST_QUERY)
@@ -224,7 +253,12 @@ export const knowledgeCommands = (program: Command, streams: Streams, env: NodeJ
           ...(category === undefined ? {} : { category }),
           ...(scope === undefined ? {} : { accounts: scope.accounts }),
         })
-        return keepInGroup(store, env, found, ({ ref }) => ref)
+        const kept = await keepInGroup(store, env, found, ({ ref }) => ref)
+        const counts = await countsOf(
+          store,
+          kept.map(({ ref }) => ref),
+        )
+        return kept.map((one) => ({ ...one, ...counts.get(one.ref) }))
       })
     })
   annotate(organizations.command("context"), {

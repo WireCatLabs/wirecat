@@ -7,6 +7,7 @@ import {
   LOCAL_READ,
   LOCAL_WRITE,
   listQuery,
+  type MessageStore,
   nativeTerms,
   recordColumns,
   recordTemplate,
@@ -53,11 +54,25 @@ const exportLines = (receipt: Receipt) => [
 const refusedLine = (one: IngestError & { place?: TablePlace }) =>
   `refused ${one.place ? placeText(one.place) : pointerOf(one.pointer)}: ${one.message} (${one.code})`
 
+/** An import may bring a company another source holds: the organization matcher (NEED-2964) runs after it. */
+const matchedAfter = async <T extends object>(store: MessageStore, dryRun: boolean, receipt: T) => {
+  if (dryRun) return receipt
+  const { merged, proposed } = await store.knowledge.matchOrganizations()
+  return { ...receipt, organizations: { merged: merged.length, proposed: proposed.length } }
+}
+
 export const receiptText = (receipt: Receipt): string =>
   [
     `${receipt.dryRun ? "would import" : "imported"} ${receipt.source?.batchId ?? "nothing"}: ` +
       `${receipt.created} created, ${receipt.updated} updated, ${receipt.unchanged} unchanged, ` +
       `${receipt.deleted} deleted, ${receipt.refused} refused`,
+    ...(receipt.organizations?.merged || receipt.organizations?.proposed
+      ? [
+          `organizations: ${receipt.organizations.merged} merged as one company (wcat organizations show lists why, ` +
+            `wcat organizations unmerge undoes), ${receipt.organizations.proposed} merges for your review ` +
+            "(wcat review list kind:organization_merge)",
+        ]
+      : []),
     ...(receipt.proposed.length
       ? [
           `proposed for your review (wcat review list kind:${kindsOf(receipt.proposed).join(",")}): ` +
@@ -153,20 +168,24 @@ export const recordsCommand = (program: Command, streams: Streams, env: NodeJS.P
             )
           if (given.format !== undefined && !FORMATS.includes(given.format as Format))
             throw new CliError("validation_error", `--format is one of ${FORMATS.join(", ")}`, { param: "--format" })
-          const receipt = await withStore(env, (store) =>
-            importRecords(store, {
-              file: path,
-              stdin: environmentOf(program).stdin ?? process.stdin,
-              account,
-              dryRun: dryRun ?? given.dryRun === true,
-              onIssue: (issue) => streams.diagnostic(`${refusedLine(issue)}\n`),
-              ...(given.region === undefined ? {} : { region: given.region }),
-              ...(given.type === undefined ? {} : { type: given.type }),
-              ...(given.format === undefined ? {} : { format: given.format as Format }),
-              ...(given.me === undefined ? {} : { me: given.me }),
-              ...(given.dateOrder === undefined ? {} : { dateOrder: given.dateOrder }),
-              ...(given.timezone === undefined ? {} : { timeZone: given.timezone }),
-            }),
+          const receipt = await withStore(env, async (store) =>
+            matchedAfter(
+              store,
+              dryRun ?? given.dryRun === true,
+              await importRecords(store, {
+                file: path,
+                stdin: environmentOf(program).stdin ?? process.stdin,
+                account,
+                dryRun: dryRun ?? given.dryRun === true,
+                onIssue: (issue) => streams.diagnostic(`${refusedLine(issue)}\n`),
+                ...(given.region === undefined ? {} : { region: given.region }),
+                ...(given.type === undefined ? {} : { type: given.type }),
+                ...(given.format === undefined ? {} : { format: given.format as Format }),
+                ...(given.me === undefined ? {} : { me: given.me }),
+                ...(given.dateOrder === undefined ? {} : { dateOrder: given.dateOrder }),
+                ...(given.timezone === undefined ? {} : { timeZone: given.timezone }),
+              }),
+            ),
           )
           const issues = receipt.errors.map((one) => ({
             code: "validation_error" as const,
@@ -188,7 +207,9 @@ export const recordsCommand = (program: Command, streams: Streams, env: NodeJS.P
           "export of LinkedIn, Google Contacts, a calendar or WhatsApp. The " +
           "same file twice changes nothing, a lower revision is " +
           "refused, and anything that feeds money totals becomes a proposal for you, never confirmed money. Each " +
-          "refusal is also printed on stderr as it happens, one line each, past the receipt's 1000",
+          "refusal is also printed on stderr as it happens, one line each, past the receipt's 1000. After it, " +
+          "organizations that turn out to be one company are merged across the whole store, each undoable with wcat " +
+          "organizations unmerge; a shared name alone waits for your review",
       )
       .summary("import a source's records; money waits for your review")
       .option("--dry-run", `check and plan the import; write nothing. ${HOLDS_LOCK}`),

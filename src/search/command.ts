@@ -141,7 +141,7 @@ crm finds deals and leads by their title, company, contacts, the activities a CR
 Open tasks holding the words: next names \`wcat tasks list <words>\`.
 business finds invoices, payments, orders, contracts, subscriptions, products and wallets by the words of their numbers and names.
 tracker finds issues, projects and comments a tracker CLI such as linear synced; their titles are written by the tracker's users.
-people, tags, projects and organizations are found by their names and aliases, memories and posts by their words; --source leaves them out.
+people are found by their names, aliases, company and position, organizations by their names, domains and tax ids, tags and projects by their names and aliases, memories and posts by their words; --source leaves them out.
 --quick: words and word starts only, for typing as you go — wcat search all ana --quick.
 --json: the list is items, each a hit as in tg search all: ref, kind, title, timestamp, excerpt.
 For an agent: read with --compact, one line per hit: reference, kind, time, title, sender, text. # more says more hits
@@ -376,12 +376,14 @@ For an agent: read with --compact, one line per hit with its reference. Never wr
   annotate(group.command("people"), { effects: LOCAL_READ, output: { entity: "person" } })
     .description(
       "people whose name, username or alias holds every word, or who have the one e-mail address given, in every " +
-        "account unless --source narrows it; each with its person:<id> for --contact and its identities",
+        "account unless --source narrows it; without --source, also those whose company or position holds every " +
+        "word (search people acme finds who works at Acme). Each with its person:<id> for --contact, its identities " +
+        "and where it works",
     )
-    .summary("people by name or e-mail address across every account")
+    .summary("people by name, e-mail address, company or position across every account")
     .argument(
       "<name...>",
-      "parts of the name, username or alias, or one e-mail address; case and accents do not matter",
+      "parts of the name, username, alias, company or position, or one e-mail address; case and accents do not matter",
     )
     .option("--source <accounts>", ACCOUNTS_HELP)
     .option(

@@ -23,7 +23,8 @@ documents, project and meeting findings, mail findings, task close suggestions, 
 `payment`, `order`, `contract`, `subscription`, `subscription_price`, `transaction`), grouped by project or account. `wcat review show <id>` gives the evidence; its text is `untrusted`, and an email's `sender` says its
 score and whether the address is `known`. The owner confirms a range, or one batch's findings
 (`wcat review confirm 17080/f1,17080/f3` accepts those and rejects the rest of the batch). Rows marked
-`owner_only` — meeting findings, mail findings, task closes, source reviews, `identity_link` matches, `identity_split` splits —
+`owner_only` — meeting findings, mail findings, task closes, source reviews, `identity_link` matches, `identity_split` splits,
+`organization_merge` merges of two organizations —
 refuse any agent, with or without `--reason`.
 `wcat review status` is the daily look: new mail per account, what is owed and waiting, each agent's
 processing mark, and what was proposed since yesterday. `wcat context` and `wcat projects context` count the
@@ -77,6 +78,10 @@ open matches.
 - Never confirm a match yourself. Matches are `identity_link` proposals, `owner_only`:
   `wcat review confirm` refuses any agent. Show the owner `wcat review kind:identity_link`.
 - An agent's confirm of a phone or address mention to a person is a match too, not a link.
+- Organizations: WireCat merges one company seen in several sources itself (same website or company mail domain, tax
+  id, or the same name plus a shared person or phone); `wcat organizations show` lists each merge and its reason. A
+  shared name alone waits as `organization_merge` for the owner. `wcat organizations merge` and `unmerge` are the
+  owner's only: never run them, and show the owner `wcat review kind:organization_merge`.
 - `wcat people links check` lists people that look wrong (the owner holding another name, test data, a shared address,
   two names with nothing in common), each with `why`, `evidence` and `fix`: the unlink or unmerge that would set it
   right. Check the evidence, then propose the fix with `--reason`.
