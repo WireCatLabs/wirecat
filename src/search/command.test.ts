@@ -172,7 +172,8 @@ it("shows each email reference first, with its people, labels, subject and an ex
     { provider: "email", account: "owner@example.com" },
     { name: null },
   )
-  const body = `${"Notes from the planning call. ".repeat(12)}The offsite budget is approved.`
+  // Past the 1200 characters a hit gives whole, so the line is an excerpt.
+  const body = `${"Notes from the planning call. ".repeat(45)}The offsite budget is approved.`
   await store.mail.saveThread({
     accountId,
     externalId: "thread-1",
@@ -413,7 +414,7 @@ it("search all finds calendar events in every calendar, names each one read, and
     "Quillmark planning work",
   ])
   expect(events.items[0].ref).toMatch(/^event:\d+$/)
-  expect(events.items[0].untrusted).toEqual(["title", "excerpt"])
+  expect(events.items[0].untrusted).toEqual(["title", "excerpt", "sender_name"])
   expect(answer.items.find((item: { kind: string }) => item.kind === "message")?.untrusted).toEqual([
     "title",
     "excerpt",
@@ -614,7 +615,8 @@ it("reads days in the zone asked, keeps the page to --limit, shows each hit at t
   const root = mkdtempSync(join(tmpdir(), "wcat-search-options-"))
   const env = { ...process.env, MESSAGING_STORE: join(root, "m.db"), WCAT_CONFIG_DIR: join(root, "config") }
   const store = await openStore({ env })
-  const long = `Zonedword ${"synthetic filler ".repeat(40)}tailword`
+  // Past the 1200 characters a hit gives whole, so brief output must cut it.
+  const long = `Zonedword ${"synthetic filler ".repeat(80)}tailword`
   const message = (id: string, timestamp: string) => ({
     id,
     chatId: "7",
