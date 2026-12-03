@@ -4539,7 +4539,8 @@
         "status",
         "stage",
         "pipeline",
-        "organization"
+        "organization",
+        "person"
       ]
     },
     "lead": {
@@ -4548,7 +4549,8 @@
         "status",
         "stage",
         "pipeline",
-        "organization"
+        "organization",
+        "person"
       ]
     },
     "stage_mapping": {

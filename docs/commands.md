@@ -1365,6 +1365,8 @@ wcat organizations list [query] [options]
 
 | Option | What it does |
 |---|---|
+| `--limit <n>` | most organizations on a page, up to 500. Default: `500`. |
+| `--page <n>` | which page, from 1. Default: `1`. |
 | `--json` | print JSON; --json=id,title keeps only those fields. |
 
 **Returns:** organization — id, ref, kind, name, scope, sector, own, own_by, and 2 more; every field: wcat commands info organizations list
