@@ -68,6 +68,7 @@ import { ownerCommand } from "./owner/command.js"
 import { peopleCommand } from "./people/command.js"
 import { readOnlyAvailability, refuseWritesUnderLock } from "./read-only.js"
 import { REASONS } from "./reasons.js"
+import { recordingsCommand } from "./recordings/command.js"
 import { recordsCommand } from "./records/import.js"
 import { reviewCommand } from "./review/command.js"
 import { autoCommand } from "./run/auto.js"
@@ -794,6 +795,7 @@ export const createProgram = ({
   modelsCommand(program, streams, env, keyring, stdin)
   domainListsCommands(program, streams, env)
   templatesCommand(program, streams, env)
+  recordingsCommand(program, streams, env)
   searchCommand(program, streams, env)
   meetingReadCommands(program, streams, env)
   meetingPreparationCommand(program, streams, env)

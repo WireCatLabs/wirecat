@@ -6207,7 +6207,7 @@ wcat templates show <key> [options]
 
 | Option | What it does |
 |---|---|
-| `--channel <channel>` | telegram (Bot API HTML), email (HTML with inline styles) or text. One of: `telegram`, `email`, `text`. |
+| `--channel <channel>` | telegram (Bot API HTML), email (HTML with inline styles) or text; prompts (prompt/…) need none. One of: `telegram`, `email`, `text`, `ai`. |
 | `--locale <code>` | the template's language, ISO 639-1; the owner's first language if not given. |
 | `--json` | print JSON. |
 
@@ -6229,7 +6229,7 @@ wcat templates edit <key> [options]
 
 | Option | What it does |
 |---|---|
-| `--channel <channel>` | telegram (Bot API HTML), email (HTML with inline styles) or text. One of: `telegram`, `email`, `text`. |
+| `--channel <channel>` | telegram (Bot API HTML), email (HTML with inline styles) or text; prompts (prompt/…) need none. One of: `telegram`, `email`, `text`, `ai`. |
 | `--locale <code>` | the template's language, ISO 639-1; the owner's first language if not given. |
 | `--file <file>` | take the new template from this file instead of opening an editor; - reads stdin. |
 | `--undo` | put back the body your last change replaced; twice is back where you were. |
@@ -6251,7 +6251,7 @@ wcat templates preview <key> [options]
 
 | Option | What it does |
 |---|---|
-| `--channel <channel>` | telegram (Bot API HTML), email (HTML with inline styles) or text. One of: `telegram`, `email`, `text`. |
+| `--channel <channel>` | telegram (Bot API HTML), email (HTML with inline styles) or text; prompts (prompt/…) need none. One of: `telegram`, `email`, `text`, `ai`. |
 | `--locale <code>` | the template's language, ISO 639-1; the owner's first language if not given. |
 | `--file <file>` | preview this draft instead of the template that applies; - reads stdin. |
 | `--json` | print JSON. |
@@ -6274,11 +6274,207 @@ wcat templates reset <key> [options]
 
 | Option | What it does |
 |---|---|
-| `--channel <channel>` | telegram (Bot API HTML), email (HTML with inline styles) or text. One of: `telegram`, `email`, `text`. |
+| `--channel <channel>` | telegram (Bot API HTML), email (HTML with inline styles) or text; prompts (prompt/…) need none. One of: `telegram`, `email`, `text`, `ai`. |
 | `--locale <code>` | the template's language, ISO 639-1; the owner's first language if not given. |
 | `--json` | print JSON. |
 
 **Example:** `wcat templates reset report/morning-digest --channel telegram`
+
+### `wcat templates create`
+
+add your own prompt (prompt/<name>) for the steps of recording rules; it must render on a call with and without a known client
+
+This command changes the local store or your files.
+
+```sh
+wcat templates create <key> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `key` | required | the prompt, prompt/<name>, such as prompt/call-review. |
+
+| Option | What it does |
+|---|---|
+| `--file <file>` | the prompt's text, Liquid; - reads stdin. |
+| `--locale <code>` | the template's language, ISO 639-1; the owner's first language if not given. |
+| `--json` | print JSON. |
+
+**Example:** `wcat templates create prompt/call-review --file call-review.liquid`
+
+### `wcat templates delete`
+
+remove your own prompt in every language; its text stays in the history. Refused while a recording rule uses it
+
+This command changes the local store or your files.
+
+```sh
+wcat templates delete <key> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `key` | required | the prompt, prompt/<name>. |
+
+| Option | What it does |
+|---|---|
+| `--json` | print JSON. |
+
+**Example:** `wcat templates delete prompt/call-review`
+
+## `wcat recordings`
+
+what WireCat makes of recorded calls and meetings: the rules that pick recordings, the prompts and models that process them, and where the results go
+
+### `wcat recordings rules`
+
+your rules for recordings: which sources and recordings, the steps with their prompts and models, where the results go, and the limits
+
+#### `wcat recordings rules list`
+
+every recording rule, oldest first, with its sources, steps, destinations and limits
+
+```sh
+wcat recordings rules list [query] [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `query` | optional | field:value terms that narrow the list — the fields are below. |
+
+| Option | What it does |
+|---|---|
+| `--json` | print JSON. |
+
+**Returns:** recording rule — id, name, enabled, sources, steps, deliver, limits, created_at, and 4 more; every field: wcat commands info recordings rules list
+
+**Example:** `wcat recordings rules list`, `wcat recordings rules list enabled:true`
+
+#### `wcat recordings rules show`
+
+one rule in full, as it runs: every field, the defaults filled in
+
+```sh
+wcat recordings rules show <rule> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `rule` | required | the rule's name or id. |
+
+| Option | What it does |
+|---|---|
+| `--json` | print JSON. |
+
+**Example:** `wcat recordings rules show "sales calls"`
+
+#### `wcat recordings rules create`
+
+save a new rule from a JSON file; every source, profile, prompt and step is checked first, and a failed check saves nothing and lists each problem with its fix. Owner only
+
+This command changes the local store or your files.
+
+```sh
+wcat recordings rules create <name> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `name` | required | the rule's name. |
+
+| Option | What it does |
+|---|---|
+| `--file <file>` | the rule as JSON; - reads stdin. |
+| `--status <state>` | enabled (the default) or disabled, to save it switched off. One of: `enabled`, `disabled`. |
+| `--json` | print JSON. |
+
+**Example:** `wcat recordings rules create "sales calls" --file sales-calls.json`
+
+#### `wcat recordings rules update`
+
+change a rule: the whole rule from a file, its name, a limit or ask_first with --field, or switch it on or off; checked as create checks it. Owner only
+
+This command changes the local store or your files.
+
+```sh
+wcat recordings rules update <rule> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `rule` | required | the rule's name or id. |
+
+| Option | What it does |
+|---|---|
+| `--file <file>` | the whole rule as JSON; - reads stdin. |
+| `--name <name>` | a new name. |
+| `--field <key=value>` | set one field, repeat for more: tokens_per_day, tokens_per_run, recordings_per_run, ask_first (defaults 1000000, 60000, 20, false). |
+| `--status <state>` | enabled or disabled; a disabled rule is kept and not run. One of: `enabled`, `disabled`. |
+| `--json` | print JSON. |
+
+**Example:** `wcat recordings rules update "sales calls" --field tokens_per_day=2000000`, `wcat recordings rules update "sales calls" --file sales-calls.json`, `wcat recordings rules update "sales calls" --status disabled`
+
+#### `wcat recordings rules delete`
+
+remove a rule and its run log. Notes, comments and files it already wrote stay where they are. Owner only
+
+This command changes the local store or your files.
+
+```sh
+wcat recordings rules delete <rule> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `rule` | required | the rule's name or id. |
+
+| Option | What it does |
+|---|---|
+| `--json` | print JSON. |
+
+**Example:** `wcat recordings rules delete "sales calls"`
+
+#### `wcat recordings rules export`
+
+a rule as a file, with the text of your own prompts it uses, to import on another computer; it carries no key and no recording
+
+This command changes the local store or your files.
+
+```sh
+wcat recordings rules export <rule> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `rule` | required | the rule's name or id. |
+
+| Option | What it does |
+|---|---|
+| `--output <file>` | write it to this new file instead of printing it. |
+| `--json` | print JSON. |
+
+**Example:** `wcat recordings rules export "sales calls" --output sales-calls.wirecat.json`
+
+#### `wcat recordings rules import`
+
+add a rule from a file `export` wrote, with its prompts; it lands switched off. Every source and profile is checked against this computer. Owner only
+
+This command changes the local store or your files.
+
+```sh
+wcat recordings rules import <file> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `file` | required | the exported rule; - reads stdin. |
+
+| Option | What it does |
+|---|---|
+| `--name <name>` | save it under this name; needed when the name is taken. |
+| `--json` | print JSON. |
+
+**Example:** `wcat recordings rules import sales-calls.wirecat.json`, `wcat recordings rules import sales-calls.wirecat.json --name "sales calls 2"`
 
 ## `wcat search`
 
