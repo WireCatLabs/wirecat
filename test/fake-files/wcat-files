@@ -1,7 +1,21 @@
 #!/usr/bin/env node
 // Stands in for the files CLI in tests: prints WCAT_FAKE_FILES as its answer, and logs its arguments.
+// WCAT_FAKE_FILES_WORK_MS makes it work that long, and like every WireCat CLI it gives up at its --timeout, or at
+// WCAT_FAKE_FILES_DEFAULT_MS (the real CLI's 30 s default, shortened for tests) when none is given.
 import { appendFileSync } from "node:fs"
 
-if (process.env.WCAT_FAKE_FILES_LOG) appendFileSync(process.env.WCAT_FAKE_FILES_LOG, `${process.argv.slice(2).join(" ")}\n`)
-const item = process.env.WCAT_FAKE_FILES ?? JSON.stringify({ notes: [], failed: [] })
-process.stdout.write(JSON.stringify({ item: JSON.parse(item), meta: {} }))
+const args = process.argv.slice(2)
+if (process.env.WCAT_FAKE_FILES_LOG) appendFileSync(process.env.WCAT_FAKE_FILES_LOG, `${args.join(" ")}\n`)
+const work = Number(process.env.WCAT_FAKE_FILES_WORK_MS ?? 0)
+const given = args.indexOf("--timeout")
+const limit =
+  given >= 0 ? Number(/^(\d+)ms$/.exec(args[given + 1] ?? "")?.[1]) : Number(process.env.WCAT_FAKE_FILES_DEFAULT_MS ?? Infinity)
+if (work > limit) {
+  setTimeout(() => {
+    process.stderr.write(`${JSON.stringify({ error: { code: "timeout", reason: "command.timed-out" } })}\n`)
+    process.exit(9)
+  }, limit)
+} else {
+  const item = process.env.WCAT_FAKE_FILES ?? JSON.stringify({ notes: [], failed: [] })
+  setTimeout(() => process.stdout.write(JSON.stringify({ item: JSON.parse(item), meta: {} })), work)
+}

@@ -274,9 +274,23 @@ describe("wcat sync", () => {
     expect(answer.item.notes_embedded).toEqual({ chunks: 97, left: true })
     expect(answer.next).toEqual(expect.arrayContaining([expect.objectContaining({ step: "sync.embed-more" })]))
     expect(text).toMatch(/failed notes .*other: .*has no folder id — files folders add/)
-    expect(readFileSync(join(dir, "files.log"), "utf8")).toBe("sync --json\nsync --json\n")
+    const unbounded = "sync --json --timeout 86400000ms"
+    expect(readFileSync(join(dir, "files.log"), "utf8")).toBe(`${unbounded}\n${unbounded}\n`)
     await run("sync", "--no-embed", "--only", "notes")
-    expect(readFileSync(join(dir, "files.log"), "utf8")).toBe("sync --json\nsync --json\nsync --json --no-embed\n")
+    expect(readFileSync(join(dir, "files.log"), "utf8")).toBe(`${unbounded}\n${unbounded}\n${unbounded} --no-embed\n`)
+  })
+
+  it("gives files sync the time wcat sync has left, not the files CLI's own default", async () => {
+    withFiles({ notes: [{ folder: join(dir, "vault"), folder_id: "1", notes: 1, changed: 1, renamed: 0, deleted: 0 }] })
+    env = { ...env, WCAT_FAKE_FILES_WORK_MS: "400", WCAT_FAKE_FILES_DEFAULT_MS: "100" }
+    const bounded = answerOf(await run("sync", "--only", "notes", "--timeout", "10m", "--json"))
+    const unbounded = answerOf(await run("sync", "--only", "notes", "--json"))
+    process.exitCode = 0
+    expect(bounded).toMatchObject({ failed: [], notes: [expect.objectContaining({ changed: 1 })] })
+    expect(unbounded).toMatchObject({ failed: [], notes: [expect.objectContaining({ changed: 1 })] })
+    const given = Number(/--timeout (\d+)ms/.exec(readFileSync(join(dir, "files.log"), "utf8"))?.[1])
+    expect(given).toBeGreaterThan(590_000)
+    expect(given).toBeLessThanOrEqual(600_000)
   })
 
   it("syncs mail and people without the files CLI, and names it when --only notes asks for it", async () => {
