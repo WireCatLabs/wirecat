@@ -30,6 +30,9 @@ export type FilesSync =
 
 export const FILES_PROGRAM = "wcat-files"
 
+/** wcat sync has no limit unless --timeout sets one; its signal still ends the child with it. */
+const UNBOUNDED_CHILD_MS = 24 * 60 * 60_000
+
 /** The files CLI answers in snake_case, as every WireCat CLI does; wcat reads its own camelCase names. */
 const camelKeys = (_key: string, value: unknown): unknown =>
   value !== null && typeof value === "object" && !Array.isArray(value)
@@ -63,11 +66,18 @@ const failure = (reasonId: string, reason: string, code: Failed["code"] = "inter
  */
 export const filesSync = (
   env: NodeJS.ProcessEnv,
-  { embed, signal, platform = process.platform }: { embed: boolean; signal?: AbortSignal; platform?: NodeJS.Platform },
+  {
+    embed,
+    endsAt,
+    signal,
+    platform = process.platform,
+  }: { embed: boolean; endsAt?: number; signal?: AbortSignal; platform?: NodeJS.Platform },
 ): Promise<FilesSync> => {
   const [program] = findOnPath(FILES_PROGRAM, { env, platform })
   if (program === undefined) return Promise.resolve({ ran: false })
-  const args = ["sync", "--json", ...(embed ? [] : ["--no-embed"])]
+  // Without --timeout the child stops at its own 30 s default, whatever time wcat sync still has.
+  const timeoutMs = endsAt === undefined ? UNBOUNDED_CHILD_MS : Math.max(1, endsAt - Date.now())
+  const args = ["sync", "--json", "--timeout", `${timeoutMs}ms`, ...(embed ? [] : ["--no-embed"])]
   return new Promise((done) => {
     const child = execFile(
       program,

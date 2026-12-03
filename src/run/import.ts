@@ -255,17 +255,18 @@ export const syncCommand = (
     )
     .option("--json", "print JSON; --json=id,title keeps only those fields")
     .action(async (options: SyncOptions, command: Command) => {
+      const endsAt = options.timeout === undefined ? undefined : Date.now() + options.timeout
       const deadline = createDeadline({
         ...(options.timeout === undefined ? {} : { timeoutMs: options.timeout }),
         ...(signal ? { signal } : {}),
       })
       try {
-        await sync(options, command, deadline.signal)
+        await sync(options, command, deadline.signal, endsAt)
       } finally {
         deadline.dispose()
       }
     })
-  const sync = async (options: SyncOptions, command: Command, stop: AbortSignal) => {
+  const sync = async (options: SyncOptions, command: Command, stop: AbortSignal, endsAt: number | undefined) => {
     const halt = () => {
       if (stop.aborted) throw stop.reason
     }
@@ -296,7 +297,11 @@ export const syncCommand = (
     }
     if (synced.has("notes")) {
       halt()
-      const files: FilesSync = await filesSync(env, { embed: options.embed, signal: stop })
+      const files: FilesSync = await filesSync(env, {
+        embed: options.embed,
+        signal: stop,
+        ...(endsAt === undefined ? {} : { endsAt }),
+      })
       if (files.ran) {
         run.notes = files.notes
         if (files.notesEmbedded) run.notesEmbedded = files.notesEmbedded
