@@ -93,10 +93,16 @@ person when:
 
 - they have the **same email address**, in any account, work or personal, and no third person has it, unless it is
   a shared mailbox (a role address such as `info@` or `support@`, or a company's address), which only suggests a link;
-- they have the **same phone number**, no one else has it, and one of them has it in Telegram, MAX or WhatsApp.
+- they have the **same phone number**, no one else has it, and one of them has it in Telegram, MAX or WhatsApp;
+- they have the **same first and last name**, in one source or in two, in any script and word order, with a short
+  form read as the full name («Света Орлова» is «Светлана Орлова», and Svetlana is Светлана). Namesakes join too: a missed join costs you more than
+  a wrong one, which you undo. A first name alone, or a short form of two names such as «Саша» or «Женя», never
+  joins, and neither does a bot or a company.
 
-`wcat sync` joins them, and so does `wcat people scan`. A matching name, username or email domain is never enough,
-and a no-reply address such as `noreply@` neither joins nor suggests anyone. A pair you rejected is never joined.
+`wcat sync` joins them, and so does `wcat people scan`. `wcat people show` and `wcat context` mark a join made by
+name only (`joined by name only`, and `one of several people with this name` for namesakes) and print the
+`wcat people unmerge merge:<to>-<from>` that undoes it. A username or an email domain is never enough, and a
+no-reply address such as `noreply@` neither joins nor suggests anyone. A pair you rejected is never joined.
 New evidence about it, such as the same email address after you rejected a phone match, suggests it again; the
 evidence you rejected never does.
 
@@ -254,7 +260,7 @@ decided and what each row holds is in [Kinds of people and their fields](#kinds-
 
 `people check` lists people whose names start like the words you type, in any order and in either script, the same
 name first (`same_name`): «Светлана» finds Svetlana too. `name:` searches find a name in either script as well. wcat
-never joins people on a name alone: [link them](#link-a-persons-accounts) yourself.
+joins people by a first and last name, never by a first name alone: [link them](#link-a-persons-accounts) yourself.
 
 wcat never joins anyone to you on its own. An account you connect under another person's name, such as a partner's
 mailbox or a spouse's messenger you read, waits in `people review` as a match with the signal `account`, and so does

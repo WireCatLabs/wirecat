@@ -728,3 +728,28 @@ describe("the owner's decisions from the app", () => {
     expect(page.page).toMatchObject({ has_more: true, next_page: 2 })
   })
 })
+
+describe("a person joined by name only", () => {
+  it("is one person whose show and context say so and name the unmerge", async () => {
+    const store = await openStore({ env })
+    await store.people.savePeople(TG, [{ id: "44", name: "Lea Sample" }])
+    await store.people.savePeople(MAX, [{ id: "55", name: "Lea Sample" }])
+    await store.people.linkIdentities(
+      { provider: "telegram", id: "44" },
+      { provider: "max", id: "55" },
+      { method: "same-name", by: "rule" },
+    )
+    const uid = (await store.people.personOf({ provider: "max", id: "55" }))?.uid
+    await store.close()
+
+    const shown = await raw({}, OWNER, "people", "show", "max:55")
+    const context = await raw({}, OWNER, "context", `person:${uid}`)
+    const json = await run({}, OWNER, "people", "show", "max:55")
+
+    for (const text of [shown, context])
+      expect(text).toMatch(
+        /joined by name only: person:\d+ may be someone else — undo: wcat people unmerge merge:\d+-\d+/,
+      )
+    expect(json.name_merges).toMatchObject([{ namesakes: false, undo: expect.stringMatching(/^wcat people unmerge/) }])
+  })
+})
