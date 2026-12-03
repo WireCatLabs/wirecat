@@ -3452,6 +3452,122 @@
     },
     {
       "path": [
+        "templates",
+        "create"
+      ],
+      "summary": "add your own prompt for recording rules; checked before it is saved",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "templates.create"
+    },
+    {
+      "path": [
+        "templates",
+        "delete"
+      ],
+      "summary": "remove your own prompt, in every language; refused while a rule uses it",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "templates.delete"
+    },
+    {
+      "path": [
+        "recordings",
+        "rules",
+        "list"
+      ],
+      "summary": "every rule, with its sources, steps, destinations and limits",
+      "effects": {
+        "remote": "none",
+        "local": "read"
+      },
+      "permission": "recordings.rules.list",
+      "entity": "recording_rule"
+    },
+    {
+      "path": [
+        "recordings",
+        "rules",
+        "show"
+      ],
+      "summary": "one rule in full, with the defaults it gets",
+      "effects": {
+        "remote": "none",
+        "local": "read"
+      },
+      "permission": "recordings.rules.show"
+    },
+    {
+      "path": [
+        "recordings",
+        "rules",
+        "create"
+      ],
+      "summary": "save a new rule from a JSON file; checked first, owner only",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "recordings.rules.create"
+    },
+    {
+      "path": [
+        "recordings",
+        "rules",
+        "update"
+      ],
+      "summary": "change a rule: its file, name, limits, or on and off; owner only",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "recordings.rules.update"
+    },
+    {
+      "path": [
+        "recordings",
+        "rules",
+        "delete"
+      ],
+      "summary": "remove a rule and its run log; what it already wrote elsewhere stays; owner only",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "recordings.rules.delete"
+    },
+    {
+      "path": [
+        "recordings",
+        "rules",
+        "export"
+      ],
+      "summary": "a rule as a file, with your own prompts it uses; never keys",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "recordings.rules.export"
+    },
+    {
+      "path": [
+        "recordings",
+        "rules",
+        "import"
+      ],
+      "summary": "add a rule from an exported file, switched off; owner only",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "recordings.rules.import"
+    },
+    {
+      "path": [
         "search",
         "all"
       ],
@@ -4548,6 +4664,12 @@
         "channel",
         "language",
         "source"
+      ]
+    },
+    "recording_rule": {
+      "fields": [
+        "name",
+        "enabled"
       ]
     },
     "event": {

@@ -120,6 +120,7 @@ const SECTIONS: [string, HelpSection][] = [
   ["sync", "automate"],
   ["jobs", "automate"],
   ["digest", "automate"],
+  ["recordings", "automate"],
   ["groups", "setup"],
   ["config", "setup"],
   ["domain-lists", "setup"],
