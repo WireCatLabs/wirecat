@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**1561 ✅ · 19 ⛔ · 9 ❌** — 334 commands, 1255 options.
+**1570 ✅ · 19 ⛔ · 0 ❌** — 334 commands, 1255 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -484,18 +484,18 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `reminders claim` |  | ✅ |  |
 | `reminders claim` | `--account` | ✅ |  |
 | `reminders claim` | `--json` | ✅ |  |
-| `reminders claim` | `--limit` | ❌ |  |
+| `reminders claim` | `--limit` | ✅ |  |
 | `reminders acknowledge` |  | ✅ |  |
 | `reminders acknowledge` | `--account` | ✅ |  |
 | `reminders acknowledge` | `--json` | ✅ |  |
-| `reminders cancel` |  | ❌ |  |
-| `reminders cancel` | `--account` | ❌ |  |
-| `reminders cancel` | `--json` | ❌ |  |
-| `reminders update` |  | ❌ |  |
-| `reminders update` | `--account` | ❌ |  |
-| `reminders update` | `--json` | ❌ |  |
-| `reminders update` | `--at-time` | ❌ |  |
-| `reminders update` | `--revision` | ❌ |  |
+| `reminders cancel` |  | ✅ |  |
+| `reminders cancel` | `--account` | ✅ |  |
+| `reminders cancel` | `--json` | ✅ |  |
+| `reminders update` |  | ✅ |  |
+| `reminders update` | `--account` | ✅ |  |
+| `reminders update` | `--json` | ✅ |  |
+| `reminders update` | `--at-time` | ✅ |  |
+| `reminders update` | `--revision` | ✅ |  |
 | `owner show` |  | ✅ |  |
 | `owner show` | `--json` | ✅ |  |
 | `owner update` |  | ✅ |  |
