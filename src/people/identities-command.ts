@@ -17,6 +17,7 @@ import { agentMergesApply } from "../config.js"
 import { deleteCommand } from "./delete-command.js"
 import { doubtsCommand } from "./doubts-command.js"
 import { exactIdentityOf, identityOf, personOf } from "./identity.js"
+import { nameMergeLine, nameMerges } from "./name-merges.js"
 import { withOwner } from "./owner.js"
 import { matchAnswer, summaryOf } from "./proposal-rows.js"
 import { peopleProposalCommands } from "./proposals-command.js"
@@ -79,6 +80,7 @@ export const identitiesCommands = (people: Command, program: Command, streams: S
         return {
           ...personAnswer(person),
           merges: await store.people.merges(person.uid),
+          name_merges: await nameMerges(store, person.uid),
           matches: matches.items.map(matchAnswer),
         }
       })
@@ -92,6 +94,7 @@ export const identitiesCommands = (people: Command, program: Command, streams: S
             ({ id, from, method, by, at }) =>
               `  merged: ${id} (person:${from}) by ${by} via ${method}, ${shownDay(at)}`,
           ),
+          ...shown.name_merges.map(nameMergeLine),
           ...shown.matches.map((match) => `  match ${match.id}: ${summaryOf(match)}`),
         ].join("\n"),
       )
@@ -104,8 +107,9 @@ export const identitiesCommands = (people: Command, program: Command, streams: S
   annotate(people.command("scan"), { effects: LOCAL_WRITE })
     .summary("match people across sources now; wcat sync does it too")
     .description(
-      "match people across sources now: the same address or a phone two people share joins them, the rest waits " +
-        "in people review; wcat sync runs it too",
+      "match people across sources now: the same address, a phone two people share, or one first and last name " +
+        "(short forms read as full, namesakes too) joins them, the rest waits in people review; wcat people show " +
+        "marks a join by name and wcat people unmerge undoes it; wcat sync runs it too",
     )
     .option("--json", "print JSON; --json=id,title keeps only those fields")
     .action(async (options: { json?: boolean }) => {

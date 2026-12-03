@@ -50,8 +50,11 @@ and wcat joins identities into one person.
 - The same email address, in every account, work or personal, when no more than two people have it and it is not a
   role address (`info@`, `support@` …): a role address only proposes, and a no-reply address does nothing.
 - A phone number that exactly two people have, when one of them has it in Telegram, MAX or WhatsApp.
+- The same first and last name, in one source or across sources, namesakes too (short forms read as full; never a
+  first name alone or `Саша`, `Женя`). `wcat people show` and `wcat context` mark it `joined by name only` with the
+  `wcat people unmerge` that undoes it: when the records show two different people, tell the owner.
 
-`wcat sync` and `wcat people scan` run this pass. A name, a username or an email domain never joins anyone, and a
+`wcat sync` and `wcat people scan` run this pass. A username or an email domain never joins anyone, and a
 pair the owner rejected is never joined. New evidence about a rejected pair proposes it again; the rejected evidence
 never does.
 

@@ -6,6 +6,7 @@ import { answers, itemAnswer, shortenedBy, timezone, withStore } from "../answer
 import { beforeOf, sinceOf } from "../digest/command.js"
 import { sectionLines } from "../knowledge/business-text.js"
 import { positive } from "../options.js"
+import { type NameMerge, nameMergeLine, nameMerges } from "../people/name-merges.js"
 import { atLeast, kindsText, waitingAbout } from "../review/status.js"
 import { deniedCrmKinds } from "../search/denied.js"
 import { crmNotes } from "../store/crm-viewer.js"
@@ -82,6 +83,7 @@ export const businessLines = (business: MemoContext["business"]): string[] => {
 
 type Waiting = {
   proposals: { count: number; kinds: Record<string, number>; complete: boolean; next: { command: string } }
+  nameMerges: NameMerge[]
 }
 
 export const contextText = ({
@@ -95,6 +97,7 @@ export const contextText = ({
   yourNotes,
   files,
   proposals,
+  nameMerges,
   business,
   coverage,
 }: MemoContext & Waiting): string => {
@@ -102,6 +105,7 @@ export const contextText = ({
   return [
     `${person.name ?? person.uid}  person:${person.uid}`,
     ...person.identities.map(({ provider, id, name }) => `  ${provider}:${id}  ${name ?? ""}`),
+    ...nameMerges.map(nameMergeLine),
     `  times in ${timezone()}`,
     ...(proposals.count
       ? [
@@ -223,6 +227,7 @@ export const contextCommand = (program: Command, streams: Streams, env: NodeJS.P
           const answer = await lockedCoverage(store, env, {
             ...(options.trimmed ? withOwnMailText(found) : found),
             proposals: { ...(await waitingAbout(store, env, refs)), next: { command: "review list" } },
+            nameMerges: await nameMerges(store, uid),
           })
           return { answer, notes: crmNotes(store) }
         })

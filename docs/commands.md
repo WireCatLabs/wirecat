@@ -461,7 +461,7 @@ wcat people delete <who> [options]
 
 ### `wcat people scan`
 
-match people across sources now: the same address or a phone two people share joins them, the rest waits in people review; wcat sync runs it too
+match people across sources now: the same address, a phone two people share, or one first and last name (short forms read as full, namesakes too) joins them, the rest waits in people review; wcat people show marks a join by name and wcat people unmerge undoes it; wcat sync runs it too
 
 This command changes the local store or your files.
 
