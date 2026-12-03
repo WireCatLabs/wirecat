@@ -3452,6 +3452,30 @@
     },
     {
       "path": [
+        "templates",
+        "create"
+      ],
+      "summary": "add your own prompt for recording rules; checked before it is saved",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "templates.create"
+    },
+    {
+      "path": [
+        "templates",
+        "delete"
+      ],
+      "summary": "remove your own prompt, in every language; refused while a rule uses it",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "templates.delete"
+    },
+    {
+      "path": [
         "search",
         "all"
       ],

@@ -6207,7 +6207,7 @@ wcat templates show <key> [options]
 
 | Option | What it does |
 |---|---|
-| `--channel <channel>` | telegram (Bot API HTML), email (HTML with inline styles) or text. One of: `telegram`, `email`, `text`. |
+| `--channel <channel>` | telegram (Bot API HTML), email (HTML with inline styles) or text; prompts (prompt/…) need none. One of: `telegram`, `email`, `text`, `ai`. |
 | `--locale <code>` | the template's language, ISO 639-1; the owner's first language if not given. |
 | `--json` | print JSON. |
 
@@ -6229,7 +6229,7 @@ wcat templates edit <key> [options]
 
 | Option | What it does |
 |---|---|
-| `--channel <channel>` | telegram (Bot API HTML), email (HTML with inline styles) or text. One of: `telegram`, `email`, `text`. |
+| `--channel <channel>` | telegram (Bot API HTML), email (HTML with inline styles) or text; prompts (prompt/…) need none. One of: `telegram`, `email`, `text`, `ai`. |
 | `--locale <code>` | the template's language, ISO 639-1; the owner's first language if not given. |
 | `--file <file>` | take the new template from this file instead of opening an editor; - reads stdin. |
 | `--undo` | put back the body your last change replaced; twice is back where you were. |
@@ -6251,7 +6251,7 @@ wcat templates preview <key> [options]
 
 | Option | What it does |
 |---|---|
-| `--channel <channel>` | telegram (Bot API HTML), email (HTML with inline styles) or text. One of: `telegram`, `email`, `text`. |
+| `--channel <channel>` | telegram (Bot API HTML), email (HTML with inline styles) or text; prompts (prompt/…) need none. One of: `telegram`, `email`, `text`, `ai`. |
 | `--locale <code>` | the template's language, ISO 639-1; the owner's first language if not given. |
 | `--file <file>` | preview this draft instead of the template that applies; - reads stdin. |
 | `--json` | print JSON. |
@@ -6274,11 +6274,53 @@ wcat templates reset <key> [options]
 
 | Option | What it does |
 |---|---|
-| `--channel <channel>` | telegram (Bot API HTML), email (HTML with inline styles) or text. One of: `telegram`, `email`, `text`. |
+| `--channel <channel>` | telegram (Bot API HTML), email (HTML with inline styles) or text; prompts (prompt/…) need none. One of: `telegram`, `email`, `text`, `ai`. |
 | `--locale <code>` | the template's language, ISO 639-1; the owner's first language if not given. |
 | `--json` | print JSON. |
 
 **Example:** `wcat templates reset report/morning-digest --channel telegram`
+
+### `wcat templates create`
+
+add your own prompt (prompt/<name>) for the steps of recording rules; it must render on a call with and without a known client
+
+This command changes the local store or your files.
+
+```sh
+wcat templates create <key> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `key` | required | the prompt, prompt/<name>, such as prompt/call-review. |
+
+| Option | What it does |
+|---|---|
+| `--file <file>` | the prompt's text, Liquid; - reads stdin. |
+| `--locale <code>` | the template's language, ISO 639-1; the owner's first language if not given. |
+| `--json` | print JSON. |
+
+**Example:** `wcat templates create prompt/call-review --file call-review.liquid`
+
+### `wcat templates delete`
+
+remove your own prompt in every language; its text stays in the history. Refused while a recording rule uses it
+
+This command changes the local store or your files.
+
+```sh
+wcat templates delete <key> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `key` | required | the prompt, prompt/<name>. |
+
+| Option | What it does |
+|---|---|
+| `--json` | print JSON. |
+
+**Example:** `wcat templates delete prompt/call-review`
 
 ## `wcat search`
 
