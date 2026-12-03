@@ -4,6 +4,14 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.10.15 — 03.12.2026
+
+### Fixed
+
+- **`wcat sync` no longer fails part way with "run wcat sync again" on a fresh store.** The notes step runs
+  `files sync`, which stopped at its own 30 s default limit whatever `--timeout` wcat sync was given, so a slow first
+  sync failed on a busy computer. wcat sync now gives files sync the time it has left, and a day when wcat sync has no limit; stopping wcat sync still stops it.
+
 ## 3.10.14 — 03.12.2026
 
 ### Added
