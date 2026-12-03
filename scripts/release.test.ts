@@ -75,8 +75,8 @@ const release = (version: string, log: string, registry: Registry, ...flags: str
   publish*) echo "$*" >> "${work}/published.log" ;;
 esac`,
   )
-  // Restore and fold find nothing to do here. Level runs the installed cli-base, so bin/release must pin that one: an
-  // older pin (0.98.0) raised the major for a break.
+  // Restore and fold find nothing to do here. Level runs the installed cli-base, so bin/release must ask for that one:
+  // an older pin (0.98.0) raised the major for a break.
   stub(
     stubs,
     "npx",
