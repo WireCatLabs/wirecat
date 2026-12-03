@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { captureStreams } from "@wirecat/cli-base"
-import { openStore, RECORDING_RULE_LIMITS, raiseLimitCommand } from "@wirecat/cli-core"
+import { openStore, type Ran, RECORDING_RULE_LIMITS, raiseLimitCommand, type ServerSystem } from "@wirecat/cli-core"
 import { expect, it } from "vitest"
 import { createProgram } from "../program.js"
 
@@ -15,15 +15,36 @@ const RULE = {
 const fixture = async () => {
   const root = mkdtempSync(join(tmpdir(), "wcat-recordings-"))
   const streams = captureStreams()
-  const env = { ...process.env, MESSAGING_STORE: join(root, "store.db"), WCAT_STATE_DIR: join(root, "state") }
+  const env = {
+    ...process.env,
+    AI_AGENT: "",
+    CLAUDECODE: "",
+    MESSAGING_STORE: join(root, "store.db"),
+    WCAT_STATE_DIR: join(root, "state"),
+    XDG_CONFIG_HOME: join(root, "xdg-config"),
+  }
   const store = await openStore({ env })
   await store.accounts.saveProfile("beeline", "work", { provider: "beeline", account: "acme-test-pbx" })
   await store.close()
-  const run = (...args: string[]) => createProgram({ streams, env }).exitOverride().parseAsync(args, { from: "user" })
+  // recordings start puts a timer on the machine: never this one's.
+  const ran: string[][] = []
+  const system: ServerSystem = {
+    platform: "linux",
+    uid: 501,
+    entry: [process.execPath, "/opt/wcat.js"],
+    spawn: () => 0,
+    pause: async () => {},
+    run: async (argv): Promise<Ran> => {
+      ran.push(argv)
+      return { code: 0, stdout: "", stderr: "" }
+    },
+  }
+  const run = (...args: string[]) =>
+    createProgram({ streams, env, system }).exitOverride().parseAsync(args, { from: "user" })
   const last = () => JSON.parse(streams.stdout.at(-1) ?? "{}")
   const file = join(root, "rule.json")
   writeFileSync(file, JSON.stringify(RULE))
-  return { root, run, last, file }
+  return { root, run, last, file, ran }
 }
 
 /** Splits a command line as a shell would for these hints: words, and double-quoted words with spaces. */
@@ -77,6 +98,20 @@ it("renames, switches off, exports and imports a rule with its own prompt, then 
   expect(last().items).toEqual([])
 })
 
+it("shows that processing is off, tests a rule, and has an empty run log, as JSON", async () => {
+  const { run, last, file } = await fixture()
+  await run("recordings", "rules", "create", "sales calls", "--file", file)
+
+  await run("recordings", "status", "--json")
+  expect(last().item).toMatchObject({ on: false, rules: [{ rule: "sales calls", waiting: 0, tokens_today: 0 }] })
+  await run("recordings", "rules", "test", "sales calls", "--json")
+  expect(last().item).toMatchObject({ rule: "sales calls", recordings: [], tokens: 0 })
+  await run("recordings", "rules", "run", "sales calls", "--json")
+  expect(last().items).toEqual([expect.objectContaining({ rule: "sales calls", done: [], stopped: null })])
+  await run("recordings", "list", "--json")
+  expect(last().items).toEqual([])
+})
+
 it("refuses a rule change under WCAT_READ_ONLY", async () => {
   const { file } = await fixture()
   const streams = captureStreams()
@@ -86,4 +121,47 @@ it("refuses a rule change under WCAT_READ_ONLY", async () => {
       .exitOverride()
       .parseAsync(["recordings", "rules", "create", "x", "--file", file], { from: "user" }),
   ).rejects.toMatchObject({ code: "permission_error" })
+})
+
+it("starts and stops processing on a timer, runs a rule over a period, and names a recording or proposal it lacks", async () => {
+  const { root, run, last, file, ran } = await fixture()
+  await run("recordings", "rules", "create", "sales calls", "--file", file)
+
+  await run("recordings", "start", "--json")
+  expect(last().item).toMatchObject({ on: true, every_minutes: 15 })
+  expect(ran.flat().join(" ")).toContain("recordings")
+  await run("recordings", "stop", "--json")
+  expect(last().item).toMatchObject({ on: false })
+  await run("recordings", "start")
+  await run("recordings", "stop")
+
+  await run("recordings", "rules", "test", "sales calls", "--since", "30d", "--yes", "--json")
+  expect(last().item).toMatchObject({ rule: "sales calls", recordings: [] })
+  await run("recordings", "rules", "run", "sales calls", "--since", "30d", "--replace", "--yes", "--json")
+  expect(last().items).toEqual([expect.objectContaining({ rule: "sales calls", done: [] })])
+  await run("recordings", "list", "--limit", "5", "--json")
+  expect(last().items).toEqual([])
+
+  const absent = "meeting:1/42"
+  for (const args of [
+    ["rules", "test", "sales calls", "--meeting", absent, "--draft"],
+    ["rules", "run", "sales calls", "--meeting", absent],
+    ["retry", absent],
+    ["retry", absent, "--json"],
+    ["update", absent, "sales calls", "summary", "--file", file],
+    ["update", absent, "sales calls", "summary", "--file", file, "--json"],
+  ])
+    await expect(run("recordings", ...args)).rejects.toMatchObject({ message: expect.stringContaining(absent) })
+
+  const answer = join(root, "answer.txt")
+  writeFileSync(answer, "a synthetic summary")
+  for (const args of [
+    ["confirm", "99"],
+    ["confirm", "99", "--file", answer, "--json"],
+    ["reject", "99"],
+    ["reject", "99", "--json"],
+  ])
+    await expect(run("recordings", ...args)).rejects.toMatchObject({
+      details: { reason: "recordings.outcome-not-found" },
+    })
 })

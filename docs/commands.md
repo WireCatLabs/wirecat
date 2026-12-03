@@ -5847,7 +5847,7 @@ wcat models search-consents revoke [options]
 
 ### `wcat models keys`
 
-the API key write-time enrichment and search all --harder send with each request
+the API key write-time enrichment and search all --harder send with each request; the shared AI model and transcription read theirs from models ai keys
 
 #### `wcat models keys set`
 
@@ -5972,6 +5972,8 @@ wcat models ai remove [origin] [options]
 | `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
+**Returns:** ai key removed — origin, removed, still_found; every field: wcat commands info models ai remove
+
 **Example:** `wcat models ai remove https://api.anthropic.com`
 
 #### `wcat models ai revoke`
@@ -5991,6 +5993,56 @@ wcat models ai revoke [options]
 
 **Example:** `wcat models ai revoke`
 
+#### `wcat models ai keys`
+
+keys stored for an address, shared by every WireCat tool and read by the AI model and transcription; enrichment reads its own from models keys
+
+#### `wcat models ai keys set`
+
+store the API key for an address, typed at a hidden prompt or piped on stdin — never as an argument; the chosen AI model stays as it is. One key per host: it replaces the one kept for the same host
+
+This command changes the local store or your files.
+
+```sh
+wcat models ai keys set <address> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `address` | required | the service's address, for example https://api.openai.com or https://speech.example.com. |
+
+| Option | What it does |
+|---|---|
+| `--from-app` | you did this in WireCat Desktop. |
+| `--json` | print JSON. |
+
+**Returns:** ai key stored — origin, stored, source; every field: wcat commands info models ai keys set
+
+**Example:** `wcat models ai keys set https://api.openai.com`
+
+#### `wcat models ai keys remove`
+
+remove the key stored for an address; the chosen AI model stays as it is
+
+This command changes the local store or your files.
+
+```sh
+wcat models ai keys remove <address> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `address` | required | the service's address, for example https://api.openai.com. |
+
+| Option | What it does |
+|---|---|
+| `--from-app` | you did this in WireCat Desktop. |
+| `--json` | print JSON. |
+
+**Returns:** ai key removed — origin, removed, still_found; every field: wcat commands info models ai keys remove
+
+**Example:** `wcat models ai keys remove https://api.openai.com`
+
 #### `wcat models ai check`
 
 send one short request (billed by the provider, usually under a cent) and say what is wrong
@@ -6007,6 +6059,70 @@ wcat models ai check [options]
 | `--json` | print JSON. |
 
 **Example:** `wcat models ai check`
+
+### `wcat models speech`
+
+how every WireCat tool transcribes recordings, unless a profile sets its own: on this computer or by a service
+
+#### `wcat models speech show`
+
+the shared transcription engine, its model and address, and whether a key is stored for it
+
+```sh
+wcat models speech show [options]
+```
+
+| Option | What it does |
+|---|---|
+| `--json` | print JSON. |
+
+**Returns:** speech setting — engine, chosen, model, base_url, address_from, origin, leaves_computer, key; every field: wcat commands info models speech show
+
+**Example:** `wcat models speech show`
+
+#### `wcat models speech set`
+
+choose how every WireCat tool transcribes recordings: local keeps the audio on this computer; openai sends it to OpenAI or a service that works like it. A profile's own transcribe_* settings still win. The key is stored apart: models ai keys set <address>
+
+This command changes the local store or your files.
+
+```sh
+wcat models speech set <engine> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `engine` | required | local or openai. |
+
+| Option | What it does |
+|---|---|
+| `--model <model>` | the service's speech model; gpt-transcribe when absent. |
+| `--base-url <url>` | the service's address, usually ending in /v1; https, or http only on this computer. The shared AI model's address, else OpenAI's, when absent. |
+| `--from-app` | you did this in WireCat Desktop. |
+| `--json` | print JSON. |
+
+**Returns:** speech setting chosen — engine, chosen, model, base_url, address_from, origin, leaves_computer, key, and 1 more; every field: wcat commands info models speech set
+
+**Example:** `wcat models speech set local`, `wcat models speech set openai`, `wcat models speech set openai --base-url https://speech.example.com/v1 --model whisper-large-v3`
+
+#### `wcat models speech unset`
+
+go back to transcribing on this computer; a stored key stays until models ai keys remove
+
+This command changes the local store or your files.
+
+```sh
+wcat models speech unset [options]
+```
+
+| Option | What it does |
+|---|---|
+| `--from-app` | you did this in WireCat Desktop. |
+| `--json` | print JSON. |
+
+**Returns:** speech setting off — engine, chosen, model, base_url, address_from, origin, leaves_computer, key, and 1 more; every field: wcat commands info models speech unset
+
+**Example:** `wcat models speech unset`
 
 ### `wcat models local-only`
 
@@ -6478,6 +6594,224 @@ wcat recordings rules import <file> [options]
 
 **Example:** `wcat recordings rules import sales-calls.wirecat.json`, `wcat recordings rules import sales-calls.wirecat.json --name "sales calls 2"`
 
+#### `wcat recordings rules test`
+
+what a rule would do with stored recordings: which it takes, whether each has a transcript, about how many tokens, and for one recording the whole prompt. Nothing is saved, and no model is called without --draft. Owner only
+
+**Reads from an outside service.**
+
+```sh
+wcat recordings rules test <rule> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `rule` | required | the rule's name or id. |
+
+| Option | What it does |
+|---|---|
+| `--meeting <id>` | only this recording, with the whole prompt: its ref from recordings list. |
+| `--since <time>` | recordings from this time on: 7d ago, or a date. Default: `7d`. |
+| `--draft` | with --meeting: also ask the model, which costs tokens, and show what it writes. |
+| `--yes` | send the transcript to a model outside this computer when `models chats` is ask. |
+| `--json` | print JSON. |
+
+**Example:** `wcat recordings rules test "sales calls" --since 7d`, `wcat recordings rules test "sales calls" --meeting meeting:1/42 --draft`
+
+#### `wcat recordings rules run`
+
+run one rule, or every enabled one, now: transcribe what is missing, call each step's model and keep the results on the recording. A limit, a refusal or a failure says what to do. Owner only
+
+**Reads from an outside service.**
+
+```sh
+wcat recordings rules run [rule] [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `rule` | optional | the rule's name or id; every enabled rule without it. |
+
+| Option | What it does |
+|---|---|
+| `--meeting <id>` | only this recording, by its ref, even one the rule's filter leaves out. |
+| `--since <time>` | older recordings too, from this time on: 30d ago, or a date. |
+| `--replace` | make the outputs again where there are some, after a prompt changed; nothing is posted twice. |
+| `--yes` | send transcripts to a model outside this computer when `models chats` is ask. |
+| `--json` | print JSON. |
+
+**Example:** `wcat recordings rules run "sales calls"`, `wcat recordings rules run "sales calls" --since 30d`, `wcat recordings rules run "sales calls" --meeting meeting:1/42 --replace`
+
+### `wcat recordings list`
+
+the recordings your rules worked on, newest first. The status is done, failed, skipped, pending (your agent writes it) or waiting (the next run goes on)
+
+```sh
+wcat recordings list [query] [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `query` | optional | field:value terms that narrow the list — the fields are below. |
+
+| Option | What it does |
+|---|---|
+| `--limit <n>` | how many to return. Default: `50`. |
+| `--json` | print JSON. |
+
+**Returns:** recording run — ref, title, provider, started_at, rule, status, steps, tokens, and 6 more; every field: wcat commands info recordings list
+
+**Example:** `wcat recordings list`, `wcat recordings list status:failed`
+
+### `wcat recordings show`
+
+one recording's run log: for each rule every step and delivery, with its output, prompt version, model, tokens and cost, and why it failed
+
+```sh
+wcat recordings show <recording> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `recording` | required | the recording, as recordings list or meetings list gives it. |
+
+| Option | What it does |
+|---|---|
+| `--json` | print JSON. |
+
+**Example:** `wcat recordings show meeting:1/42`
+
+### `wcat recordings start`
+
+process recordings in the background: every 15 minutes each enabled rule takes the recordings that arrived since it was made. It is off until you start it, and then asks nothing unless a rule says so. Owner only
+
+This command changes the local store or your files.
+
+```sh
+wcat recordings start [options]
+```
+
+| Option | What it does |
+|---|---|
+| `--json` | print JSON. |
+
+**Example:** `wcat recordings start`
+
+### `wcat recordings stop`
+
+stop processing recordings in the background; rules, prompts and what was made stay. Owner only
+
+This command changes the local store or your files.
+
+```sh
+wcat recordings stop [options]
+```
+
+| Option | What it does |
+|---|---|
+| `--json` | print JSON. |
+
+**Example:** `wcat recordings stop`
+
+### `wcat recordings status`
+
+whether recordings are processed in the background, the last run, and for each enabled rule how many recordings wait, the tokens used today and what stops it
+
+```sh
+wcat recordings status [options]
+```
+
+| Option | What it does |
+|---|---|
+| `--json` | print JSON. |
+
+**Example:** `wcat recordings status`
+
+### `wcat recordings retry`
+
+send again, as a new attempt, each write of a recording that failed. One that may have arrived (outcome_unknown) is sent again only when [place] names it: look in that place first. Owner only
+
+**Reads from an outside service.**
+
+```sh
+wcat recordings retry <ref> [place] [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `ref` | required | the recording's meeting ref, as recordings list prints it. |
+| `place` | optional | only this place, as recordings show names it; an outcome_unknown write too. |
+
+| Option | What it does |
+|---|---|
+| `--json` | print JSON. |
+
+**Example:** `wcat recordings retry meeting:1/42`, `wcat recordings retry meeting:1/42 hubspot/work:comment:contact`
+
+### `wcat recordings confirm`
+
+send what a rule with ask_first proposed for one place, as it is or with the text of --file. recordings show lists the proposals with their ids. Owner only
+
+**Reads from an outside service.**
+
+```sh
+wcat recordings confirm <id> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `id` | required | the proposal's id, as recordings show prints it. |
+
+| Option | What it does |
+|---|---|
+| `--file <file>` | send this text instead of the proposed one. |
+| `--json` | print JSON. |
+
+**Example:** `wcat recordings confirm 7`, `wcat recordings confirm 7 --file edited.md`
+
+### `wcat recordings reject`
+
+drop what a rule with ask_first proposed for one place: it is not sent, and not proposed again. Its text is kept 30 days. Owner only
+
+This command changes the local store or your files.
+
+```sh
+wcat recordings reject <id> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `id` | required | the proposal's id, as recordings show prints it. |
+
+| Option | What it does |
+|---|---|
+| `--json` | print JSON. |
+
+**Example:** `wcat recordings reject 7`
+
+### `wcat recordings update`
+
+write the answer of a step whose model is "agent", while it waits: recordings show prints its prompt and the shape it takes (text, or the note or tasks JSON). The next run goes on with the later steps and the places. It changes no rule or prompt
+
+This command changes the local store or your files.
+
+```sh
+wcat recordings update <ref> <rule> <step> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `ref` | required | the recording's meeting ref, as recordings list prints it. |
+| `rule` | required | the rule's name or id. |
+| `step` | required | the step's id. |
+
+| Option | What it does |
+|---|---|
+| `--file <file>` | the answer: a file, or - for standard input. |
+| `--json` | print JSON. |
+
+**Example:** `wcat recordings update meeting:1/42 "sales calls" summary --file answer.json`
+
 ## `wcat search`
 
 search messages, mail, notes, memories and people; search all when unsure where
@@ -6508,7 +6842,7 @@ wcat search all <query> [options]
 | `--project <project>` | rank the key documents of this project (id, project:<id>, key, exact name or alias) first; nothing is left out. |
 | `--no-later` | leave out the newer records under the first hits. |
 
-**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 22 more; every field: wcat commands info search all
+**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 23 more; every field: wcat commands info search all
 
 **Example:** `wcat search all 'budget harbour'`, `wcat search all 'Rental agreement' --only business`, `wcat search all 'release date' --source zoom:work,notes --json`
 

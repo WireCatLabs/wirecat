@@ -30,7 +30,9 @@ const changes = leaves(createProgram({ streams: captureStreams(), env: {} }))
   .filter(([, command]) => metaOf(command).lifetime !== "persistent")
   .filter(([, command]) => isStoreChange(command) || metaOf(command).effects?.remote === "write")
   .filter(([path]) => path !== PROPOSES_HERE)
-  .map(([path]) => [path, EXAMPLES[path]?.at(-1) ?? `wcat ${path}`] as const)
+  .map(
+    ([path, command]) => [path, EXAMPLES[path]?.at(-1) ?? metaOf(command).examples?.at(-1) ?? `wcat ${path}`] as const,
+  )
 
 it.each(changes)("refuses %s under WCAT_READ_ONLY with exit 5", async (_path, example) => {
   const failure = await run(lockedEnv(), words(example)).then(

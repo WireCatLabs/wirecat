@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**1600 ✅ · 19 ⛔ · 0 ❌** — 343 commands, 1276 options.
+**1649 ✅ · 19 ⛔ · 0 ❌** — 359 commands, 1309 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -1302,9 +1302,25 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `models ai revoke` |  | ✅ |  |
 | `models ai revoke` | `--from-app` | ✅ |  |
 | `models ai revoke` | `--json` | ✅ |  |
+| `models ai keys set` |  | ✅ |  |
+| `models ai keys set` | `--from-app` | ✅ |  |
+| `models ai keys set` | `--json` | ✅ |  |
+| `models ai keys remove` |  | ✅ |  |
+| `models ai keys remove` | `--from-app` | ✅ |  |
+| `models ai keys remove` | `--json` | ✅ |  |
 | `models ai check` |  | ✅ |  |
 | `models ai check` | `--from-app` | ✅ |  |
 | `models ai check` | `--json` | ✅ |  |
+| `models speech show` |  | ✅ |  |
+| `models speech show` | `--json` | ✅ |  |
+| `models speech set` |  | ✅ |  |
+| `models speech set` | `--model` | ✅ |  |
+| `models speech set` | `--base-url` | ✅ |  |
+| `models speech set` | `--from-app` | ✅ |  |
+| `models speech set` | `--json` | ✅ |  |
+| `models speech unset` |  | ✅ |  |
+| `models speech unset` | `--from-app` | ✅ |  |
+| `models speech unset` | `--json` | ✅ |  |
 | `models local-only show` |  | ✅ |  |
 | `models local-only show` | `--json` | ✅ |  |
 | `models local-only set` |  | ✅ |  |
@@ -1377,6 +1393,39 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `recordings rules import` |  | ✅ |  |
 | `recordings rules import` | `--name` | ✅ |  |
 | `recordings rules import` | `--json` | ✅ |  |
+| `recordings rules test` |  | ✅ |  |
+| `recordings rules test` | `--meeting` | ✅ |  |
+| `recordings rules test` | `--since` | ✅ |  |
+| `recordings rules test` | `--draft` | ✅ |  |
+| `recordings rules test` | `--yes` | ✅ |  |
+| `recordings rules test` | `--json` | ✅ |  |
+| `recordings rules run` |  | ✅ |  |
+| `recordings rules run` | `--meeting` | ✅ |  |
+| `recordings rules run` | `--since` | ✅ |  |
+| `recordings rules run` | `--replace` | ✅ |  |
+| `recordings rules run` | `--yes` | ✅ |  |
+| `recordings rules run` | `--json` | ✅ |  |
+| `recordings list` |  | ✅ |  |
+| `recordings list` | `--limit` | ✅ |  |
+| `recordings list` | `--json` | ✅ |  |
+| `recordings show` |  | ✅ |  |
+| `recordings show` | `--json` | ✅ |  |
+| `recordings start` |  | ✅ |  |
+| `recordings start` | `--json` | ✅ |  |
+| `recordings stop` |  | ✅ |  |
+| `recordings stop` | `--json` | ✅ |  |
+| `recordings status` |  | ✅ |  |
+| `recordings status` | `--json` | ✅ |  |
+| `recordings retry` |  | ✅ |  |
+| `recordings retry` | `--json` | ✅ |  |
+| `recordings confirm` |  | ✅ |  |
+| `recordings confirm` | `--file` | ✅ |  |
+| `recordings confirm` | `--json` | ✅ |  |
+| `recordings reject` |  | ✅ |  |
+| `recordings reject` | `--json` | ✅ |  |
+| `recordings update` |  | ✅ |  |
+| `recordings update` | `--file` | ✅ |  |
+| `recordings update` | `--json` | ✅ |  |
 | `search all` |  | ✅ |  |
 | `search all` | `--limit` | ✅ |  |
 | `search all` | `--exact` | ✅ |  |

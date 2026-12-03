@@ -138,6 +138,15 @@ name another.
   address and model you agreed to. The key for that model is sent only to its address. Changing either withdraws
   the consent. Only your own `sources add` sends one: an agent's add keeps the image by its name. An agent can run
   neither `models ai set` nor `models ai check`.
+- `wcat models speech set openai` sends the recordings of every tool that transcribes calls or meetings to OpenAI, or
+  to the service `--base-url` names, unless a profile sets its own `transcribe_engine`. Each run says on stderr where
+  the audio goes before the first piece leaves. The key goes only to that address (`wcat models ai keys set
+  <address>`). `wcat models speech unset` keeps them on this computer again. Only you can change it: an agent is
+  refused, and MCP does not offer it.
+- `wcat recordings rules run`, `rules test` and the background job `recordings start` turns on (every 15 minutes) send
+  each recording's transcript to the model each step of your rule names, and send the outputs where the rule's
+  `deliver` says: a CRM, Notion or a folder. Only you create or change a rule, start the job or send again; an agent
+  is refused, and every one of them is refused under `WCAT_READ_ONLY`.
 - The `ai-model` reader sends a source's text to whatever model `wcat models ai set` chose at the time it reads, not
   the one chosen when you picked the reader. Changing the AI model changes where `sources suggest` sends text.
 - `wcat search all --harder` sends your question and the first 30 results (the date, the title and an excerpt of up

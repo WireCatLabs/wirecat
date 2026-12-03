@@ -935,6 +935,8 @@ export const createProgram = ({
   markGroupAware(program)
   installHelp(program, FIRST_SCREEN)
   provide(program, {
+    // wcat starts through startCli, not run(), and cli-core's own guards (the read-only lock) read the app from here.
+    app: APP,
     ...environmentOf(program),
     ...(system ? { system } : {}),
     env,
