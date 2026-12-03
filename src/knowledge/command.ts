@@ -20,6 +20,7 @@ import {
   ORGANIZATION_ROLES,
   ORGANIZATIONS_QUERY,
   type Organization,
+  organizationCategories,
   organizationContext,
   PROJECT_ROLES,
   PROJECT_TYPES,
@@ -31,6 +32,7 @@ import {
   RELATION_KINDS,
   REMINDERS_QUERY,
   SCOPES,
+  scopeOf,
   termField,
   typedQuery,
   withQuery,
@@ -39,6 +41,7 @@ import { type Command, InvalidArgumentError } from "commander"
 import { answers, itemAnswer, listAnswer, shortenedBy, wholeList, withStore } from "../answer.js"
 import { byOption, deciderOf, ownerOnly, reasonOption, whoRuns } from "../author.js"
 import { oneOf, positive, readScope, writeScope } from "../options.js"
+import { pageOf } from "../page.js"
 import { withOwner } from "../people/owner.js"
 import { decideOne, decisionOf } from "../review/review.js"
 import { deniedCrmKinds } from "../search/denied.js"
@@ -127,12 +130,22 @@ const mergesOf = async (store: MessageStore, ref: string) => {
   }
 }
 
-const countsOf = async (store: MessageStore, refs: readonly string[]) => {
-  const wanted = new Set(refs)
-  const rows = (await store.knowledge.organizationIndex()).filter(({ ref }) => wanted.has(ref))
-  return new Map(
-    rows.map(({ ref, identifiers, people, openDeals }) => [ref, { identifiers, people, openDeals }] as const),
+const countsOf = async (store: MessageStore, refs: readonly string[]) =>
+  new Map(
+    (refs.length === 0 ? [] : await store.knowledge.organizationIndex(refs)).map(
+      ({ ref, identifiers, people, openDeals }) => [ref, { identifiers, people, openDeals }] as const,
+    ),
   )
+
+/** The source accounts an organization joins; under a group lock, only the group's (WC-ACCT-13). */
+const sourcesOf = async (store: MessageStore, env: NodeJS.ProcessEnv, ref: string): Promise<string[]> => {
+  const [row] = await store.knowledge.organizationIndex([ref])
+  const scope = await groupScopeOf(store, env)
+  return (row?.sources ?? []).filter((key) => {
+    if (scope === undefined) return true
+    const at = key.indexOf(":")
+    return scope.has({ provider: key.slice(0, at), account: key.slice(at + 1) })
+  })
 }
 
 export const knowledgeCommands = (program: Command, streams: Streams, env: NodeJS.ProcessEnv) => {
@@ -234,7 +247,12 @@ export const knowledgeCommands = (program: Command, streams: Streams, env: NodeJ
             )
           throw new CliError("not_found", `no organization ${reference}; wcat organizations list shows them`)
         }
-        return { ...found, ...(await countsOf(store, [found.ref])).get(found.ref), merges }
+        return {
+          ...found,
+          ...(await countsOf(store, [found.ref])).get(found.ref),
+          sources: await sourcesOf(store, env, found.ref),
+          merges,
+        }
       }),
     )
   withQuery(annotate(organizations.command("list"), { effects: LOCAL_READ }), ORGANIZATIONS_LIST_QUERY)
@@ -243,22 +261,40 @@ export const knowledgeCommands = (program: Command, streams: Streams, env: NodeJ
         "category:client, supplier, partner or employer keeps those its relationships make so",
     )
     .summary("your organizations")
+    .option("--limit <n>", "most organizations on a page, up to 500", positive, 500)
+    .option("--page <n>", "which page, from 1", positive, 1)
     .option("--json", "print JSON; --json=id,title keeps only those fields")
-    .action((words: string[], options: { json?: boolean }) => {
+    .action((words: string[], options: { limit: number; page: number; json?: boolean }) => {
       const { category, rest } = categoryOf(words)
       const query = listQuery(typedQuery(rest), ORGANIZATIONS_QUERY, "organizations list")
-      return ownedList("organizations list", options, async (store) => {
+      return run(options.json, async (store) => {
         const scope = await groupScopeOf(store, env)
-        const found = await store.knowledge.organizations(query, {
+        const filter = {
           ...(category === undefined ? {} : { category }),
           ...(scope === undefined ? {} : { accounts: scope.accounts }),
-        })
-        const kept = await keepInGroup(store, env, found, ({ ref }) => ref)
-        const counts = await countsOf(
-          store,
-          kept.map(({ ref }) => ref),
+        }
+        return pageOf(
+          "organizations list",
+          options.limit,
+          async (limit, offset) => ({
+            items: await store.knowledge.organizations(query, { ...filter, limit, offset }),
+            hasMore:
+              (await store.knowledge.organizations(query, { ...filter, limit: 1, offset: offset + limit })).length > 0,
+          }),
+          {
+            page: options.page,
+            args: { query: words.join(" ") || undefined, limit: options.limit },
+            shape: async (rows) => {
+              const kept = await keepInGroup(store, env, rows, ({ ref }) => ref)
+              const counts = await countsOf(
+                store,
+                kept.map(({ ref }) => ref),
+              )
+              const categories = await organizationCategories(store, scopeOf(scope?.accounts))
+              return kept.map((one) => ({ ...one, ...counts.get(one.ref), categories: categories.get(one.ref) ?? [] }))
+            },
+          },
         )
-        return kept.map((one) => ({ ...one, ...counts.get(one.ref) }))
       })
     })
   annotate(organizations.command("context"), {
@@ -287,6 +323,7 @@ export const knowledgeCommands = (program: Command, streams: Streams, env: NodeJ
         const ref = found.organization.ref
         const answer = await lockedCoverage(store, env, {
           ...found,
+          sources: await sourcesOf(store, env, ref),
           notes: await notesAbout(store, { ref }, 20, scope?.accounts),
           tags: await store.knowledge.tags(null, { type: "organization", id: ref.slice("organization:".length) }),
           untrusted: ["history.items.title", "history.items.text"],

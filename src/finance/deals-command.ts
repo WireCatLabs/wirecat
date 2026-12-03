@@ -56,6 +56,7 @@ const queryOf = (entity: DealKind) =>
       termField("stage", "kw", 'stage:"Quote sent"'),
       termField("pipeline", "kw", "pipeline:Sales"),
       termField("organization", "ref", 'organization:"organization:3"'),
+      termField("person", "ref", 'person:"person:12"'),
     ],
   }) as const satisfies QueryRegistry
 
@@ -96,6 +97,7 @@ export const listDeals = async (
     ...(terms.has("stage") ? { stage: terms.get("stage") as string } : {}),
     ...(terms.has("pipeline") ? { pipeline: terms.get("pipeline") as string } : {}),
     ...(terms.has("organization") ? { organization: terms.get("organization") as string } : {}),
+    ...(terms.has("person") ? { person: terms.get("person") as string } : {}),
   }
   const scope = await groupScopeOf(store, env)
   const writer = await withWriter(store)

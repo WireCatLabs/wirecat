@@ -109,3 +109,39 @@ it("finds people by their company or position, and lists each company's people",
   const globex = (await f.items(OWNER, "organizations", "list")).find(({ name }) => name === "Globex Test")
   expect(globex).toMatchObject({ people: 1, open_deals: 0 })
 })
+
+it("pages organizations with their categories, lists a person's deals, and names an organization's sources", async () => {
+  const f = await businessStore("organizations-companies-page")
+  await f.piped(envelope("crm-a", "Acme Test", "+34600000001"), "records", "import", "-", "--account", "n8n:crm-a")
+  await f.piped(
+    envelope("crm-b", "ACME Test Ltd", "+34 600 000 001"),
+    "records",
+    "import",
+    "-",
+    "--account",
+    "n8n:crm-b",
+  )
+  const first = await f.run(OWNER, "organizations", "list", "--limit", "1")
+  const second = await f.run(OWNER, "organizations", "list", "--limit", "1", "--page", "2")
+  expect(first.page).toMatchObject({ has_more: true, next_page: 2 })
+  expect(first.items).toEqual([expect.objectContaining({ categories: [] })])
+  expect(second.items).toHaveLength(1)
+  expect(second.items[0]?.ref).not.toBe(first.items[0]?.ref)
+  expect((await f.run(OWNER, "organizations", "list", "--limit", "1", "--page", "3")).page).toMatchObject({
+    has_more: false,
+  })
+  const acme = ((await f.items(OWNER, "records", "list", "--account", "n8n:crm-a"))[0]?.entity ?? "") as string
+  expect((await f.item(OWNER, "organizations", "show", acme)).sources).toEqual(["n8n:crm-a", "n8n:crm-b"])
+  expect((await f.item(OWNER, "organizations", "context", acme)).sources).toEqual(["n8n:crm-a", "n8n:crm-b"])
+  await f.run(OWNER, "groups", "add", "personal", "n8n:crm-a")
+  const locked = { WCAT_GROUP_LOCK: "personal" }
+  expect((await f.item(locked, "organizations", "show", acme)).sources).toEqual(["n8n:crm-a"])
+  expect((await f.item(locked, "organizations", "context", acme)).sources).toEqual(["n8n:crm-a"])
+  const person = (await f.item(OWNER, "people", "add", "Alice", "Example")).ref as string
+  await f.item(OWNER, "pipelines", "add", "Sales", "Call", "Quote", "won", "lost")
+  const deal = (
+    await f.item(OWNER, "deals", "add", "Website", "Sales/Call", "--organization", acme, "--person", person)
+  ).ref
+  await f.item(OWNER, "deals", "add", "Logo", "Sales/Call", "--organization", acme)
+  expect((await f.items(OWNER, "deals", "list", `person:"${person}"`)).map(({ ref }) => ref)).toEqual([deal])
+})

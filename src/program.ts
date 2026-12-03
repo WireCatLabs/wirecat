@@ -276,6 +276,7 @@ export const ANSWER_FIELDS = entityFields({
   organization_context_memo: [
     "organization",
     "categories",
+    "sources",
     "people",
     "customers",
     "suppliers",
