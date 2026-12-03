@@ -31,9 +31,10 @@ A list narrows by field:value terms after its arguments, not by flags: `wcat fac
 status:proposed`; its `--help` names the fields.
 Who a note links to: `wcat context <person>`.
 
-**Search again only when no hit is about the question,** and then in other words, not with a higher limit: a
-document title, the sender's term, one or two key words, a synonym or the other language. A paraphrase can miss
-even with search by meaning. When the second search finds nothing either, say what you searched for.
+**Search again when no hit is about the question or the hits answer only part of it,** and then in other words,
+not with a higher limit: the missing part alone, a document title, the sender's term, one or two key words, a
+synonym or the other language. A paraphrase can miss even with search by meaning. When the second search finds
+nothing either, say what you searched for.
 
 ```sh
 wcat search people <name> --json                 # who: person:<id> for --contact, across every account

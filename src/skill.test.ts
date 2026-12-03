@@ -33,6 +33,19 @@ it("keeps the skill every session reads short, the rest in topics it names", asy
   }
 })
 
+// An agent that found one part of a two-part question stopped there: the old rule allowed a second search only when no
+// hit was about the question (cli-testing performance/search/remaining-dev-losses).
+it("tells the agent to search again for the part of a question the lines leave unanswered", async () => {
+  expect(readFileSync(skill, "utf8")).toMatch(
+    /Search again when no hit is about the question or the lines answer\s+only part of it/,
+  )
+  const streams = captureStreams()
+  await createProgram({ streams }).parseAsync(["skill", "show", "search"], { from: "user" })
+  expect(streams.stdout.join("")).toMatch(
+    /Search again when no hit is about the question or the hits answer\s+only part of it/,
+  )
+})
+
 // WC-GUIDE-3 and WC-GUIDE-6; Claude Code also saves a Bash output past about 16 KB to a file a scheduled agent may not read.
 it("keeps each scheduled skill within the size caps, its parts one wcat call each", async () => {
   for (const name of ["mail-triage", "morning-digest", "task-triage"]) {
