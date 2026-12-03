@@ -4,6 +4,44 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.10.16 — 03.12.2026
+
+### Added
+
+- **One first and last name now joins people, in one source or across sources.** With cli-core's next release,
+  `wcat people scan` and `wcat sync` join a Telegram contact and a mail sender of one full name, short forms read as
+  full and namesakes too. A first name alone, `Саша` or `Женя`, a bot, a company and a pair you rejected or undid
+  stay apart. `wcat people show` and `wcat context` mark such a person `joined by name only` and print the
+  `wcat people unmerge` that undoes it; `--json` gives them as `name_merges`.
+- **`wcat recordings start|stop|status`, `wcat recordings rules run|test` and `wcat recordings list|show`.** Your
+  recording rules now run: in the background every 15 minutes once you start it (it is off until then), or now with
+  `rules run`. `rules test` shows what a rule would take, its tokens and its whole prompt, and saves nothing. `list`
+  and `show` are the run log: each step's output, model, tokens and cost. The results are kept on the recording,
+  where search finds them, and sent where the rule's `deliver` says: a comment and tasks on the client's contact in
+  HubSpot, Attio, Bitrix24 or amoCRM, a page in Notion, or a Markdown note in a folder. `recordings retry` sends a
+  failed write again; with `ask_first`, `recordings confirm` sends a proposal and `recordings reject` drops it.
+- **`wcat recordings update`** writes your agent's answer for a step with `"model": "agent"`.
+- **Every failure says what to do.** A limit names itself with its numbers and reset time, for example: `Rule "sales
+  calls": daily token limit reached (18,000 of 19,000 tokens used today)`, then the reason, the exact
+  `wcat recordings rules update … --field tokens_per_day=…` command, and how many recordings wait.
+- **`wcat models speech show|set|unset`: one transcription setting for every tool.** `set local` keeps recordings on
+  this computer; `set openai [--model <model>] [--base-url <url>]` sends them to OpenAI or a service that works like
+  it. Beeline, Zoom, Asterisk and Bitrix24 follow it once they are on this cli-core; a profile's own
+  `transcribe_engine`, `transcribe_model` or `transcribe_url` still wins. Only you can change it.
+- **`wcat models ai keys set|remove <address>`** stores or removes the key for one address, typed at a hidden prompt
+  or piped on stdin, without choosing an AI model. A transcription failure for a missing or refused key names this
+  command.
+
+### Fixed
+
+- **Correction to 3.10.12's note on one organization per company.** Companies merge at the end of
+  `wcat records import`. A CRM tool's own sync merges them only once that tool is on cli-core 3.10.2 or later: Bitrix24
+  and amoCRM are on 3.9.0 and HubSpot on 3.6.0, so their syncs do not merge yet.
+- **The wcat skill shows an agent how to read everything about one person.** `wcat search people '<name>' --json`
+  gives `person:<id>`, and `wcat context person:<id> --limit 10` lists their messages, mail, events and notes from
+  every source. The `search` topic used `telegram:<name>`, which misses mail. When a person is `joined by name only`
+  and the records look like two people, the agent tells the owner and never undoes the join itself.
+
 ## 3.10.15 — 03.12.2026
 
 ### Fixed
