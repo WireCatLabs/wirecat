@@ -77,6 +77,20 @@ it("renames, switches off, exports and imports a rule with its own prompt, then 
   expect(last().items).toEqual([])
 })
 
+it("shows that processing is off, tests a rule, and has an empty run log, as JSON", async () => {
+  const { run, last, file } = await fixture()
+  await run("recordings", "rules", "create", "sales calls", "--file", file)
+
+  await run("recordings", "status", "--json")
+  expect(last().item).toMatchObject({ on: false, rules: [{ rule: "sales calls", waiting: 0, tokens_today: 0 }] })
+  await run("recordings", "rules", "test", "sales calls", "--json")
+  expect(last().item).toMatchObject({ rule: "sales calls", recordings: [], tokens: 0 })
+  await run("recordings", "rules", "run", "sales calls", "--json")
+  expect(last().items).toEqual([expect.objectContaining({ rule: "sales calls", done: [], stopped: null })])
+  await run("recordings", "list", "--json")
+  expect(last().items).toEqual([])
+})
+
 it("refuses a rule change under WCAT_READ_ONLY", async () => {
   const { file } = await fixture()
   const streams = captureStreams()
