@@ -60,8 +60,17 @@ const DECISIONS: RowShape = {
  */
 export const ROWS: Readonly<Record<string, RowShape>> = {
   "search all": {
-    columns: [{ field: "ref" }, { field: "kind" }, { field: "timestamp", as: "time" }, { field: "title" }, sender],
+    columns: [
+      { field: "ref" },
+      { field: "kind" },
+      { field: "timestamp", as: "time" },
+      { field: "title" },
+      sender,
+      { field: "recipients", prefix: "to" },
+    ],
     text: ["excerpt"],
+    // cli-core keeps a short record whole (WHOLE_HIT_CHARS), so the agent cites it without opening it.
+    chars: 1200,
     under: {
       field: "later",
       row: { columns: [{ field: "ref" }, { field: "timestamp", as: "time" }], text: ["excerpt"] },
@@ -164,6 +173,7 @@ export const ROWS: Readonly<Record<string, RowShape>> = {
   },
   show: {
     columns: [{ field: "ref" }, { field: "kind" }, { field: "state" }, { field: "title" }, { field: "open.line" }],
+    text: ["text"],
   },
   "wallets list": {
     columns: [{ field: "ref" }, { field: "title" }, { field: "balance.amount" }, { field: "balance.currency" }],
@@ -231,6 +241,11 @@ const pathOf = (command: Command): string => {
   for (let at: Command | null = command; at?.parent; at = at.parent) words.unshift(at.name())
   return words.join(" ")
 }
+
+/** Answers whose texts the command already cut to what one call should print, so a compact row keeps them whole. */
+const CUT_BY_COMMAND = new Set(["show"])
+
+export const keepsWholeText = (command: Command): boolean => CUT_BY_COMMAND.has(pathOf(command))
 
 /** The row a wcat answer is drawn with: wcat's for this command, else cli-core's for its entity, else the generic one. */
 export const rowOf = (command: Command | undefined): RowShape =>

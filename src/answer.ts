@@ -23,7 +23,7 @@ import type { Command } from "commander"
 import { STORE_CLIENT } from "./app.js"
 import { decisionPolicy } from "./config.js"
 import { snakeKeys } from "./output.js"
-import { rowOf, sectionRowOf } from "./rows.js"
+import { keepsWholeText, rowOf, sectionRowOf } from "./rows.js"
 import { crmNotes } from "./store/crm-viewer.js"
 import { terminalOf } from "./terminal.js"
 
@@ -158,7 +158,7 @@ const compactView = (command: Command, full: boolean, shortened: boolean) => (ke
     rowOf(command),
     {
       timezone: zone,
-      ...(full ? { textChars: 0 } : {}),
+      ...(full || keepsWholeText(command) ? { textChars: 0 } : {}),
     },
     sectionRowOf,
   )
