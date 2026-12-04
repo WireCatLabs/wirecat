@@ -2,8 +2,9 @@ import { openSync } from "node:fs"
 import { createInterface } from "node:readline"
 import { ReadStream } from "node:tty"
 import { CliError } from "@wirecat/cli-base"
+import { annotateOption } from "@wirecat/cli-base/commands"
 import { type Author, type Decider, environmentOf } from "@wirecat/cli-core"
-import type { Command } from "commander"
+import { type Command, Option } from "commander"
 import { terminalOf } from "./terminal.js"
 
 /**
@@ -134,9 +135,18 @@ export const deciderOf = async (
   return { bot: who.bot, reason: reason.trim() }
 }
 
-/** An app's claim, not a check: anything that runs wcat can pass it, so it is no security boundary. */
+/**
+ * An app's claim, not a check. Terminal agents run with the owner's rights by the owner's choice (owner, 2026-12-04);
+ * MCP is the boundary: `whoRuns` makes every MCP run the agent's, and MCP tools never take it. Hidden from help, the
+ * generated pages and the skill, where agents would learn it; it still works in a terminal.
+ */
 export const fromAppOption = (command: Command) =>
-  command.option("--from-app", "you did this in WireCat Desktop: record it as yours, with no terminal question")
+  command.addOption(
+    annotateOption(
+      new Option("--from-app", "you did this in WireCat Desktop: record it as yours, with no terminal question"),
+      { mcp: false },
+    ).hideHelp(),
+  )
 
 export const byOption = (command: Command) =>
   fromAppOption(
