@@ -3742,7 +3742,7 @@
         "recordings",
         "confirm"
       ],
-      "summary": "send a proposal of a rule that asks first; owner only",
+      "summary": "send a proposal of a rule that asks first, as proposed or edited; owner only",
       "effects": {
         "remote": "read",
         "local": "write"

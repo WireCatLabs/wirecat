@@ -165,3 +165,31 @@ it("starts and stops processing on a timer, runs a rule over a period, and names
       details: { reason: "recordings.outcome-not-found" },
     })
 })
+
+it("takes every owner action from WireCat Desktop with --from-app, and pages the run log", async () => {
+  const { root, run, last, file } = await fixture()
+  const desktop = (...args: string[]) => run("recordings", ...args, "--from-app", "--json")
+
+  await desktop("rules", "create", "sales calls", "--file", file)
+  await desktop("rules", "update", "sales calls", "--status", "disabled")
+  expect(last().item).toMatchObject({ name: "sales calls", enabled: false })
+  const exported = join(root, "sales-calls.json")
+  await run("recordings", "rules", "export", "sales calls", "--output", exported)
+  await desktop("rules", "import", exported, "--name", "copy")
+  await desktop("rules", "delete", "copy")
+  await desktop("rules", "test", "sales calls")
+  await desktop("rules", "run", "sales calls")
+  await desktop("start")
+  expect(last().item).toMatchObject({ on: true })
+  await desktop("stop")
+  expect(last().item).toMatchObject({ on: false })
+
+  await expect(desktop("retry", "meeting:1/42")).rejects.toMatchObject({
+    message: expect.stringContaining("meeting:1/42"),
+  })
+  for (const action of ["confirm", "reject"])
+    await expect(desktop(action, "99")).rejects.toMatchObject({ details: { reason: "recordings.outcome-not-found" } })
+
+  await run("recordings", "list", "--limit", "2", "--page", "2", "--json")
+  expect(last()).toMatchObject({ items: [], page: { mode: "page", limit: 2, has_more: false } })
+})

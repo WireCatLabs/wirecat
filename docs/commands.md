@@ -5973,7 +5973,7 @@ wcat models ai remove [origin] [options]
 | `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
-**Returns:** ai key removed — origin, removed, still_found; every field: wcat commands info models ai remove
+**Returns:** ai key removed — origin, removed, removed_from, still_found, keyring_answered; every field: wcat commands info models ai remove
 
 **Example:** `wcat models ai remove https://api.anthropic.com`
 
@@ -6040,7 +6040,7 @@ wcat models ai keys remove <address> [options]
 | `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
-**Returns:** ai key removed — origin, removed, still_found; every field: wcat commands info models ai keys remove
+**Returns:** ai key removed — origin, removed, removed_from, still_found, keyring_answered; every field: wcat commands info models ai keys remove
 
 **Example:** `wcat models ai keys remove https://api.openai.com`
 
@@ -6505,6 +6505,7 @@ wcat recordings rules create <name> [options]
 |---|---|
 | `--file <file>` | the rule as JSON; - reads stdin. |
 | `--status <state>` | enabled (the default) or disabled, to save it switched off. One of: `enabled`, `disabled`. |
+| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Example:** `wcat recordings rules create "sales calls" --file sales-calls.json`
@@ -6529,6 +6530,7 @@ wcat recordings rules update <rule> [options]
 | `--name <name>` | a new name. |
 | `--field <key=value>` | set one field, repeat for more: tokens_per_day, tokens_per_run, recordings_per_run, ask_first (defaults 1000000, 60000, 20, false). |
 | `--status <state>` | enabled or disabled; a disabled rule is kept and not run. One of: `enabled`, `disabled`. |
+| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Example:** `wcat recordings rules update "sales calls" --field tokens_per_day=2000000`, `wcat recordings rules update "sales calls" --file sales-calls.json`, `wcat recordings rules update "sales calls" --status disabled`
@@ -6549,6 +6551,7 @@ wcat recordings rules delete <rule> [options]
 
 | Option | What it does |
 |---|---|
+| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Example:** `wcat recordings rules delete "sales calls"`
@@ -6591,6 +6594,7 @@ wcat recordings rules import <file> [options]
 | Option | What it does |
 |---|---|
 | `--name <name>` | save it under this name; needed when the name is taken. |
+| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Example:** `wcat recordings rules import sales-calls.wirecat.json`, `wcat recordings rules import sales-calls.wirecat.json --name "sales calls 2"`
@@ -6615,6 +6619,7 @@ wcat recordings rules test <rule> [options]
 | `--since <time>` | recordings from this time on: 7d ago, or a date. Default: `7d`. |
 | `--draft` | with --meeting: also ask the model, which costs tokens, and show what it writes. |
 | `--yes` | send the transcript to a model outside this computer when `models chats` is ask. |
+| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Example:** `wcat recordings rules test "sales calls" --since 7d`, `wcat recordings rules test "sales calls" --meeting meeting:1/42 --draft`
@@ -6639,6 +6644,7 @@ wcat recordings rules run [rule] [options]
 | `--since <time>` | older recordings too, from this time on: 30d ago, or a date. |
 | `--replace` | make the outputs again where there are some, after a prompt changed; nothing is posted twice. |
 | `--yes` | send transcripts to a model outside this computer when `models chats` is ask. |
+| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Example:** `wcat recordings rules run "sales calls"`, `wcat recordings rules run "sales calls" --since 30d`, `wcat recordings rules run "sales calls" --meeting meeting:1/42 --replace`
@@ -6657,7 +6663,8 @@ wcat recordings list [query] [options]
 
 | Option | What it does |
 |---|---|
-| `--limit <n>` | how many to return. Default: `50`. |
+| `--limit <n>` | how many per page. Default: `50`. |
+| `--page <n>` | which page, starting at 1. Default: `1`. |
 | `--json` | print JSON. |
 
 **Returns:** recording run — ref, title, provider, started_at, rule, status, steps, tokens, and 6 more; every field: wcat commands info recordings list
@@ -6694,6 +6701,7 @@ wcat recordings start [options]
 
 | Option | What it does |
 |---|---|
+| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Example:** `wcat recordings start`
@@ -6710,6 +6718,7 @@ wcat recordings stop [options]
 
 | Option | What it does |
 |---|---|
+| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Example:** `wcat recordings stop`
@@ -6745,13 +6754,14 @@ wcat recordings retry <ref> [place] [options]
 
 | Option | What it does |
 |---|---|
+| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Example:** `wcat recordings retry meeting:1/42`, `wcat recordings retry meeting:1/42 hubspot/work:comment:contact`
 
 ### `wcat recordings confirm`
 
-send what a rule with ask_first proposed for one place, as it is or with the text of --file. recordings show lists the proposals with their ids. Owner only
+send what a rule with ask_first proposed for one place, as it is or with the text of --file (- reads stdin); an edited text is marked edited. recordings show lists the proposals with their ids. Owner only
 
 **Reads from an outside service.**
 
@@ -6765,10 +6775,11 @@ wcat recordings confirm <id> [options]
 
 | Option | What it does |
 |---|---|
-| `--file <file>` | send this text instead of the proposed one. |
+| `--file <file>` | send this text instead of the proposed one; - reads stdin. |
+| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
-**Example:** `wcat recordings confirm 7`, `wcat recordings confirm 7 --file edited.md`
+**Example:** `wcat recordings confirm 7`, `wcat recordings confirm 7 --file edited.md`, `wcat recordings confirm 7 --file -`
 
 ### `wcat recordings reject`
 
@@ -6786,6 +6797,7 @@ wcat recordings reject <id> [options]
 
 | Option | What it does |
 |---|---|
+| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Example:** `wcat recordings reject 7`
