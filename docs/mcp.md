@@ -104,6 +104,11 @@ agent cannot send a source's text off this computer; nor are `sources readers se
 `show` is offered: `set`, `unset`, `remove`, `revoke` and `check` choose the AI model, its address and its key, or
 spend your credit, so only you run them.
 
+`system-events list` and `types`, and `notifications list`, `show`, `rules list`, `rules show` and `rules test`
+are offered, so an agent can see what went wrong in the tools. `system-events watch` is not: it runs until stopped.
+`notifications mark-read`, `retry` and `rules create`, `update` and `delete` are not offered: only you mark what you
+were told as read, and only you choose what you are told and where.
+
 `memories add`, `facts add`, `actions add`, `meetings actions add` and `projects actions add` save proposals.
 By default only the owner decides project proposals; `projects actions confirm` and `projects actions reject` refuse
 an agent. Set [`agent_decisions: true`](configuration.md#agent_decisions) to let them decide with a recorded reason

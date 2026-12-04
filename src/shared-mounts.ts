@@ -13,7 +13,7 @@ export const addSharedUpkeep = (program: Command) => {
     program.addCommand(shared)
     for (const one of leaves(shared))
       overrideSharedContract(one, REASON, (command) => {
-        // A stream has no single JSON answer: `system-events watch` refuses --json and prints one event per line.
+        // A stream has no single JSON answer: `system-events watch` prints one event per line instead.
         if (command.name() === "watch") command.option("--jsonl", "print one JSON object per line")
         else command.option("--json", "print JSON")
       })

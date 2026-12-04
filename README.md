@@ -338,6 +338,8 @@ More: [search](https://github.com/WireCatLabs/wirecat/blob/main/docs/search.md)
 - **A command failed and you want to see why:** `wcat runs list status:failed`, then `wcat runs show <run-id>`.
   Failed runs are kept for 30 days, runs that worked for 7
   ([runs](https://github.com/WireCatLabs/wirecat/blob/main/docs/configuration.md#record-and-keep_runs_for_days)).
+  A failed sync or an expired sign-in in any tool: `wcat system-events list level:error` and
+  `wcat notifications list`.
 
 More: [if something is missing](https://wirecat.dev/en/docs/wcat/troubleshooting) ·
 [search](https://github.com/WireCatLabs/wirecat/blob/main/docs/search.md)
