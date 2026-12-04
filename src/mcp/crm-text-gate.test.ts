@@ -92,6 +92,7 @@ const mcp = async (env: NodeJS.ProcessEnv, overrides: string[], command: string,
 
 const crmAsked = () => vi.mocked(searchAll).mock.calls.map(([, , request]) => request)
 
+// Three MCP servers, and the first test pays the cold import; it ran past 5 s on slow CI runners (wirecat#1043).
 it("finds a CRM file by its text for an MCP client, and leaves it out for files or files.list denied", async () => {
   const env = await crmStore()
   const allowed = await mcp(env, [], "search all", { query: "filomeno" })
@@ -102,7 +103,7 @@ it("finds a CRM file by its text for an MCP client, and leaves it out for files 
     expect(denied.items).toEqual([])
     expect(denied.meta.issues).toContainEqual({ code: "permission_error", source: "crm" })
   }
-})
+}, 30_000)
 
 it("asks cli-core for no activity words or meaning when an MCP client may not read activities", async () => {
   const env = await crmStore()
