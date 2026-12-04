@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**1650 ✅ · 19 ⛔ · 0 ❌** — 359 commands, 1310 options.
+**1662 ✅ · 19 ⛔ · 0 ❌** — 359 commands, 1322 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -1379,50 +1379,62 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `recordings rules create` |  | ✅ |  |
 | `recordings rules create` | `--file` | ✅ |  |
 | `recordings rules create` | `--status` | ✅ |  |
+| `recordings rules create` | `--from-app` | ✅ |  |
 | `recordings rules create` | `--json` | ✅ |  |
 | `recordings rules update` |  | ✅ |  |
 | `recordings rules update` | `--file` | ✅ |  |
 | `recordings rules update` | `--name` | ✅ |  |
 | `recordings rules update` | `--field` | ✅ |  |
 | `recordings rules update` | `--status` | ✅ |  |
+| `recordings rules update` | `--from-app` | ✅ |  |
 | `recordings rules update` | `--json` | ✅ |  |
 | `recordings rules delete` |  | ✅ |  |
+| `recordings rules delete` | `--from-app` | ✅ |  |
 | `recordings rules delete` | `--json` | ✅ |  |
 | `recordings rules export` |  | ✅ |  |
 | `recordings rules export` | `--output` | ✅ |  |
 | `recordings rules export` | `--json` | ✅ |  |
 | `recordings rules import` |  | ✅ |  |
 | `recordings rules import` | `--name` | ✅ |  |
+| `recordings rules import` | `--from-app` | ✅ |  |
 | `recordings rules import` | `--json` | ✅ |  |
 | `recordings rules test` |  | ✅ |  |
 | `recordings rules test` | `--meeting` | ✅ |  |
 | `recordings rules test` | `--since` | ✅ |  |
 | `recordings rules test` | `--draft` | ✅ |  |
 | `recordings rules test` | `--yes` | ✅ |  |
+| `recordings rules test` | `--from-app` | ✅ |  |
 | `recordings rules test` | `--json` | ✅ |  |
 | `recordings rules run` |  | ✅ |  |
 | `recordings rules run` | `--meeting` | ✅ |  |
 | `recordings rules run` | `--since` | ✅ |  |
 | `recordings rules run` | `--replace` | ✅ |  |
 | `recordings rules run` | `--yes` | ✅ |  |
+| `recordings rules run` | `--from-app` | ✅ |  |
 | `recordings rules run` | `--json` | ✅ |  |
 | `recordings list` |  | ✅ |  |
 | `recordings list` | `--limit` | ✅ |  |
+| `recordings list` | `--page` | ✅ |  |
 | `recordings list` | `--json` | ✅ |  |
 | `recordings show` |  | ✅ |  |
 | `recordings show` | `--json` | ✅ |  |
 | `recordings start` |  | ✅ |  |
+| `recordings start` | `--from-app` | ✅ |  |
 | `recordings start` | `--json` | ✅ |  |
 | `recordings stop` |  | ✅ |  |
+| `recordings stop` | `--from-app` | ✅ |  |
 | `recordings stop` | `--json` | ✅ |  |
 | `recordings status` |  | ✅ |  |
 | `recordings status` | `--json` | ✅ |  |
 | `recordings retry` |  | ✅ |  |
+| `recordings retry` | `--from-app` | ✅ |  |
 | `recordings retry` | `--json` | ✅ |  |
 | `recordings confirm` |  | ✅ |  |
 | `recordings confirm` | `--file` | ✅ |  |
+| `recordings confirm` | `--from-app` | ✅ |  |
 | `recordings confirm` | `--json` | ✅ |  |
 | `recordings reject` |  | ✅ |  |
+| `recordings reject` | `--from-app` | ✅ |  |
 | `recordings reject` | `--json` | ✅ |  |
 | `recordings update` |  | ✅ |  |
 | `recordings update` | `--file` | ✅ |  |
