@@ -302,6 +302,8 @@ it("search all runs as no stored account and names every account it read", async
     { provider: "email", account: "a@example.com" },
     { provider: "max", account: "2" },
     { provider: "telegram", account: "1" },
+    // No slk entry in the store, as an import of a Slack export leaves it.
+    { provider: "slack", account: "U07HD0001" },
   ])
     await store.messages.saveMessages(key, "7", [message], { via: "test" })
   const folder = await store.notes.addFolder({ name: "Synthetic folder" })
@@ -314,6 +316,7 @@ it("search all runs as no stored account and names every account it read", async
   expect(answer.items.map((item: { ref: string }) => item.ref).sort()).toEqual([
     "msg:email/a%40example.com/7/1",
     "msg:max/2/7/1",
+    "msg:slack/U07HD0001/7/1",
     "msg:telegram/1/7/1",
   ])
   expect(answer.meta.accounts.sort()).toEqual(
@@ -321,6 +324,7 @@ it("search all runs as no stored account and names every account it read", async
       "business:internal",
       "crm:internal",
       "max:2",
+      "slack:U07HD0001",
       "telegram:1",
       "email:a@example.com",
       "notes:internal",
