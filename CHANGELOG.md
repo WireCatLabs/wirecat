@@ -4,6 +4,32 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.10.24 — 04.12.2026
+
+### Fixed
+
+- **`wcat search all` reads Slack** (cli-core 3.12.9). A store filled from a Slack export, with no sign-in to slk,
+  skipped every Slack account as an unknown provider and refused `--source slack`; Slack is now searched with the
+  other messengers, `slk` its short name. The digest names it Slack.
+- **A bank or card statement line found by `wcat search all` carries its statement date** (cli-core 3.12.10), not the
+  time of the import, so a question about one month ranks that month's payments first. Payments, invoices, orders
+  and contracts carry their own dates the same way.
+- **The `wcat jobs` timer names Node by the stable link and stops rewriting a working unit.** When
+  `~/.local/share/wirecat/node` leads to the Node that runs wcat, `wcat-import.service` names the link in `ExecStart`
+  and its PATH, so `nvm uninstall` of an old version no longer breaks the timer. A unit whose `ExecStart` already runs
+  the same Node and the same wcat by another path (a link the owner set by hand) is left as it is: before, every wcat
+  command wrote the versioned path back. The unit gets `OnFailure=wirecat-alert@%n.service` when that template unit is
+  installed. On cli-core 3.12.9.
+
+### Security
+
+- **`--from-app` is hidden from help, `commands --json`, the command pages and the skills.** It is WireCat Desktop's
+  word that you clicked, and an agent that reads about it could pass it in a terminal. It still works in a terminal,
+  and Desktop is unchanged. MCP tools never take it, and every MCP run is the agent's whatever it passes: you decided
+  that an agent in a terminal runs with your rights by your choice, and that MCP is the boundary. On cli-core 3.12.10,
+  which hides it on the shared owner settings (`models ai`, `models speech`, `models chats`, `models local-only`,
+  `models picture-reading`, `notifications`, `recordings`) too.
+
 ## 3.10.23 — 04.12.2026
 
 ### Fixed
