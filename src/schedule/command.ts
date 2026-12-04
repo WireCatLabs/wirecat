@@ -4,10 +4,9 @@ import {
   LOCAL_WRITE,
   outputFor,
   overrideSharedContract,
-  recordingsAgentInput,
+  recordingsAgentHooks,
   type Schedule,
   scheduleCommandFor,
-  stepsWaitingFor,
 } from "@wirecat/cli-core"
 import { advancePastSkipped, mailWaiting } from "@wirecat/cli-core/mail"
 import type { Command } from "commander"
@@ -36,13 +35,9 @@ export const agentInputOf = (env: NodeJS.ProcessEnv): AgentInput => {
       (await store.accounts.accounts()).filter((key) => key.provider === "email").map((key) => key.account),
     ),
   )
+  const recordings = recordingsAgentHooks(APP, env, INPUT_BUDGET)
   return async (schedule, run) => {
-    if (schedule.onPendingRecordings)
-      return withStore(
-        env,
-        async (store) => recordingsAgentInput(stepsWaitingFor(store, APP, schedule.agent?.harness), INPUT_BUDGET),
-        { readOnly: true },
-      )
+    if (schedule.onPendingRecordings) return recordings.agentInput(schedule, run)
     if (runsSkill(schedule, TASK_TRIAGE) && !schedule.onNewMail) {
       const skill = await run(["skill", "show", TASK_TRIAGE])
       return withStore(env, (store) => taskTriageInput(store, env, { schedule: schedule.name, skill }))
@@ -70,8 +65,7 @@ export const scheduleCommand = (env: NodeJS.ProcessEnv): Command => {
         await advancePastSkipped(store, holder, Date.now(), triage)
         return mailWaiting(store, holder, Date.now(), triage)
       }),
-    pendingRecordings: (_command, schedule) =>
-      withStore(env, async (store) => stepsWaitingFor(store, APP, schedule.agent?.harness).length, { readOnly: true }),
+    pendingRecordings: recordingsAgentHooks(APP, env).pendingRecordings,
     agentInput: agentInputOf(env),
     limits: () => scheduleLimits(env),
   })
