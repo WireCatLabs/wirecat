@@ -5932,7 +5932,6 @@ wcat models ai set <provider> [options]
 | `--base-url <url>` | the service's address; https, or http only on this computer. |
 | `--secret-stdin` | read the API key from stdin, or ask for it; kept for this address only. |
 | `--allow-remote` | let images you add to memory go to this model to be read; they leave this computer. Without it, a set takes back an earlier yes. |
-| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Example:** `wcat models ai set anthropic --model claude-haiku-4-5 --secret-stdin --allow-remote`, `wcat models ai set openai --model openai/gpt-4o-mini --base-url https://openrouter.ai/api/v1 --secret-stdin`, `wcat models ai set ollama --model llama3.2-vision`
@@ -5949,7 +5948,6 @@ wcat models ai unset [options]
 
 | Option | What it does |
 |---|---|
-| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Example:** `wcat models ai unset`
@@ -5970,7 +5968,6 @@ wcat models ai remove [origin] [options]
 
 | Option | What it does |
 |---|---|
-| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Returns:** ai key removed — origin, removed, removed_from, still_found, keyring_answered; every field: wcat commands info models ai remove
@@ -5989,7 +5986,6 @@ wcat models ai revoke [options]
 
 | Option | What it does |
 |---|---|
-| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Example:** `wcat models ai revoke`
@@ -6014,7 +6010,6 @@ wcat models ai keys set <address> [options]
 
 | Option | What it does |
 |---|---|
-| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Returns:** ai key stored — origin, stored, source; every field: wcat commands info models ai keys set
@@ -6037,7 +6032,6 @@ wcat models ai keys remove <address> [options]
 
 | Option | What it does |
 |---|---|
-| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Returns:** ai key removed — origin, removed, removed_from, still_found, keyring_answered; every field: wcat commands info models ai keys remove
@@ -6056,7 +6050,6 @@ wcat models ai check [options]
 
 | Option | What it does |
 |---|---|
-| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Example:** `wcat models ai check`
@@ -6099,7 +6092,6 @@ wcat models speech set <engine> [options]
 |---|---|
 | `--model <model>` | the service's speech model; gpt-transcribe when absent. |
 | `--base-url <url>` | the service's address, usually ending in /v1; https, or http only on this computer. The shared AI model's address, else OpenAI's, when absent. |
-| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Returns:** speech setting chosen — engine, chosen, model, base_url, address_from, origin, leaves_computer, key, and 1 more; every field: wcat commands info models speech set
@@ -6118,7 +6110,6 @@ wcat models speech unset [options]
 
 | Option | What it does |
 |---|---|
-| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Returns:** speech setting off — engine, chosen, model, base_url, address_from, origin, leaves_computer, key, and 1 more; every field: wcat commands info models speech unset
@@ -6159,7 +6150,6 @@ wcat models local-only set <state> [options]
 
 | Option | What it does |
 |---|---|
-| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Example:** `wcat models local-only set on`, `wcat models local-only set off`
@@ -6200,7 +6190,6 @@ wcat models chats set <mode> [options]
 
 | Option | What it does |
 |---|---|
-| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Returns:** chat sending — mode, meaning, since, since_local, changed; every field: wcat commands info models chats set
@@ -6243,7 +6232,6 @@ wcat models picture-reading set <mode> [options]
 |---|---|
 | `--agent <agent>` | the coding agent that reads: claude or codex. One of: `claude`, `codex`. |
 | `--model <model>` | the agent's model; its own default if not given. |
-| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Example:** `wcat models picture-reading set request --agent claude`, `wcat models picture-reading set request --agent codex --model gpt-5`, `wcat models picture-reading set never`
@@ -6505,7 +6493,6 @@ wcat recordings rules create <name> [options]
 |---|---|
 | `--file <file>` | the rule as JSON; - reads stdin. |
 | `--status <state>` | enabled (the default) or disabled, to save it switched off. One of: `enabled`, `disabled`. |
-| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Example:** `wcat recordings rules create "sales calls" --file sales-calls.json`
@@ -6530,7 +6517,6 @@ wcat recordings rules update <rule> [options]
 | `--name <name>` | a new name. |
 | `--field <key=value>` | set one field, repeat for more: tokens_per_day, tokens_per_run, recordings_per_run, ask_first (defaults 1000000, 60000, 20, false). |
 | `--status <state>` | enabled or disabled; a disabled rule is kept and not run. One of: `enabled`, `disabled`. |
-| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Example:** `wcat recordings rules update "sales calls" --field tokens_per_day=2000000`, `wcat recordings rules update "sales calls" --file sales-calls.json`, `wcat recordings rules update "sales calls" --status disabled`
@@ -6551,7 +6537,6 @@ wcat recordings rules delete <rule> [options]
 
 | Option | What it does |
 |---|---|
-| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Example:** `wcat recordings rules delete "sales calls"`
@@ -6594,7 +6579,6 @@ wcat recordings rules import <file> [options]
 | Option | What it does |
 |---|---|
 | `--name <name>` | save it under this name; needed when the name is taken. |
-| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Example:** `wcat recordings rules import sales-calls.wirecat.json`, `wcat recordings rules import sales-calls.wirecat.json --name "sales calls 2"`
@@ -6619,7 +6603,6 @@ wcat recordings rules test <rule> [options]
 | `--since <time>` | recordings from this time on: 7d ago, or a date. Default: `7d`. |
 | `--draft` | with --meeting: also ask the model, which costs tokens, and show what it writes. |
 | `--yes` | send the transcript to a model outside this computer when `models chats` is ask. |
-| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Example:** `wcat recordings rules test "sales calls" --since 7d`, `wcat recordings rules test "sales calls" --meeting meeting:1/42 --draft`
@@ -6644,7 +6627,6 @@ wcat recordings rules run [rule] [options]
 | `--since <time>` | older recordings too, from this time on: 30d ago, or a date. |
 | `--replace` | make the outputs again where there are some, after a prompt changed; nothing is posted twice. |
 | `--yes` | send transcripts to a model outside this computer when `models chats` is ask. |
-| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Example:** `wcat recordings rules run "sales calls"`, `wcat recordings rules run "sales calls" --since 30d`, `wcat recordings rules run "sales calls" --meeting meeting:1/42 --replace`
@@ -6701,7 +6683,6 @@ wcat recordings start [options]
 
 | Option | What it does |
 |---|---|
-| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Example:** `wcat recordings start`
@@ -6718,7 +6699,6 @@ wcat recordings stop [options]
 
 | Option | What it does |
 |---|---|
-| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Example:** `wcat recordings stop`
@@ -6754,7 +6734,6 @@ wcat recordings retry <ref> [place] [options]
 
 | Option | What it does |
 |---|---|
-| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Example:** `wcat recordings retry meeting:1/42`, `wcat recordings retry meeting:1/42 hubspot/work:comment:contact`
@@ -6776,7 +6755,6 @@ wcat recordings confirm <id> [options]
 | Option | What it does |
 |---|---|
 | `--file <file>` | send this text instead of the proposed one; - reads stdin. |
-| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Example:** `wcat recordings confirm 7`, `wcat recordings confirm 7 --file edited.md`, `wcat recordings confirm 7 --file -`
@@ -6797,7 +6775,6 @@ wcat recordings reject <id> [options]
 
 | Option | What it does |
 |---|---|
-| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Example:** `wcat recordings reject 7`
@@ -8284,7 +8261,6 @@ wcat notifications mark-read <ids> [options]
 
 | Option | What it does |
 |---|---|
-| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Example:** `wcat notifications mark-read 12`, `wcat notifications mark-read all`
@@ -8305,7 +8281,6 @@ wcat notifications retry <id> [options]
 
 | Option | What it does |
 |---|---|
-| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Example:** `wcat notifications retry 12`
@@ -8369,7 +8344,6 @@ wcat notifications rules create <name> [options]
 | Option | What it does |
 |---|---|
 | `--file <file>` | the rule as JSON; - reads stdin. |
-| `--from-app` | you did this in WireCat Desktop. |
 | `--status <state>` | enabled (the default) or disabled. One of: `enabled`, `disabled`. |
 | `--json` | print JSON. |
 
@@ -8393,7 +8367,6 @@ wcat notifications rules update <rule> [options]
 |---|---|
 | `--file <file>` | the whole rule as JSON; - reads stdin. |
 | `--status <state>` | enabled or disabled; a disabled rule is kept and does nothing. One of: `enabled`, `disabled`. |
-| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Example:** `wcat notifications rules update sign-in --status disabled`, `wcat notifications rules update tg-errors --file tg-errors.json`
@@ -8414,7 +8387,6 @@ wcat notifications rules delete <rule> [options]
 
 | Option | What it does |
 |---|---|
-| `--from-app` | you did this in WireCat Desktop. |
 | `--json` | print JSON. |
 
 **Example:** `wcat notifications rules delete tg-errors`
