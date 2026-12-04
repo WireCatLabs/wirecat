@@ -13,6 +13,11 @@ release may change the API.
   cli-core's generic opener, which differed when the store file was missing. Built on @wirecat/cli-core 3.12.13 (was
   3.12.12).
 
+### Security
+
+- **cross-spawn 7.1.1 (GHSA-w3gc-668g-rf8f)**: a command with arguments could inject commands on Windows. Built on
+  @wirecat/cli-base 3.2.8 (was 3.2.7), which pins the fixed version.
+
 ## 3.10.27 — 04.12.2026
 
 ### Fixed
