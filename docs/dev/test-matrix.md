@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**1708 ✅ · 22 ⛔ · 0 ❌** — 372 commands, 1358 options.
+**1709 ✅ · 22 ⛔ · 0 ❌** — 372 commands, 1359 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -1590,6 +1590,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `schedule agent` | `--on-new-mail` | ✅ |  |
 | `schedule agent` | `--mail-wait` | ✅ |  |
 | `schedule agent` | `--mail-batch` | ✅ |  |
+| `schedule agent` | `--on-pending-recordings` | ✅ |  |
 | `schedule agent` | `--json` | ✅ |  |
 | `schedule list` |  | ✅ |  |
 | `schedule list` | `--json` | ✅ |  |

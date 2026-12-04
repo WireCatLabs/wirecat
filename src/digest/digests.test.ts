@@ -508,12 +508,18 @@ describe("schedules of wcat commands and agents", () => {
       maxCostPerDay: 2,
     })
     expect(schedule("inbox")).toMatchObject({ onNewMail: "triage", mailWaitMinutes: 45, mailBatch: 7 })
+    await json(
+      ...["schedule", "agent", "recordings-agent", "claude", "Write the waiting steps.", "--every", "5m"],
+      "--on-pending-recordings",
+    )
+    expect(schedule("recordings-agent")).toMatchObject({ when: { every: 5 }, onPendingRecordings: true })
     const listed = await json("schedule", "list")
     expect(listed.items.map(({ name, when }: { name: string; when: string }) => [name, when])).toEqual([
       ["daily", "daily at 09:00"],
       ["inbox", "every 5m"],
       ["morning", "weekly on Mon at 08:30"],
       ["often", "every 2h"],
+      ["recordings-agent", "every 5m"],
     ])
   })
 
