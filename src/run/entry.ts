@@ -4,6 +4,19 @@ import type { Command } from "commander"
 import { APP } from "../app.js"
 import { interactiveOf } from "../terminal.js"
 
+// A search reads the local store and answers in seconds even on a store ten times the benchmark's; one that looped
+// ran for 11 hours. Past a minute it is stuck, not slow.
+const SEARCH_DEADLINE_MS = 60_000
+
+/** The first two words, so `wcat work search all` (an account group first) is bounded too. */
+export const deadlineOf = (args: readonly string[]): number | undefined =>
+  args
+    .filter((arg) => !arg.startsWith("-"))
+    .slice(0, 2)
+    .includes("search")
+    ? SEARCH_DEADLINE_MS
+    : undefined
+
 /**
  * wcat as `startCli` runs it. Under `commands --serve` several requests run at once, so each keeps its own program:
  * commander holds parsed options on the command, and a shared one answered every request with the last one's options.
@@ -14,6 +27,7 @@ export const memoEntry = (io?: CliEntry["io"]): CliEntry => {
   return {
     app: APP,
     sqlite: true,
+    deadlineMs: deadlineOf,
     interactive: interactiveOf,
     reasons: APP.errors.reasons,
     ...(io === undefined ? {} : { io }),

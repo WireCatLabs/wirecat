@@ -26,6 +26,20 @@ const serve = async (requests: string[][]): Promise<Map<number, { code: number; 
   return new Map(answers.map(({ id, code, stdout: out }) => [id, { code, stdout: out }]))
 }
 
+describe("wcat's deadline", () => {
+  it.each([
+    [["search", "all", "замер", "0,80", "--json", "--limit", "10"]],
+    [["--debug", "search", "all", "замер viking://resources/archive"]],
+    [["work", "search", "messages", "pallets"]],
+  ])("**bounds a search** to a minute: %j", (args) => {
+    expect(memoEntry().deadlineMs?.(args)).toBe(60_000)
+  })
+
+  it.each([[["tg", "sync"]], [["mcp", "serve"]], [["people", "list", "search"]]])("leaves %j unbounded", (args) => {
+    expect(memoEntry().deadlineMs?.(args)).toBeUndefined()
+  })
+})
+
 describe("wcat commands --serve", () => {
   it("answers two requests of one command at once each with its own options", async () => {
     const answers = await serve([
