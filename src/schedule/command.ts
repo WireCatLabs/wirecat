@@ -4,8 +4,10 @@ import {
   LOCAL_WRITE,
   outputFor,
   overrideSharedContract,
+  recordingsAgentInput,
   type Schedule,
   scheduleCommandFor,
+  stepsWaitingFor,
 } from "@wirecat/cli-core"
 import { advancePastSkipped, mailWaiting } from "@wirecat/cli-core/mail"
 import type { Command } from "commander"
@@ -13,7 +15,7 @@ import { withStore } from "../answer.js"
 import { APP } from "../app.js"
 import { bulkTriage, scheduleLimits } from "../config.js"
 import { digestInput } from "../digest/input.js"
-import { mailTriageInput } from "./mail-triage-input.js"
+import { INPUT_BUDGET, mailTriageInput } from "./mail-triage-input.js"
 import { TASK_TRIAGE, taskTriageInput } from "./task-triage-input.js"
 
 /** The `mail` CLI's identity, as its own `IDENTITY` names it: its folders and its `MAIL_*` variables. */
@@ -24,7 +26,8 @@ const runsSkill = (schedule: Schedule, skill: string) =>
 
 /**
  * What an agent schedule's run reads first: a digest's caught-up agenda and past reports, the mail triage's waiting
- * mail, the task triage's messages and meetings since its last run; nothing for any other agent.
+ * mail, the task triage's messages and meetings since its last run, the recording steps that wait for the agent of a
+ * `--on-pending-recordings` schedule; nothing for any other agent.
  */
 export const agentInputOf = (env: NodeJS.ProcessEnv): AgentInput => {
   const digest = digestInput(env)
@@ -34,6 +37,12 @@ export const agentInputOf = (env: NodeJS.ProcessEnv): AgentInput => {
     ),
   )
   return async (schedule, run) => {
+    if (schedule.onPendingRecordings)
+      return withStore(
+        env,
+        async (store) => recordingsAgentInput(stepsWaitingFor(store, APP, schedule.agent?.harness), INPUT_BUDGET),
+        { readOnly: true },
+      )
     if (runsSkill(schedule, TASK_TRIAGE) && !schedule.onNewMail) {
       const skill = await run(["skill", "show", TASK_TRIAGE])
       return withStore(env, (store) => taskTriageInput(store, env, { schedule: schedule.name, skill }))
@@ -48,6 +57,7 @@ export const agentInputOf = (env: NodeJS.ProcessEnv): AgentInput => {
  * MAIL_READ_ONLY, so the mail triage can read mail and add an envelope rule for one sender. `--on-new-mail <holder>`
  * starts the agent only when some mailbox holds mail past that holder's mark, and enough of it — the config file's
  * `schedule_mail_wait` and `schedule_mail_batch` — so a quiet 5-minute check costs no model call.
+ * `--on-pending-recordings` starts it only when a recording rule's step waits for that agent, the same way.
  */
 export const scheduleCommand = (env: NodeJS.ProcessEnv): Command => {
   const schedule = scheduleCommandFor({
@@ -60,6 +70,8 @@ export const scheduleCommand = (env: NodeJS.ProcessEnv): Command => {
         await advancePastSkipped(store, holder, Date.now(), triage)
         return mailWaiting(store, holder, Date.now(), triage)
       }),
+    pendingRecordings: (_command, schedule) =>
+      withStore(env, async (store) => stepsWaitingFor(store, APP, schedule.agent?.harness).length, { readOnly: true }),
     agentInput: agentInputOf(env),
     limits: () => scheduleLimits(env),
   })

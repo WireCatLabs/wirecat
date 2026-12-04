@@ -7470,6 +7470,7 @@ wcat schedule agent <name> <harness> <prompt> [options]
 | `--on-new-mail <holder>` | run only when mail is stored past this holder's mark — after a sync brought new mail; may check every 5m. |
 | `--mail-wait <duration>` | with --on-new-mail: start once the oldest waiting email has waited this long (default 30m, or the config file's). |
 | `--mail-batch <n>` | with --on-new-mail: or once this many emails wait (default 10, or the config file's). |
+| `--on-pending-recordings` | run only when a recording rule's step waits for this agent to write it; may check every 5m. |
 | `--json` | print JSON. |
 
 **Example:** `wcat schedule agent triage claude 'read wcat review status and list what needs me today' --at 08:45 --max-cost 1`, `wcat schedule agent mail-triage claude 'Run wcat skill show mail-triage and follow it.' --every 5m --on-new-mail mail-triage --mail-wait 1h --mail-batch 20 --max-cost 1 --max-cost-per-day 5`, `wcat schedule agent weekly claude 'read wcat review status and sum up the week' --at 09:00 --model opus`
