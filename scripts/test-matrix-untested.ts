@@ -12,7 +12,16 @@ const oldOwnerGroup: [string, (string | undefined)[]][] = [
   ["owner companies remove", [undefined, "--json", "--as-owner", "--from-app"]],
 ]
 
+const STREAM =
+  "streams until stopped, which an in-process test cannot end; cli-core's system-events-command.test.ts runs it, " +
+  "and the wcat mount was run by hand in a throwaway HOME (wirecat#1022)"
+
 export const UNTESTED: { command: string; option?: string; reason: string }[] = [
+  ...[undefined, "--cursor", "--jsonl"].map((option) => ({
+    command: "system-events watch",
+    ...(option ? { option } : {}),
+    reason: STREAM,
+  })),
   ...oldOwnerGroup.flatMap(([command, options]) =>
     options.map((option) => ({ command, ...(option ? { option } : {}), reason: OLD_OWNER_GROUP })),
   ),

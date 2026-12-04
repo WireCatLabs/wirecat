@@ -18,7 +18,6 @@ import {
   REF_KINDS,
   recordRuns,
   refKinds,
-  runsCommand,
   type ServerSystem,
   skillCommand as sharedSkillCommand,
 } from "@wirecat/cli-core"
@@ -75,6 +74,7 @@ import { autoCommand } from "./run/auto.js"
 import { syncCommand } from "./run/import.js"
 import { scheduleCommand } from "./schedule/command.js"
 import { searchCommand } from "./search/command.js"
+import { addSharedUpkeep } from "./shared-mounts.js"
 import { showCommand } from "./show/command.js"
 import { MAIL_TRIAGE_PARTS, MORNING_DIGEST_PARTS } from "./skill-parts.js"
 import { memoListContext, scopeRunsToGroup } from "./store/group.js"
@@ -903,15 +903,7 @@ export const createProgram = ({
       },
     ),
   )
-  const runs = program.addCommand(runsCommand(APP)).commands.at(-1)
-  for (const one of runs?.commands ?? [])
-    overrideSharedContract(
-      one,
-      "wcat's output flag is command-local because this provider does not use the messenger program shell.",
-      (command) => {
-        command.option("--json", "print JSON")
-      },
-    )
+  addSharedUpkeep(program)
   addExamples(program)
   fields.install(program)
   recordRuns(program, {

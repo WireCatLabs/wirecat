@@ -29,6 +29,11 @@ export const MCP_EXCLUSIONS = [
   { path: ["people", "reject"], reason: "the owner's answer to who is who" },
   { path: ["people", "resolve"], reason: "the owner's answer to who is who" },
   { path: ["bots", "move"], reason: "the owner's word on who is a program, for a whole history" },
+  { path: ["notifications", "mark-read"], reason: "only the owner marks what they were told as read" },
+  { path: ["notifications", "retry"], reason: "only the owner sends a notification again" },
+  { path: ["notifications", "rules", "create"], reason: "only the owner says what they are told and where" },
+  { path: ["notifications", "rules", "update"], reason: "only the owner says what they are told and where" },
+  { path: ["notifications", "rules", "delete"], reason: "only the owner says what they are told and where" },
 ] as const
 
 /**

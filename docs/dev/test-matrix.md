@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**1669 ✅ · 19 ⛔ · 0 ❌** — 359 commands, 1329 options.
+**1708 ✅ · 22 ⛔ · 0 ❌** — 372 commands, 1358 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -1692,6 +1692,48 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `runs show` | `--json` | ✅ |  |
 | `runs path` |  | ✅ |  |
 | `runs path` | `--json` | ✅ |  |
+| `system-events list` |  | ✅ |  |
+| `system-events list` | `--cursor` | ✅ |  |
+| `system-events list` | `--limit` | ✅ |  |
+| `system-events list` | `--json` | ✅ |  |
+| `system-events types` |  | ✅ |  |
+| `system-events types` | `--json` | ✅ |  |
+| `system-events watch` |  | ⛔ | streams until stopped, which an in-process test cannot end; cli-core's system-events-command.test.ts runs it, and the wcat mount was run by hand in a throwaway HOME (wirecat#1022) |
+| `system-events watch` | `--cursor` | ⛔ | streams until stopped, which an in-process test cannot end; cli-core's system-events-command.test.ts runs it, and the wcat mount was run by hand in a throwaway HOME (wirecat#1022) |
+| `system-events watch` | `--jsonl` | ⛔ | streams until stopped, which an in-process test cannot end; cli-core's system-events-command.test.ts runs it, and the wcat mount was run by hand in a throwaway HOME (wirecat#1022) |
+| `notifications list` |  | ✅ |  |
+| `notifications list` | `--cursor` | ✅ |  |
+| `notifications list` | `--limit` | ✅ |  |
+| `notifications list` | `--json` | ✅ |  |
+| `notifications show` |  | ✅ |  |
+| `notifications show` | `--json` | ✅ |  |
+| `notifications mark-read` |  | ✅ |  |
+| `notifications mark-read` | `--from-app` | ✅ |  |
+| `notifications mark-read` | `--json` | ✅ |  |
+| `notifications retry` |  | ✅ |  |
+| `notifications retry` | `--from-app` | ✅ |  |
+| `notifications retry` | `--json` | ✅ |  |
+| `notifications rules list` |  | ✅ |  |
+| `notifications rules list` | `--json` | ✅ |  |
+| `notifications rules show` |  | ✅ |  |
+| `notifications rules show` | `--json` | ✅ |  |
+| `notifications rules create` |  | ✅ |  |
+| `notifications rules create` | `--file` | ✅ |  |
+| `notifications rules create` | `--from-app` | ✅ |  |
+| `notifications rules create` | `--status` | ✅ |  |
+| `notifications rules create` | `--json` | ✅ |  |
+| `notifications rules update` |  | ✅ |  |
+| `notifications rules update` | `--file` | ✅ |  |
+| `notifications rules update` | `--status` | ✅ |  |
+| `notifications rules update` | `--from-app` | ✅ |  |
+| `notifications rules update` | `--json` | ✅ |  |
+| `notifications rules delete` |  | ✅ |  |
+| `notifications rules delete` | `--from-app` | ✅ |  |
+| `notifications rules delete` | `--json` | ✅ |  |
+| `notifications rules test` |  | ✅ |  |
+| `notifications rules test` | `--file` | ✅ |  |
+| `notifications rules test` | `--limit` | ✅ |  |
+| `notifications rules test` | `--json` | ✅ |  |
 | `help` |  | ✅ |  |
 | *global* | `--version` | ⛔ | commander answers it while it reads the options, before any command runs, so the argv log cannot record it; src/program.test.ts and scripts/smoke-bundle.ts check its output |
 | *global* | `--debug` | ✅ |  |
