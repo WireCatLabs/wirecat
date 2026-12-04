@@ -1,4 +1,10 @@
-import { notificationsCommand, overrideSharedContract, runsCommand, systemEventsCommand } from "@wirecat/cli-core"
+import {
+  inSection,
+  notificationsCommand,
+  overrideSharedContract,
+  runsCommand,
+  systemEventsCommand,
+} from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { APP } from "./app.js"
 
@@ -9,7 +15,9 @@ const leaves = (command: Command): Command[] =>
 
 /** cli-core's runs, system-events and notifications, with the output flag on each command, as wcat has it. */
 export const addSharedUpkeep = (program: Command) => {
-  for (const shared of [runsCommand(APP), systemEventsCommand(APP), notificationsCommand(APP)]) {
+  // cli-core 3.12.5 places runs and system-events under Automate by name, and not yet notifications.
+  const notifications = inSection(notificationsCommand(APP), "automate")
+  for (const shared of [runsCommand(APP), systemEventsCommand(APP), notifications]) {
     program.addCommand(shared)
     for (const one of leaves(shared))
       overrideSharedContract(one, REASON, (command) => {
