@@ -18,10 +18,7 @@ import {
   REF_KINDS,
   recordRuns,
   refKinds,
-  notificationsCommand,
-  runsCommand,
   type ServerSystem,
-  systemEventsCommand,
   skillCommand as sharedSkillCommand,
 } from "@wirecat/cli-core"
 import { Command } from "commander"
@@ -77,6 +74,7 @@ import { autoCommand } from "./run/auto.js"
 import { syncCommand } from "./run/import.js"
 import { scheduleCommand } from "./schedule/command.js"
 import { searchCommand } from "./search/command.js"
+import { addSharedUpkeep } from "./shared-mounts.js"
 import { showCommand } from "./show/command.js"
 import { MAIL_TRIAGE_PARTS, MORNING_DIGEST_PARTS } from "./skill-parts.js"
 import { memoListContext, scopeRunsToGroup } from "./store/group.js"
@@ -905,29 +903,7 @@ export const createProgram = ({
       },
     ),
   )
-  const runs = program.addCommand(runsCommand(APP)).commands.at(-1)
-  for (const one of runs?.commands ?? [])
-    overrideSharedContract(
-      one,
-      "wcat's output flag is command-local because this provider does not use the messenger program shell.",
-      (command) => {
-        command.option("--json", "print JSON")
-      },
-    )
-  for (const shared of [systemEventsCommand(APP), notificationsCommand(APP)]) {
-    program.addCommand(shared)
-    const leaves = (command: Command): Command[] =>
-      command.commands.length === 0 ? [command] : command.commands.flatMap(leaves)
-    // `system-events watch` streams with its own --jsonl and refuses --json, so it keeps its flags.
-    for (const one of leaves(shared).filter((command) => command.name() !== "watch"))
-      overrideSharedContract(
-        one,
-        "wcat's output flag is command-local because this provider does not use the messenger program shell.",
-        (command) => {
-          command.option("--json", "print JSON")
-        },
-      )
-  }
+  addSharedUpkeep(program)
   addExamples(program)
   fields.install(program)
   recordRuns(program, {

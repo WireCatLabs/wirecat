@@ -8163,6 +8163,282 @@ wcat runs path <run-id> [options]
 
 **Example:** `wcat runs path 20261025T090000Z-mail-sync-a81f2c`
 
+## `wcat system-events`
+
+what happened in the tools: syncs, expired sign-ins, schedules, serves, store changes — typed, few, no content
+
+### `wcat system-events list`
+
+events of every tool and profile, oldest first; without --cursor the newest, with it those after it, so a reader keeps its place; a profile typed first reads only that profile's
+
+```sh
+wcat system-events list [query] [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `query` | optional | field:value terms that narrow the list — the fields are below. |
+
+| Option | What it does |
+|---|---|
+| `--cursor <cursor>` | go on after this point: page.next_cursor, or on the last page the last event's seq; 0 for the oldest kept. |
+| `--limit <n>` | events at most, 1–1000; 100 if not given. |
+| `--json` | print JSON. |
+
+**Returns:** system event — seq, type, category, level, tool, profile, account_id, subject, and 7 more; every field: wcat commands info system-events list
+
+**Example:** `wcat system-events list "level:(warning OR error)"`, `wcat system-events list type:sync.* --cursor 812`
+
+### `wcat system-events types`
+
+every event type there is: its category, level, the data keys it keeps, and whether it can notify
+
+```sh
+wcat system-events types [options]
+```
+
+| Option | What it does |
+|---|---|
+| `--json` | print JSON. |
+
+**Example:** `wcat system-events types --json`
+
+### `wcat system-events watch`
+
+print events as they are written, by any tool, until Ctrl-C or --timeout; a replaced store (reset, restore) prints {"type":"reset"} and goes on from its head
+
+```sh
+wcat system-events watch [query] [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `query` | optional | field:value terms that narrow the list — the fields are below. |
+
+| Option | What it does |
+|---|---|
+| `--cursor <cursor>` | start after this point, a page's next_cursor; left out, from now. |
+| `--jsonl` | print one JSON object per line. |
+
+**Returns:** system event — seq, type, category, level, tool, profile, account_id, subject, and 7 more; every field: wcat commands info system-events watch
+
+**Example:** `wcat system-events watch level:error --jsonl`
+
+## `wcat notifications`
+
+what the tools told you, such as an expired sign-in or a failed sync, where each went, and the rules for it
+
+### `wcat notifications list`
+
+notifications, newest first, with each route's state: sent, pending, held, failed
+
+```sh
+wcat notifications list [query] [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `query` | optional | field:value terms that narrow the list — the fields are below. |
+
+| Option | What it does |
+|---|---|
+| `--cursor <cursor>` | go on after the previous page: its page.next_cursor. |
+| `--limit <n>` | notifications at most, 1–200; 50 if not given. |
+| `--json` | print JSON. |
+
+**Returns:** notification — id, rule, event_seq, key, level, tool, profile, subject, and 8 more; every field: wcat commands info notifications list
+
+**Example:** `wcat notifications list read:false`, `wcat notifications list level:error --limit 20`
+
+### `wcat notifications show`
+
+one notification in full, with every route it went to and why one failed
+
+```sh
+wcat notifications show <id> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `id` | required | the notification's id, from notifications list. |
+
+| Option | What it does |
+|---|---|
+| `--json` | print JSON. |
+
+**Example:** `wcat notifications show 12`
+
+### `wcat notifications mark-read`
+
+mark notifications read, here and in WireCat Desktop; nobody else sees it. Owner only
+
+This command changes the local store or your files.
+
+```sh
+wcat notifications mark-read <ids> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `ids` | required | notification ids, or all. |
+
+| Option | What it does |
+|---|---|
+| `--from-app` | you did this in WireCat Desktop. |
+| `--json` | print JSON. |
+
+**Example:** `wcat notifications mark-read 12`, `wcat notifications mark-read all`
+
+### `wcat notifications retry`
+
+send a notification again on the routes where it failed, at the end of this command; the failed tries stay in its record. Owner only
+
+This command changes the local store or your files.
+
+```sh
+wcat notifications retry <id> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `id` | required | the notification's id, from notifications list. |
+
+| Option | What it does |
+|---|---|
+| `--from-app` | you did this in WireCat Desktop. |
+| `--json` | print JSON. |
+
+**Example:** `wcat notifications retry 12`
+
+### `wcat notifications rules`
+
+the rules that turn system events into notifications: which events, which routes, quiet hours, repeats
+
+#### `wcat notifications rules list`
+
+every rule, the shipped ones first, with what each takes and where it sends
+
+```sh
+wcat notifications rules list [query] [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `query` | optional | field:value terms that narrow the list — the fields are below. |
+
+| Option | What it does |
+|---|---|
+| `--json` | print JSON. |
+
+**Returns:** notification rule — name, enabled, shipped, changed, match, to, quiet_hours, bypass_quiet, and 1 more; every field: wcat commands info notifications rules list
+
+**Example:** `wcat notifications rules list`, `wcat notifications rules list enabled:false`
+
+#### `wcat notifications rules show`
+
+one rule in full, the defaults filled in
+
+```sh
+wcat notifications rules show <rule> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `rule` | required | the rule's name. |
+
+| Option | What it does |
+|---|---|
+| `--json` | print JSON. |
+
+**Example:** `wcat notifications rules show sign-in`
+
+#### `wcat notifications rules create`
+
+save a new rule from a JSON file such as {"match": "level:error tool:tg", "to": ["os", "desktop"], "quiet_hours": "22:00-08:00"}; checked first, and a failed check saves nothing. Owner only
+
+This command changes the local store or your files.
+
+```sh
+wcat notifications rules create <name> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `name` | required | the rule's name: lower-case letters, digits and dashes. |
+
+| Option | What it does |
+|---|---|
+| `--file <file>` | the rule as JSON; - reads stdin. |
+| `--from-app` | you did this in WireCat Desktop. |
+| `--status <state>` | enabled (the default) or disabled. One of: `enabled`, `disabled`. |
+| `--json` | print JSON. |
+
+**Example:** `wcat notifications rules create tg-errors --file tg-errors.json`
+
+#### `wcat notifications rules update`
+
+change a rule from a file, or switch it on or off; a shipped rule is changed for you only. Owner only
+
+This command changes the local store or your files.
+
+```sh
+wcat notifications rules update <rule> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `rule` | required | the rule's name. |
+
+| Option | What it does |
+|---|---|
+| `--file <file>` | the whole rule as JSON; - reads stdin. |
+| `--status <state>` | enabled or disabled; a disabled rule is kept and does nothing. One of: `enabled`, `disabled`. |
+| `--from-app` | you did this in WireCat Desktop. |
+| `--json` | print JSON. |
+
+**Example:** `wcat notifications rules update sign-in --status disabled`, `wcat notifications rules update tg-errors --file tg-errors.json`
+
+#### `wcat notifications rules delete`
+
+remove your rule; for a shipped rule, undo your changes to it. Notifications it made stay. Owner only
+
+This command changes the local store or your files.
+
+```sh
+wcat notifications rules delete <rule> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `rule` | required | the rule's name. |
+
+| Option | What it does |
+|---|---|
+| `--from-app` | you did this in WireCat Desktop. |
+| `--json` | print JSON. |
+
+**Example:** `wcat notifications rules delete tg-errors`
+
+#### `wcat notifications rules test`
+
+run a rule over the stored events and say which it would have told you about; sends nothing and saves nothing
+
+```sh
+wcat notifications rules test <rule> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `rule` | required | the rule's name; with --file, the name the file would be saved under. |
+
+| Option | What it does |
+|---|---|
+| `--file <file>` | try this rule file instead of the saved rule. |
+| `--limit <n>` | the newest events to try, 1–1000; 200 if not given. |
+| `--json` | print JSON. |
+
+**Example:** `wcat notifications rules test sign-in`, `wcat notifications rules test tg-errors --file tg-errors.json`
+
 ## Exit codes
 
 Failures use the shared WireCat error contract.

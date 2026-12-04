@@ -4542,6 +4542,172 @@
       },
       "permission": "runs.path",
       "entity": "run_location"
+    },
+    {
+      "path": [
+        "system-events",
+        "list"
+      ],
+      "summary": "events of every tool and profile, oldest first; without --cursor the newest,…",
+      "effects": {
+        "remote": "none",
+        "local": "read"
+      },
+      "permission": "system-events.list",
+      "entity": "system_event"
+    },
+    {
+      "path": [
+        "system-events",
+        "types"
+      ],
+      "summary": "every event type there is: its category, level, the data keys it keeps, and…",
+      "effects": {
+        "remote": "none",
+        "local": "read"
+      },
+      "permission": "system-events.types"
+    },
+    {
+      "path": [
+        "system-events",
+        "watch"
+      ],
+      "summary": "print events as they are written, by any tool, until Ctrl-C or --timeout; a…",
+      "effects": {
+        "remote": "none",
+        "local": "read"
+      },
+      "permission": "system-events.watch",
+      "entity": "system_event"
+    },
+    {
+      "path": [
+        "notifications",
+        "list"
+      ],
+      "summary": "notifications, newest first, with each route's state: sent, pending, held,…",
+      "effects": {
+        "remote": "none",
+        "local": "read"
+      },
+      "permission": "notifications.list",
+      "entity": "notification"
+    },
+    {
+      "path": [
+        "notifications",
+        "show"
+      ],
+      "summary": "one notification in full, with every route it went to and why one failed",
+      "effects": {
+        "remote": "none",
+        "local": "read"
+      },
+      "permission": "notifications.show"
+    },
+    {
+      "path": [
+        "notifications",
+        "mark-read"
+      ],
+      "summary": "mark notifications read, here and in WireCat Desktop; nobody else sees it.…",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "notifications.mark-read"
+    },
+    {
+      "path": [
+        "notifications",
+        "retry"
+      ],
+      "summary": "send a notification again on the routes where it failed, at the end of this…",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "notifications.retry"
+    },
+    {
+      "path": [
+        "notifications",
+        "rules",
+        "list"
+      ],
+      "summary": "every rule, the shipped ones first, with what each takes and where it sends",
+      "effects": {
+        "remote": "none",
+        "local": "read"
+      },
+      "permission": "notifications.rules.list",
+      "entity": "notification_rule"
+    },
+    {
+      "path": [
+        "notifications",
+        "rules",
+        "show"
+      ],
+      "summary": "one rule in full, the defaults filled in",
+      "effects": {
+        "remote": "none",
+        "local": "read"
+      },
+      "permission": "notifications.rules.show"
+    },
+    {
+      "path": [
+        "notifications",
+        "rules",
+        "create"
+      ],
+      "summary": "save a new rule from a JSON file such as {\"match\": \"level:error tool:tg\",…",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "notifications.rules.create"
+    },
+    {
+      "path": [
+        "notifications",
+        "rules",
+        "update"
+      ],
+      "summary": "change a rule from a file, or switch it on or off; a shipped rule is changed…",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "notifications.rules.update"
+    },
+    {
+      "path": [
+        "notifications",
+        "rules",
+        "delete"
+      ],
+      "summary": "remove your rule; for a shipped rule, undo your changes to it. Notifications…",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "notifications.rules.delete"
+    },
+    {
+      "path": [
+        "notifications",
+        "rules",
+        "test"
+      ],
+      "summary": "run a rule over the stored events and say which it would have told you…",
+      "effects": {
+        "remote": "none",
+        "local": "read"
+      },
+      "permission": "notifications.rules.test"
     }
   ],
   "entities": {
@@ -4953,6 +5119,52 @@
         "directory",
         "event_count",
         "events_truncated"
+      ]
+    },
+    "system_event": {
+      "fields": [
+        "seq",
+        "type",
+        "category",
+        "level",
+        "tool",
+        "profile",
+        "account_id",
+        "subject",
+        "run",
+        "count",
+        "at",
+        "last_at"
+      ]
+    },
+    "notification": {
+      "fields": [
+        "id",
+        "rule",
+        "event_seq",
+        "key",
+        "level",
+        "tool",
+        "profile",
+        "subject",
+        "title",
+        "body",
+        "read",
+        "created_at",
+        "read_at"
+      ]
+    },
+    "notification_rule": {
+      "fields": [
+        "name",
+        "enabled",
+        "shipped",
+        "changed",
+        "match",
+        "to",
+        "quiet_hours",
+        "bypass_quiet",
+        "dedupe"
       ]
     }
   },
