@@ -117,6 +117,7 @@ agent's link waits for you. `agent_decisions` does not change this, and matches 
 | `WCAT_MODELS_ANALYSIS_PROVIDER`, `WCAT_MODELS_ANALYSIS_MODEL` | The AI provider and the model identifier (the name the provider uses for it) that `wcat answers create --analyze` calls. |
 | `WCAT_MODELS_ANALYSIS_BASE_URL` | Optional: the provider's address. |
 | `WCAT_MODEL_API_KEY` | The provider's key. |
+| `WCAT_SEARCH_TIMEOUT` | How long a `wcat search` may run, as a duration (`2m`); `0` for no limit. 60 s when unset. A search's own `--timeout` wins. See [when a search takes too long](search.md#when-a-search-takes-too-long). |
 | `WCAT_READ_ONLY` | Any value but `0` refuses every change with `permission_error` (exit 5): writes to the store, your files, mail at the provider, the timer, the skill files, `upgrade` and `answers create --allow-remote`. Reads, `wcat sync` and `tasks link` still run (a link is only suggested, and linking two tasks is refused); `reminders claim` is refused; `wcat mcp serve` marks writing commands unavailable. |
 
 wcat calls a provider outside your computer only when `wcat answers create` has both `--analyze` and

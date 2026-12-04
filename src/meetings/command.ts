@@ -12,6 +12,7 @@ import {
 } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer, withStore } from "../answer.js"
+import { SEARCH_TIMEOUT_HELP } from "../search/timeout.js"
 import { MEETING_ACCOUNT_HELP, type SourceOptions, sourceOf, sourceOptions } from "../store/source-list.js"
 import { readStoredMeetingPassage, searchStoredMeetings } from "./read.js"
 
@@ -30,7 +31,7 @@ export const meetingReadCommands = (program: Command, streams: Streams, env: Nod
         "options",
         command.options.filter((option) => option.long !== "--tag"),
       )
-      output(command)
+      output(command).option("--timeout <duration>", SEARCH_TIMEOUT_HELP)
     },
   )
   search.action(

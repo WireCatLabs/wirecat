@@ -1,4 +1,7 @@
 import type { SharedContractOverride } from "@wirecat/cli-base/commands"
+import { SEARCH_TIMEOUT_HELP } from "../search/timeout.js"
+
+const TIMEOUT = { flags: "--timeout <duration>", description: SEARCH_TIMEOUT_HELP, takes_value: true, mandatory: false }
 
 // Reviewed differences from Core; update only after reviewing both definitions.
 export const search: readonly SharedContractOverride[] = [
@@ -217,6 +220,7 @@ export const search: readonly SharedContractOverride[] = [
         takes_value: false,
         mandatory: false,
       },
+      TIMEOUT,
     ],
     reason:
       "wcat searches imported accounts, mail and native notes without a live messenger; its scope, ranking and output controls are explicit provider differences.",
@@ -413,6 +417,7 @@ export const search: readonly SharedContractOverride[] = [
         takes_value: false,
         mandatory: false,
       },
+      TIMEOUT,
     ],
     reason:
       "wcat searches imported accounts, mail and native notes without a live messenger; its scope, ranking and output controls are explicit provider differences.",
@@ -560,6 +565,7 @@ export const search: readonly SharedContractOverride[] = [
         takes_value: true,
         mandatory: false,
       },
+      TIMEOUT,
     ],
     reason:
       "wcat searches imported accounts, mail and native notes without a live messenger; its scope, ranking and output controls are explicit provider differences.",

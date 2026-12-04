@@ -31,6 +31,7 @@ import { lanesFor } from "./lane-gates.js"
 import { searchText } from "./notes-text.js"
 import { peopleAnswer, peopleText, searchPeople } from "./people.js"
 import { hasSource, keyDocumentsFirst, searchEverywhere, searchKind, searchNotes } from "./search.js"
+import { SEARCH_TIMEOUT_HELP } from "./timeout.js"
 
 /** `search messages` takes no `--source`; in a group it reads the group's messenger accounts only. */
 const groupMessengers = async (store: MessageStore, env: NodeJS.ProcessEnv, text: string) => {
@@ -411,7 +412,8 @@ For an agent: read with --compact, one line per hit with its reference. Never wr
       print(options.json, peopleAnswer(found, options.limit), peopleText(found))
     })
   // A source left unread is named in meta.issues; the rest is still the answer, so the search exits 0.
-  for (const leaf of group.commands) annotate(leaf, { partial: true })
+  for (const leaf of group.commands)
+    annotate(leaf, { partial: true }).option("--timeout <duration>", SEARCH_TIMEOUT_HELP)
 }
 
 export const searchCommand = (...args: Parameters<typeof searchCommandDefinition>) =>

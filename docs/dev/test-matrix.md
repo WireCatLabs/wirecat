@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**1662 ✅ · 19 ⛔ · 0 ❌** — 359 commands, 1322 options.
+**1669 ✅ · 19 ⛔ · 0 ❌** — 359 commands, 1329 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -1451,6 +1451,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `search all` | `--harder` | ✅ |  |
 | `search all` | `--project` | ✅ |  |
 | `search all` | `--no-later` | ✅ |  |
+| `search all` | `--timeout` | ✅ |  |
 | `search messages` |  | ✅ |  |
 | `search messages` | `--limit` | ✅ |  |
 | `search messages` | `--exact` | ✅ |  |
@@ -1458,6 +1459,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `search messages` | `--json` | ✅ |  |
 | `search messages` | `--brief` | ✅ |  |
 | `search messages` | `--full` | ✅ |  |
+| `search messages` | `--timeout` | ✅ |  |
 | `search mail` |  | ✅ |  |
 | `search mail` | `--limit` | ✅ |  |
 | `search mail` | `--exact` | ✅ |  |
@@ -1467,6 +1469,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `search mail` | `--full` | ✅ |  |
 | `search mail` | `--source` | ✅ |  |
 | `search mail` | `--plain-order` | ✅ |  |
+| `search mail` | `--timeout` | ✅ |  |
 | `search notes` |  | ✅ |  |
 | `search notes` | `--limit` | ✅ |  |
 | `search notes` | `--exact` | ✅ |  |
@@ -1476,14 +1479,17 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `search notes` | `--source` | ✅ |  |
 | `search notes` | `--page` | ✅ |  |
 | `search notes` | `--project` | ✅ |  |
+| `search notes` | `--timeout` | ✅ |  |
 | `search memories` |  | ✅ |  |
 | `search memories` | `--limit` | ✅ |  |
 | `search memories` | `--exact` | ✅ |  |
 | `search memories` | `--json` | ✅ |  |
+| `search memories` | `--timeout` | ✅ |  |
 | `search people` |  | ✅ |  |
 | `search people` | `--source` | ✅ |  |
 | `search people` | `--limit` | ✅ |  |
 | `search people` | `--json` | ✅ |  |
+| `search people` | `--timeout` | ✅ |  |
 | `search meetings` |  | ✅ |  |
 | `search meetings` | `--meeting-id` | ✅ |  |
 | `search meetings` | `--identity-id` | ✅ |  |
@@ -1499,6 +1505,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `search meetings` | `--max-read-bytes` | ✅ |  |
 | `search meetings` | `--source` | ✅ |  |
 | `search meetings` | `--json` | ✅ |  |
+| `search meetings` | `--timeout` | ✅ |  |
 | `events list` |  | ✅ |  |
 | `events list` | `--limit` | ✅ |  |
 | `events list` | `--json` | ✅ |  |

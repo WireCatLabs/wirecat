@@ -6854,6 +6854,7 @@ wcat search all <query> [options]
 | `--harder` | a hosted model reorders the first 30 hits; sends the question and those hits to the provider you chose with wcat models search-consents set <provider> --yes, only after that. |
 | `--project <project>` | rank the key documents of this project (id, project:<id>, key, exact name or alias) first; nothing is left out. |
 | `--no-later` | leave out the newer records under the first hits. |
+| `--timeout <duration>` | give up on the search after this — 90s, 2m; 0 for no limit (default: WCAT_SEARCH_TIMEOUT, else 60s). |
 
 **Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 23 more; every field: wcat commands info search all
 
@@ -6879,6 +6880,7 @@ wcat search messages <query> [options]
 | `--json` | print JSON; --json=id,title keeps only those fields. |
 | `--brief` | each message as reference, time, sender and excerpt only. |
 | `--full` | each message with its whole text; --json still gives the excerpt. |
+| `--timeout <duration>` | give up on the search after this — 90s, 2m; 0 for no limit (default: WCAT_SEARCH_TIMEOUT, else 60s). |
 
 **Returns:** message hit — ref, timestamp, sender_name, sender_is_me, chat_title, timestamp_local, excerpt, matched_in, and 10 more; every field: wcat commands info search messages
 
@@ -6908,6 +6910,7 @@ wcat search mail <query> [options]
 | `--full` | each email with its whole text; --json still gives the excerpt. |
 | `--source <accounts>` | the mailboxes to search (default: every one): email:<address>, email or group:<name>. |
 | `--plain-order` | best first by the words alone, without moving mail from suspicious senders down. |
+| `--timeout <duration>` | give up on the search after this — 90s, 2m; 0 for no limit (default: WCAT_SEARCH_TIMEOUT, else 60s). |
 
 **Returns:** message hit — ref, timestamp, sender_name, sender_is_me, chat_title, timestamp_local, excerpt, matched_in, and 10 more; every field: wcat commands info search mail
 
@@ -6937,6 +6940,7 @@ wcat search notes <query> [options]
 | `--source <accounts>` | only these notes accounts, separated by commas: notes:internal for notes written in wcat, notes:<folder id> as a hit shows it, notes or group:<name>. |
 | `--page <n>` | which page, from 1. Default: `1`. |
 | `--project <project>` | rank the key documents of this project (id, project:<id>, key, exact name or alias) first, labelled key; nothing is left out. |
+| `--timeout <duration>` | give up on the search after this — 90s, 2m; 0 for no limit (default: WCAT_SEARCH_TIMEOUT, else 60s). |
 
 **Returns:** note hit — ref, source, folder_id, path, title, updated_at, kind, provider, and 7 more; every field: wcat commands info search notes
 
@@ -6959,6 +6963,7 @@ wcat search memories <query> [options]
 | `--limit <n>` | most memories, up to 200. Default: `20`. |
 | `--exact` | words as written; skip meaning search. |
 | `--json` | print JSON; --json=id,title keeps only those fields. |
+| `--timeout <duration>` | give up on the search after this — 90s, 2m; 0 for no limit (default: WCAT_SEARCH_TIMEOUT, else 60s). |
 
 **Returns:** memory — ref, id, kind, text, subject, author, model, confidence, and 16 more; every field: wcat commands info search memories
 
@@ -6981,6 +6986,7 @@ wcat search people <name> [options]
 | `--source <accounts>` | which accounts, separated by commas: provider:account (email:personal), a provider (email), a kind (mail, notes, documents) or group:<name>. |
 | `--limit <n>` | most people, at most 100. Default: `20`. |
 | `--json` | print JSON; --json=id,title keeps only those fields. |
+| `--timeout <duration>` | give up on the search after this — 90s, 2m; 0 for no limit (default: WCAT_SEARCH_TIMEOUT, else 60s). |
 
 **Returns:** person — ref, name, identities; every field: wcat commands info search people
 
@@ -7016,6 +7022,7 @@ wcat search meetings <query> [options]
 | `--max-read-bytes <bytes>` | most stored bytes to read, 1 through 67108864 (default 4194304). |
 | `--source <accounts>` | the meeting account: provider:account (zoom:me@example.com), or a provider that has one. |
 | `--json` | print the standard JSON answer. |
+| `--timeout <duration>` | give up on the search after this — 90s, 2m; 0 for no limit (default: WCAT_SEARCH_TIMEOUT, else 60s). |
 
 **Returns:** meeting hit — ref, meeting, scope, id, excerpt, offset_ms, language, line, and 8 more; every field: wcat commands info search meetings
 
