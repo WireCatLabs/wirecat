@@ -1,6 +1,6 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { delimiter, join } from "node:path"
+import { delimiter, dirname, join } from "node:path"
 import { captureStreams } from "@wirecat/cli-base"
 import { beforeEach, describe, expect, it } from "vitest"
 import { answerOf } from "../../test/answer.js"
@@ -43,6 +43,7 @@ beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), "auto-"))
   env = {
     ...process.env,
+    HOME: dir,
     XDG_CONFIG_HOME: join(dir, "xdg"),
     WCAT_CONFIG_DIR: join(dir, "config"),
     WCAT_STATE_DIR: join(dir, "state"),
@@ -182,6 +183,47 @@ describe("wcat auto", () => {
     await run("jobs", "status", "--json")
 
     expect(calls()).not.toMatch(/daemon-reload|enable|start|restart/)
+  })
+
+  /** `~/.local/share/wirecat/node` in the test's home, leading to the Node that runs the tests. */
+  const stableLink = () => {
+    const link = join(dir, ".local", "share", "wirecat", "node")
+    mkdirSync(dirname(link), { recursive: true })
+    symlinkSync(dirname(dirname(realpathSync(process.execPath))), link)
+    return link
+  }
+
+  it("names Node by the owner's stable link and alerts on failure when the owner set that up", async () => {
+    const link = stableLink()
+    mkdirSync(units(), { recursive: true })
+    writeFileSync(join(units(), "wirecat-alert@.service"), "[Service]\nType=oneshot\n")
+    env = { ...env, PATH: `${dirname(process.execPath)}${delimiter}/usr/bin` }
+
+    await run("jobs", "start")
+
+    const unit = readFileSync(join(units(), "wcat-import.service"), "utf8")
+    expect(unit).toContain(`ExecStart="${join(link, "bin", "node")}" `)
+    expect(unit).toContain(`"PATH=${join(link, "bin")}${delimiter}/usr/bin"`)
+    expect(unit).toContain("OnFailure=wirecat-alert@%n.service")
+  })
+
+  it("leaves a unit that runs the same Node by another path, on every command and every timer run", async () => {
+    await run("jobs", "start")
+    const service = join(units(), "wcat-import.service")
+    const link = join(dir, "by-hand-node")
+    symlinkSync(dirname(dirname(realpathSync(process.execPath))), link)
+    const byHand = readFileSync(service, "utf8").replace(
+      `ExecStart="${process.execPath}"`,
+      `ExecStart="${join(link, "bin", "node")}"`,
+    )
+    writeFileSync(service, byHand)
+    writeFileSync(join(dir, "systemctl.log"), "")
+
+    await followInstall(env, "/usr/lib/node_modules/@wirecat/wirecat/dist/bin/wcat-wirecat.js")
+    await run("jobs", "start")
+
+    expect(readFileSync(service, "utf8")).toBe(byHand)
+    expect(calls()).toBe("")
   })
 
   it("shows whether the timer is on and when it runs next", async () => {

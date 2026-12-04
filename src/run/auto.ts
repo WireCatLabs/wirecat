@@ -6,7 +6,16 @@ import { fileURLToPath } from "node:url"
 import { CliError, resolvePaths, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import { installerOf } from "@wirecat/cli-base/update"
-import { failingNotice, type LastRun, LOCAL_READ, LOCAL_WRITE, recordRun } from "@wirecat/cli-core"
+import {
+  alertOnFailure,
+  failingNotice,
+  type LastRun,
+  LOCAL_READ,
+  LOCAL_WRITE,
+  recordRun,
+  stablePaths,
+  stableSearchPath,
+} from "@wirecat/cli-core"
 import { type Command, InvalidArgumentError } from "commander"
 import { answers, itemAnswer, shownTime } from "../answer.js"
 import { type Config, loadConfig, updateConfig } from "../config.js"
@@ -70,18 +79,56 @@ export const PLACE_VARIABLES = [
 export const placesOf = (env: NodeJS.ProcessEnv): Record<string, string> =>
   Object.fromEntries(PLACE_VARIABLES.flatMap((name) => (env[name] ? [[name, env[name]]] : [])))
 
-const execStart = (): string => `ExecStart=${[process.execPath, wcatBin(), "sync"].map(quote).join(" ")}`
+const execStart = (env: NodeJS.ProcessEnv): string => {
+  const stable = stablePaths(env.HOME)
+  return `ExecStart=${[stable(process.execPath), stable(wcatBin()), "sync"].map(quote).join(" ")}`
+}
+
+const programOf = (line: string): string[] =>
+  [...line.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(([, word]) => word?.replace(/\\(["\\])/g, "$1") ?? "")
+
+const sameFile = (one: string, other: string): boolean => {
+  if (one === other) return true
+  try {
+    return realpathSync(one) === realpathSync(other)
+  } catch {
+    return false
+  }
+}
+
+/**
+ * The unit's ExecStart line when it already runs the same files as `wanted`: a stable link and the versioned folder
+ * it leads to are one program, and rewriting one into the other on every command undid the owner's own unit.
+ */
+const keptExecStart = (unit: string, wanted: string): string | undefined => {
+  const line = /^ExecStart=.*$/m.exec(unit)?.[0]
+  if (line === undefined) return undefined
+  const [current, next] = [programOf(line), programOf(wanted)]
+  return current.length === next.length && current.every((word, at) => sameFile(word, next[at] ?? ""))
+    ? line
+    : undefined
+}
+
+const withKeptExecStart = (current: string, wanted: string): string => {
+  const line = /^ExecStart=.*$/m.exec(wanted)?.[0] ?? ""
+  const kept = keptExecStart(current, line)
+  return kept === undefined ? wanted : wanted.replace(line, () => kept)
+}
 
 export const serviceUnit = (env: NodeJS.ProcessEnv, places: Record<string, string> = {}): string =>
   [
     "[Unit]",
     "Description=wcat: sync notes into the shared store and embed stored mail",
+    ...alertOnFailure(unitDir(env)),
     "",
     "[Service]",
     "Type=oneshot",
-    execStart(),
+    execStart(env),
     // The programs wcat calls are found on the PATH wcat was set up with.
-    `Environment=${[`PATH=${env.PATH ?? ""}`, ...Object.entries(places).map(([name, value]) => `${name}=${value}`)]
+    `Environment=${[
+      `PATH=${stableSearchPath(env.PATH ?? "", env.HOME)}`,
+      ...Object.entries(places).map(([name, value]) => `${name}=${value}`),
+    ]
       .map(quote)
       .join(" ")} WCAT_AUTO=1`,
     "Nice=10",
@@ -153,8 +200,9 @@ export const applyAuto = async (
     await run("daemon-reload")
     return
   }
+  const service = serviceUnit({ ...env, PATH: path }, state.places)
   const wanted = {
-    [servicePath]: serviceUnit({ ...env, PATH: path }, state.places),
+    [servicePath]: existsSync(servicePath) ? withKeptExecStart(readFileSync(servicePath, "utf8"), service) : service,
     [timerPath]: timerUnit(state.every),
   }
   const stale = Object.entries(wanted).filter(
@@ -213,7 +261,9 @@ export const followInstall = async (
   const servicePath = join(unitDir(env), `${UNIT}.service`)
   if (!existsSync(servicePath)) return
   const current = readFileSync(servicePath, "utf8")
-  const moved = current.replace(/^ExecStart=.*$/m, execStart())
+  const wanted = execStart(env)
+  if (keptExecStart(current, wanted) !== undefined) return
+  const moved = current.replace(/^ExecStart=.*$/m, () => wanted)
   if (moved === current) return
   writeFileSync(servicePath, moved)
   await systemctl(env)("daemon-reload")
