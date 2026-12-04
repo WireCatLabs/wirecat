@@ -8130,7 +8130,7 @@ what the tools told you, such as an expired sign-in or a failed sync, where each
 
 ### `wcat notifications list`
 
-notifications, newest first, with each route's state: sent, pending, held, failed
+notifications, newest first, with each route's state: sent, pending, held, failed, suppressed
 
 ```sh
 wcat notifications list [query] [options]
