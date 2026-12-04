@@ -95,6 +95,8 @@ esac`,
 esac`,
   )
   stub(stubs, "pnpm", "exit 0")
+  mkdirSync(join(work, ".claude/bin"), { recursive: true })
+  stub(join(work, ".claude/bin"), "wait-checks", "exit 0")
 
   const run = spawnSync(join(repo, "bin/release"), flags, {
     cwd: repo,
@@ -102,6 +104,7 @@ esac`,
     env: {
       ...process.env,
       PATH: `${stubs}:${process.env.PATH}`,
+      HOME: work,
       XDG_RUNTIME_DIR: work,
       GIT_AUTHOR_NAME: "t",
       GIT_AUTHOR_EMAIL: "t@t",
