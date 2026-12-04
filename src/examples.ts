@@ -149,7 +149,7 @@ export const EXAMPLES: Readonly<Record<string, readonly string[]>> = {
   "people links check": ["wcat people links check", "wcat people links check --page 2 --json"],
   "people links resolve": [
     "wcat people links resolve person:42 keep",
-    "wcat people links resolve person:42 keep --from-app --json",
+    "wcat people links resolve person:42 keep --json",
     "wcat people links resolve person:42 test",
   ],
   "people scan": ["wcat people scan"],
