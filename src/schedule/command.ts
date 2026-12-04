@@ -10,7 +10,7 @@ import {
 } from "@wirecat/cli-core"
 import { advancePastSkipped, mailWaiting } from "@wirecat/cli-core/mail"
 import type { Command } from "commander"
-import { withStore } from "../answer.js"
+import { openMemoStore, withStore } from "../answer.js"
 import { APP } from "../app.js"
 import { bulkTriage, scheduleLimits } from "../config.js"
 import { digestInput } from "../digest/input.js"
@@ -19,6 +19,9 @@ import { TASK_TRIAGE, taskTriageInput } from "./task-triage-input.js"
 
 /** The `mail` CLI's identity, as its own `IDENTITY` names it: its folders and its `MAIL_*` variables. */
 export const MAIL_CLI = { command: "mail", appName: "mail-cli", envPrefix: "MAIL" }
+
+const recordingsHooks = (env: NodeJS.ProcessEnv) =>
+  recordingsAgentHooks(APP, env, INPUT_BUDGET, () => openMemoStore(env, { readOnly: true }))
 
 const runsSkill = (schedule: Schedule, skill: string) =>
   (schedule.agent?.prompt ?? schedule.argv.join(" ")).includes(`wcat skill show ${skill}`)
@@ -35,7 +38,7 @@ export const agentInputOf = (env: NodeJS.ProcessEnv): AgentInput => {
       (await store.accounts.accounts()).filter((key) => key.provider === "email").map((key) => key.account),
     ),
   )
-  const recordings = recordingsAgentHooks(APP, env, INPUT_BUDGET)
+  const recordings = recordingsHooks(env)
   return async (schedule, run) => {
     if (schedule.onPendingRecordings) return recordings.agentInput(schedule, run)
     if (runsSkill(schedule, TASK_TRIAGE) && !schedule.onNewMail) {
@@ -65,7 +68,7 @@ export const scheduleCommand = (env: NodeJS.ProcessEnv): Command => {
         await advancePastSkipped(store, holder, Date.now(), triage)
         return mailWaiting(store, holder, Date.now(), triage)
       }),
-    pendingRecordings: recordingsAgentHooks(APP, env).pendingRecordings,
+    pendingRecordings: recordingsHooks(env).pendingRecordings,
     agentInput: agentInputOf(env),
     limits: () => scheduleLimits(env),
   })
