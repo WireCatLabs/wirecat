@@ -330,6 +330,18 @@ Linked from these notes
 `nobody by that name yet` means the note links to a name that is not a known person in the local
 store yet. Add `--json` to get each result's reference, its links and how it was found.
 
+## When a search takes too long
+
+A search stops after 60 seconds and fails with a `timeout` error. On a slow computer, give it longer:
+
+```bash
+wcat search all "budget review" --timeout 2m   # this search only
+export WCAT_SEARCH_TIMEOUT=2m                  # every search from this shell
+```
+
+The value is a duration with a unit (`90s`, `2m`, `1h`). `0` removes the limit. `--timeout` wins over
+`WCAT_SEARCH_TIMEOUT`.
+
 ## Give your agent the sources
 
 `wcat answers create` collects the sources for a question, so your agent can answer and cite them:

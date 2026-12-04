@@ -719,6 +719,22 @@ it("search memories keeps the page to --limit", async () => {
   expect((await run("search", "memories", "Friday", "--exact")).items).toEqual([])
 })
 
+it.each([["all"], ["messages"], ["mail"], ["notes"], ["memories"], ["people"], ["meetings"]])(
+  "search %s takes --timeout, which startCli reads before the program runs",
+  async (kind) => {
+    const root = mkdtempSync(join(tmpdir(), "wcat-search-timeout-"))
+    const env = { ...process.env, MESSAGING_STORE: join(root, "m.db"), WCAT_CONFIG_DIR: join(root, "config") }
+    await (await openStore({ env })).close()
+    const program = createProgram({ streams: captureStreams(), env }).exitOverride()
+    // An empty store fails some searches after parsing, which is all this needs.
+    await program.parseAsync(["search", kind, "budget", "--timeout", "2m", "--json"], { from: "user" }).catch(() => {})
+    const leaf = program.commands
+      .find((command) => command.name() === "search")
+      ?.commands.find((c) => c.name() === kind)
+    expect(leaf?.opts().timeout).toBe("2m")
+  },
+)
+
 it("search all with a query of dates alone names no lane that reads words only, unless --only asks for it", async () => {
   const root = mkdtempSync(join(tmpdir(), "wcat-dates-alone-"))
   const env = { ...process.env, MESSAGING_STORE: join(root, "m.db"), WCAT_CONFIG_DIR: join(root, "config") }
