@@ -39,6 +39,7 @@ export const SOURCE_WORDS: Record<string, string> = {
   telegram: "Telegram",
   max: "MAX",
   whatsapp: "WhatsApp",
+  slack: "Slack",
   email: "mail",
 }
 

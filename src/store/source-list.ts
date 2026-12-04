@@ -18,7 +18,7 @@ export interface SourceList {
 }
 
 const MAIL = new Set(["mail", "email"])
-const MESSENGERS = new Set(["messages", "telegram", "tg", "max", "whatsapp", "wa", "personal", "bots"])
+const MESSENGERS = new Set(["messages", "telegram", "tg", "max", "whatsapp", "wa", "slack", "slk", "personal", "bots"])
 const SHAPES = "provider:account (email:personal), a provider (email), a kind (mail, notes, documents) or group:<name>"
 
 const mailboxOf = async (store: MessageStore, name: string): Promise<AccountKey> => {
