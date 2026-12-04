@@ -4,6 +4,14 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.10.21 — 04.12.2026
+
+### Added
+
+- **A slow computer can give `wcat search` longer than a minute.** `--timeout 2m` on any `wcat search` command sets
+  this search's limit, and `WCAT_SEARCH_TIMEOUT=2m` sets it for every search; `0` removes it. The flag wins over the
+  variable, and the default stays 60 s. A search that runs out of time now says both ways in its `timeout` error.
+
 ## 3.10.20 — 04.12.2026
 
 ### Fixed
