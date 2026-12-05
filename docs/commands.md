@@ -7011,7 +7011,7 @@ wcat answers create <question> [query] [options]
 
 ## `wcat sync`
 
-embed the mail already stored for search by meaning, match people across sources (wcat people scan), and run files sync when the files CLI is installed, which brings notes folders up to date; the mail CLI syncs the mail itself (mail <profile> sync)
+embed the mail, memories and calendar events already stored for search by meaning, match people across sources (wcat people scan), and run files sync when the files CLI is installed, which brings notes folders up to date; the mail CLI syncs the mail itself (mail <profile> sync)
 
 This command changes the local store or your files.
 

@@ -26,6 +26,7 @@ import { errorObject } from "../failure.js"
 import {
   combinedEnrichment,
   type EnrichmentReport,
+  embedEventChunks,
   embedMailChunks,
   embedMemoryChunks,
   type NoteChunksEmbedded,
@@ -49,6 +50,8 @@ export interface ImportRun {
   mailEmbedded?: Omit<NoteChunksEmbedded, "enrichment">
   /** The memories' chunks embedded for search by meaning this run; absent when there was nothing to embed. */
   memoriesEmbedded?: Omit<NoteChunksEmbedded, "enrichment">
+  /** Calendar events' chunks embedded for search by meaning this run; absent when there was nothing to embed. */
+  eventsEmbedded?: Omit<NoteChunksEmbedded, "enrichment">
   /** What enrichment sent to the owner's chosen provider this run, notes and mail together; absent when it is off. */
   enrichment?: EnrichmentReport
   /** A source that failed; the others still ran. `reasonId` names the failure from a fixed list, `reason` says it. */
@@ -107,6 +110,12 @@ const text = (run: ImportRun): string =>
           `memories by meaning: ${run.memoriesEmbedded.chunks} chunks embedded` +
             (run.memoriesEmbedded.left ? " — more next run" : ""),
         ]),
+    ...(run.eventsEmbedded === undefined
+      ? []
+      : [
+          `events by meaning: ${run.eventsEmbedded.chunks} chunks embedded` +
+            (run.eventsEmbedded.left ? " — more next run" : ""),
+        ]),
     ...(run.enrichment === undefined ? [] : [enrichmentLine(run.enrichment)]),
     ...(run.people === undefined || run.people.merged + run.people.proposed === 0
       ? []
@@ -151,6 +160,7 @@ const leftToEmbed = (run: ImportRun) =>
     run.notesEmbedded?.left ? "notes and documents" : undefined,
     run.mailEmbedded?.left ? "mail" : undefined,
     run.memoriesEmbedded?.left ? "memories" : undefined,
+    run.eventsEmbedded?.left ? "calendar events" : undefined,
   ].filter((what) => what !== undefined)
 
 /** The text's pointers, as steps: an answer read as JSON has no text. */
@@ -246,7 +256,8 @@ export const syncCommand = (
   annotate(program.command("sync"), { effects: FETCH, partial: true })
     .summary("embed stored mail for search by meaning, match people, and sync notes through files")
     .description(
-      "embed the mail already stored for search by meaning, match people across sources (wcat people scan), and " +
+      "embed the mail, memories and calendar events already stored for search by meaning, match people across " +
+        "sources (wcat people scan), and " +
         "run files sync when the files CLI is installed, which brings notes folders up to date; the mail CLI syncs " +
         "the mail itself (mail <profile> sync)",
     )
@@ -361,6 +372,12 @@ export const syncCommand = (
           const embedded = await embedMemoryChunks(store, { embed: options.embed, env })
           if (embedded.chunks > 0 || (embedded.left && embedded.notEmbedded === undefined))
             run.memoriesEmbedded = embedded
+        })
+        // Events imported through wcat (records import of an .ics file or a call log) have no other embedder.
+        await attempt("events by meaning", async () => {
+          const embedded = await embedEventChunks(store, { embed: options.embed, env })
+          if (embedded.chunks > 0 || (embedded.left && embedded.notEmbedded === undefined))
+            run.eventsEmbedded = embedded
         })
         if (synced.has("people"))
           await attempt("people", async () => {
