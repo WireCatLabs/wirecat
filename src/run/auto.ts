@@ -134,6 +134,12 @@ const keptExecStart = (unit: string, wanted: string): string | undefined => {
     : undefined
 }
 
+const unitStarts = (servicePath: string, script: string): boolean => {
+  if (script === "" || !existsSync(servicePath)) return false
+  const line = /^ExecStart=.*$/m.exec(readFileSync(servicePath, "utf8"))?.[0]
+  return line !== undefined && sameFile(programOf(line)[1] ?? "", script)
+}
+
 const withKeptExecStart = (current: string, wanted: string): string => {
   const line = /^ExecStart=.*$/m.exec(wanted)?.[0] ?? ""
   const kept = keptExecStart(current, line)
@@ -206,17 +212,27 @@ export const autoState = (config: Config): AutoState => ({
 /**
  * Makes the timer match the config: on with its interval, or gone. The config is the one source, so a
  * hand edit of `auto` takes effect at the next timer run, which calls this first.
+ *
+ * A timer run from a checkout, worktree or project install must not repoint or remove the owner's units, so it
+ * answers `"not-global"` and leaves them. The program the unit already starts passes too: a global prefix set only in
+ * `.npmrc` is not among the roots the timer's environment shows.
  */
 export const applyAuto = async (
   env: NodeJS.ProcessEnv,
   state: AutoState,
   unit = UNIT,
   path = env.PATH,
-): Promise<void> => {
-  const run = systemctl(env)
+  scriptPath?: string,
+  roots = globalRoots(env),
+): Promise<"not-global" | undefined> => {
   const dir = unitDir(env)
   const timerPath = join(dir, `${unit}.timer`)
   const servicePath = join(dir, `${unit}.service`)
+  if (env.WCAT_AUTO === "1") {
+    const script = scriptPath ?? runningScript()
+    if (!isGlobalInstall(script, roots) && !unitStarts(servicePath, script)) return "not-global"
+  }
+  const run = systemctl(env)
   if (!state.enabled) {
     if (!existsSync(timerPath) && !existsSync(servicePath)) return
     await run("disable", "--now", `${unit}.timer`).catch(() => "")
@@ -261,8 +277,19 @@ export const globalRoots = (env: NodeJS.ProcessEnv, execPath = process.execPath)
   ]
 }
 
-const isGlobal = (scriptPath: string, roots: string[]): boolean =>
+/** Whether wcat runs from a global install of npm, pnpm or Bun, the only install the timer may be pointed at. */
+export const isGlobalInstall = (scriptPath: string, roots: string[]): boolean =>
+  ["npm", "pnpm", "bun"].includes(installerOf(scriptPath)) &&
   roots.some((root) => scriptPath.startsWith(`${root}/`) || scriptPath.startsWith(`${root}\\`))
+
+// From source the file is `.ts` and has no `.js` beside it; an empty path is no global install.
+const runningScript = (): string => {
+  try {
+    return realpathSync(wcatBin())
+  } catch {
+    return ""
+  }
+}
 
 /**
  * The timer runs the wcat that last ran here: after `nvm use` and an install under the new Node, the
@@ -279,9 +306,7 @@ export const followInstall = async (
   roots = globalRoots(env),
 ): Promise<void> => {
   if (env.WCAT_AUTO === "1") return
-  scriptPath ??= realpathSync(wcatBin())
-  if (!["npm", "pnpm", "bun"].includes(installerOf(scriptPath))) return
-  if (!isGlobal(scriptPath, roots)) return
+  if (!isGlobalInstall(scriptPath ?? runningScript(), roots)) return
   if (!autoState(loadConfig(env)).enabled) return
   const servicePath = join(unitDir(env), `${UNIT}.service`)
   if (!existsSync(servicePath)) return
