@@ -3,7 +3,9 @@ import { join } from "node:path"
 import { isCliError, type KeyringStore } from "@wirecat/cli-base"
 import {
   chosenTextModel,
+  embedBusinessRecords,
   embedEvents,
+  embedImportedMessages,
   embedMail as embedMailChunksOf,
   embedMemories,
   type MessageStore,
@@ -206,3 +208,18 @@ export const embedEventChunks = (
   store: MessageStore,
   options: { maxChunks?: number; embed?: boolean; env?: NodeJS.ProcessEnv } = {},
 ) => embedBounded(embedEvents, store, options)
+
+/**
+ * Embeds messages imported through wcat (a WhatsApp chat, SMS) as a messenger CLI embeds its own: no messenger CLI
+ * syncs their accounts, so without this they stay found by words only.
+ */
+export const embedImportedMessageChunks = (
+  store: MessageStore,
+  options: { maxChunks?: number; embed?: boolean; env?: NodeJS.ProcessEnv } = {},
+) => embedBounded(embedImportedMessages, store, options)
+
+/** Embeds payments, bank transactions and tasks, one chunk each, so search finds them by meaning as well as words. */
+export const embedBusinessChunks = (
+  store: MessageStore,
+  options: { maxChunks?: number; embed?: boolean; env?: NodeJS.ProcessEnv } = {},
+) => embedBounded(embedBusinessRecords, store, options)

@@ -103,7 +103,7 @@ describe("special characters in free-text search", () => {
     // Deals, business records and the owner's own records are found by words only, so a query with an operator leaves
     // them out, with the reason.
     const wordsOnly = (source: string) =>
-      ["crm", "business", "people", "tags", "projects", "organizations", "memories", "posts"].includes(source)
+      ["crm", "business", "people", "tags", "projects", "organizations", "memories", "posts", "tasks"].includes(source)
     expect((meta.issues ?? []).filter(({ source }) => record !== null || !wordsOnly(source))).toEqual([])
     if (record === null) return
     const found = all.items.filter((item) => texts({ items: [item] }).includes(record.slice(0, 12)))

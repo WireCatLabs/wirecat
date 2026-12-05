@@ -51,8 +51,9 @@ reads a whole chat.
 found by the words of their title, company and contacts, by the notes, calls, emails and tasks a CRM CLI copied onto
 them (with its `activities` setting on), and by the text of the CRM files it downloaded; once the CRM CLI's
 `sync --embed` built their vectors, by the meaning of those activities too. The CRM's own custom fields are not
-searched. `--only crm` searches them alone. Tasks are not a kind `search all` lists: when open tasks hold the words in
-their title or description, its `next` names `wcat tasks list <words>`, which lists them. When wcat's
+searched. `--only crm` searches them alone. Your tasks are found by the words of their title, key and description,
+and payments, bank transactions and tasks by meaning too once `wcat sync` embedded them; `--only tasks` searches tasks
+alone. When open tasks hold the words, `next` also names `wcat tasks list <words>`, which lists them. When wcat's
 [`permissions`](configuration.md#permissions) deny `deals` or `leads`, `search all` leaves them out and says so.
 A question about who someone is or how things relate reads better from `wcat context person:<id>`,
 `wcat organizations context` or `wcat relationships list` first; search for the evidence after. Events come from every calendar
