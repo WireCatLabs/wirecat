@@ -4,6 +4,26 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.10.32 — 05.12.2026
+
+### Fixed
+
+- **`wcat sync` embeds meeting transcripts and people.** Meetings that `zm` imported and a phone recorder's
+  transcripts were found by words only until someone ran `zm meetings embeddings` for each account. Every sync now
+  splits and embeds the transcripts of every meeting account, reports `meetings_embedded {chunks, left}`, and the
+  `sync.embed-more` step names meetings while any are left. People get a chunk each with payments, transactions and
+  tasks ([archive](docs/archive.md)).
+- **cli-core 3.14.6.** Cancelled calendar events are found, with "Cancelled." in their text; one-to-one chats are
+  built for search by meaning after group chats; embedding a meeting batch no longer loses it on a timeout.
+- **The wcat skill no longer answers from a near miss.** An agent searched once, the right record was not in the
+  first hits, and it answered from a record on the same topic with another year, event or person. The skill now has
+  the agent check each hit against the question's person, event, date and "now", search again with names, other
+  words, a `date:[… TO …]` window or `--source` when the hits only nearly fit, and say "not found" with what it
+  searched rather than answer from a near record. When records disagree, the latest one that states the value wins,
+  and the answer names the older value. A long text is read on through the `--page 2` its answer names, opened alone
+  with `wcat show` so it keeps the whole page. The claim that the answer is nearly always in the first five hits is
+  gone.
+
 ## 3.10.31 — 05.12.2026
 
 ### Added
