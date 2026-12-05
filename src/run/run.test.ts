@@ -396,7 +396,7 @@ describe("wcat sync", () => {
     expect(process.exitCode).toBeUndefined()
     expect(streams.stdout.join("")).toContain("deferred notes by meaning to the next run: another process held")
     expect(streams.stdout.join("")).not.toContain("failed notes")
-    expect(autoNotice(env)).toBeUndefined()
+    expect(autoNotice(env)).toMatch(/failing since .* \(1 run\): notes: conflict \(store\.busy\)/)
 
     await expect(run("sync", "--only", "notes", "--json")).resolves.toContain('"reason_id":"store.busy"')
     expect(process.exitCode).toBe(1)
@@ -426,8 +426,35 @@ describe("wcat sync", () => {
     expect(out).not.toContain("command.crashed")
     const answer = JSON.parse(out)
     expect(answer.item.failed).toEqual([])
-    expect(answer.item.deferred).toEqual([expect.objectContaining({ source: "people", reason_id: "store.busy" })])
-    expect(answer.meta).toMatchObject({ complete: false, issues: [{ code: "conflict", source: "people" }] })
-    expect(autoNotice(env)).toBeUndefined()
+    expect(answer.item.deferred).toEqual([
+      expect.objectContaining({ source: "people", reason_id: "store.busy" }),
+      expect.objectContaining({ source: "memories follow sources", reason_id: "store.busy" }),
+    ])
+    expect(answer.meta).toMatchObject({ complete: false, issues: [{ code: "conflict", source: "people" }, {}] })
+    expect(autoNotice(env)).toMatch(/: people: conflict \(store\.busy\)/)
+  }, 30_000)
+
+  it("defers a timer run whose store is busy as it opens, and still fails it on a files failure", async () => {
+    updateConfig((config) => ({ ...config, auto: { enabled: true, every: "5m" } }), env)
+    withFiles({ failed: [unbound(join(dir, "vault"))] })
+    const holder = new DatabaseSync(String(env.MESSAGING_STORE))
+    const streams = captureStreams()
+    process.exitCode = undefined
+    holder.exec("BEGIN IMMEDIATE")
+    try {
+      await createProgram({ streams, env: { ...env, WCAT_AUTO: "1" } })
+        .exitOverride()
+        .parseAsync(["sync", "--json"], { from: "user" })
+    } finally {
+      holder.exec("ROLLBACK")
+      holder.close()
+    }
+
+    expect(process.exitCode).toBe(1)
+    process.exitCode = 0
+    const answer = answerOf(streams.stdout.join(""))
+    expect(answer.deferred).toEqual([expect.objectContaining({ source: "store", reason_id: "store.busy" })])
+    expect(answer.failed).toEqual([expect.objectContaining({ reason_id: "folder.unbound" })])
+    expect(autoNotice(env)).toMatch(/notes: configuration_error \(folder\.unbound\) \(and 1 more\)/)
   }, 30_000)
 })

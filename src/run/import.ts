@@ -381,11 +381,19 @@ export const syncCommand = (
           halt()
           markStoreDamaged(error, { store: storePath(env), command: "wcat sync", version: APP.version })
           const { error: failure } = await errorObject(error)
-          run.sourceCheckFailed = {
-            code: failure.code,
-            reasonId: failure.reason,
-            reason: failureReason(error, failure, debug),
-          }
+          if (env.WCAT_AUTO === "1" && failure.reason === "store.busy")
+            failed({
+              source: "memories follow sources",
+              code: failure.code,
+              reasonId: failure.reason,
+              reason: failure.message,
+            })
+          else
+            run.sourceCheckFailed = {
+              code: failure.code,
+              reasonId: failure.reason,
+              reason: failureReason(error, failure, debug),
+            }
         }
       } finally {
         await store.close()
@@ -397,8 +405,11 @@ export const syncCommand = (
       (error: unknown) => {
         if (env.WCAT_AUTO === "1" && isCliError(error) && error.details.reason === "sync.running")
           return `another wcat sync is running (process ${String(error.details.pid)})`
-        if (env.WCAT_AUTO === "1" && errorObject(error).error.reason === "store.busy")
-          return "another process held the store longer than a write waits; the next run tries again"
+        const { error: failure } = errorObject(error)
+        if (env.WCAT_AUTO === "1" && failure.reason === "store.busy") {
+          failed({ source: "store", code: failure.code, reasonId: failure.reason, reason: failure.message })
+          return undefined
+        }
         recordAutoRun(env, startedAt, crashReason(error))
         throw error
       },
@@ -409,7 +420,9 @@ export const syncCommand = (
       if (options.json) print(true, answer())
       return
     }
-    recordAutoRun(env, startedAt, failedReason(run.failed))
+    // A deferred step is recorded as the timer's failing run, so `wcat jobs status` and the notice on every command
+    // name a store that stays busy run after run, while the unit itself exits 0 and raises no OnFailure alert.
+    recordAutoRun(env, startedAt, failedReason([...run.failed, ...(run.deferred ?? [])]))
     print(options.json, answer(), text(run))
     if (run.failed.length > 0) setExitCode(program, 1)
   }
