@@ -60,6 +60,17 @@ it("tells the agent to check a hit against the question's details and search aga
   expect(streams.stdout.join("")).toMatch(/do not answer from a near\s+record/)
 })
 
+// On 6 questions the archive could not answer, agents said "not found" only twice; the rest answered from a record
+// on the topic about another occasion or another kind of event.
+it("tells the agent to say not found when no record states the asked fact, naming the closest one", async () => {
+  const text = readFileSync(skill, "utf8")
+  expect(text).toMatch(/Answer only from records stating the facts it rests on; a judgement \(free or not, a count\)/)
+  expect(text).toMatch(/say not found, what you searched, the closest record if any and how it differs/)
+  const streams = captureStreams()
+  await createProgram({ streams }).parseAsync(["skill", "show", "search"], { from: "user" })
+  expect(streams.stdout.join("")).toMatch(/name the closest\s+record, if any, by its reference and how it differs/)
+})
+
 // A long document read only to its first page left the value on page 2 unread.
 it("tells the agent to read a long text past its first page", () => {
   expect(readFileSync(skill, "utf8")).toMatch(/names its next page \(`--page 2`\): read on to the value/)
