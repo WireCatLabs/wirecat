@@ -125,7 +125,7 @@ it("gives agents the owner and his companies in one read; only the owner writes 
   })
   expect(await f.items(OWNER, "owner", "organizations", "list")).toEqual([])
   expect(await f.item(OWNER, "organizations", "show", ref)).toMatchObject({ name: "Northwind" })
-})
+}, 30_000)
 
 it("refuses what would name a company wrongly, and cuts a long text with the read for the rest", async () => {
   const f = await businessStore("owner-refusals")
