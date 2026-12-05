@@ -7,6 +7,7 @@ import {
   embedEvents,
   embedImportedMessages,
   embedMail as embedMailChunksOf,
+  embedMeetingTranscripts,
   embedMemories,
   type MessageStore,
   sharedModelsDirectory,
@@ -218,7 +219,16 @@ export const embedImportedMessageChunks = (
   options: { maxChunks?: number; embed?: boolean; env?: NodeJS.ProcessEnv } = {},
 ) => embedBounded(embedImportedMessages, store, options)
 
-/** Embeds payments, bank transactions and tasks, one chunk each, so search finds them by meaning as well as words. */
+/**
+ * Embeds the transcripts of every meeting account in the store (a Zoom import, a phone recorder) as zm's `meetings
+ * embeddings` does for one account, one batch at a time, so a sync leaves none found by words only.
+ */
+export const embedMeetingChunks = (
+  store: MessageStore,
+  options: { maxChunks?: number; embed?: boolean; env?: NodeJS.ProcessEnv } = {},
+) => embedBounded(embedMeetingTranscripts, store, options)
+
+/** Embeds payments, bank transactions, tasks and people, one chunk each, so search finds them by meaning as well. */
 export const embedBusinessChunks = (
   store: MessageStore,
   options: { maxChunks?: number; embed?: boolean; env?: NodeJS.ProcessEnv } = {},

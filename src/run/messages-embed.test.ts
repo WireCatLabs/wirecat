@@ -4,7 +4,8 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { DatabaseSync } from "node:sqlite"
 import { captureStreams } from "@wirecat/cli-base"
-import { placeEngines } from "@wirecat/cli-core/testing"
+import { type AccountKey, openStore } from "@wirecat/cli-core"
+import { placeEngines, sampleMeeting } from "@wirecat/cli-core/testing"
 import { beforeEach, expect, it } from "vitest"
 import { createProgram } from "../program.js"
 
@@ -201,4 +202,61 @@ it("embeds payments, bank transactions and tasks, one chunk each, until none lac
     tasks: { live: live.tasks, without: 0 },
   })
   expect((await run("sync", "--only", "mail", "--json")).item.records_embedded).toBeUndefined()
+})
+
+it("embeds the transcripts of every meeting account, a Zoom import and a phone recorder alike", async () => {
+  const store = await openStore({ env })
+  try {
+    const meetings: [AccountKey, string, string[]][] = [
+      [{ provider: "zoom", account: "zm-profile:zm" }, "z-1", LINES.slice(0, 4)],
+      [{ provider: "zoom", account: "zm-profile:zm" }, "z-2", LINES.slice(4)],
+      [{ provider: "phone", account: "recorder" }, "p-1", LINES.slice(2, 6)],
+    ]
+    for (const [key, externalId, lines] of meetings) {
+      const accountId = await store.accounts.saveAccount(key, { name: null })
+      const sample = sampleMeeting()
+      await store.meetings.saveMeeting({
+        meeting: { ...sample.meeting, accountId, externalId, title: `Harbour call ${externalId}` },
+        transcripts: [
+          {
+            ...sample.transcripts[0],
+            contentHash: externalId,
+            rows: lines.map((text, position) => ({
+              ...sample.transcripts[0].rows[0],
+              position,
+              speakerParticipantPosition: null,
+              text,
+            })),
+          },
+        ],
+        now: 3000,
+      })
+    }
+  } finally {
+    await store.close()
+  }
+  const transcripts = () => {
+    const db = new DatabaseSync(String(env.MESSAGING_STORE), { readOnly: true })
+    try {
+      return db
+        .prepare(
+          `SELECT count(*) AS live,
+            sum(NOT EXISTS (SELECT 1 FROM chunks k WHERE k.chunkable_type = 'meeting_transcript'
+              AND k.chunkable_id = t.id)) AS unsplit,
+            (SELECT count(*) FROM chunks k WHERE k.chunkable_type = 'meeting_transcript'
+              AND NOT EXISTS (SELECT 1 FROM embeddings e WHERE e.content_hash = k.content_hash)) AS bare
+          FROM meeting_transcripts t WHERE t.deleted_at IS NULL AND t.superseded_at IS NULL`,
+        )
+        .get()
+    } finally {
+      db.close()
+    }
+  }
+  expect(transcripts()).toEqual({ live: 3, unsplit: 3, bare: 0 })
+
+  const first = await run("sync", "--only", "mail", "--json")
+  expect(first.item.meetings_embedded).toMatchObject({ left: false })
+  expect(first.item.meetings_embedded.chunks).toBeGreaterThan(0)
+  expect(transcripts()).toEqual({ live: 3, unsplit: 0, bare: 0 })
+  expect((await run("sync", "--only", "mail", "--json")).item.meetings_embedded).toBeUndefined()
 })
