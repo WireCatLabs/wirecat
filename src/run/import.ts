@@ -32,6 +32,7 @@ import {
   embedMailChunks,
   embedMeetingChunks,
   embedMemoryChunks,
+  embedPostChunks,
   type NoteChunksEmbedded,
 } from "../search/embed.js"
 import { applyAuto, autoState, countDeferral, DEFERRALS_BEFORE_FAILING, recordAutoRun } from "./auto.js"
@@ -61,6 +62,8 @@ export interface ImportRun {
   recordsEmbedded?: Omit<NoteChunksEmbedded, "enrichment">
   /** Meeting transcripts of every meeting account embedded for search by meaning; absent when there was nothing. */
   meetingsEmbedded?: Omit<NoteChunksEmbedded, "enrichment">
+  /** Content posts' and pages' chunks embedded for search by meaning this run; absent when there was nothing. */
+  postsEmbedded?: Omit<NoteChunksEmbedded, "enrichment">
   /** What enrichment sent to the owner's chosen provider this run, notes and mail together; absent when it is off. */
   enrichment?: EnrichmentReport
   /** A source that failed; the others still ran. `reasonId` names the failure from a fixed list, `reason` says it. */
@@ -143,6 +146,12 @@ const text = (run: ImportRun): string =>
           `meetings by meaning: ${run.meetingsEmbedded.chunks} chunks embedded` +
             (run.meetingsEmbedded.left ? " — more next run" : ""),
         ]),
+    ...(run.postsEmbedded === undefined
+      ? []
+      : [
+          `posts by meaning: ${run.postsEmbedded.chunks} chunks embedded` +
+            (run.postsEmbedded.left ? " — more next run" : ""),
+        ]),
     ...(run.enrichment === undefined ? [] : [enrichmentLine(run.enrichment)]),
     ...(run.people === undefined || run.people.merged + run.people.proposed === 0
       ? []
@@ -191,6 +200,7 @@ const leftToEmbed = (run: ImportRun) =>
     run.messagesEmbedded?.left ? "imported messages" : undefined,
     run.recordsEmbedded?.left ? "payments, transactions, tasks and people" : undefined,
     run.meetingsEmbedded?.left ? "meetings" : undefined,
+    run.postsEmbedded?.left ? "posts" : undefined,
   ].filter((what) => what !== undefined)
 
 /** The text's pointers, as steps: an answer read as JSON has no text. */
@@ -286,8 +296,8 @@ export const syncCommand = (
   annotate(program.command("sync"), { effects: FETCH, partial: true })
     .summary("embed stored mail for search by meaning, match people, and sync notes through files")
     .description(
-      "embed the mail, memories, calendar events, imported messages, payments, transactions, tasks, people and " +
-        "meeting transcripts already " +
+      "embed the mail, memories, calendar events, imported messages, payments, transactions, tasks, people, " +
+        "meeting transcripts and posts already " +
         "stored for search by meaning, match people across sources (wcat people scan), and " +
         "run files sync when the files CLI is installed, which brings notes folders up to date; the mail CLI syncs " +
         "the mail itself (mail <profile> sync)",
@@ -426,6 +436,10 @@ export const syncCommand = (
           const embedded = await embedMeetingChunks(store, { embed: options.embed, env })
           if (embedded.chunks > 0 || (embedded.left && embedded.notEmbedded === undefined))
             run.meetingsEmbedded = embedded
+        })
+        await attempt("posts by meaning", async () => {
+          const embedded = await embedPostChunks(store, { embed: options.embed, env })
+          if (embedded.chunks > 0 || (embedded.left && embedded.notEmbedded === undefined)) run.postsEmbedded = embedded
         })
         if (synced.has("people"))
           await attempt("people", async () => {
