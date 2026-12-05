@@ -4,6 +4,23 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.10.31 — 05.12.2026
+
+### Added
+
+- **Payments, bank transactions and tasks are found by meaning.** Every `wcat sync` embeds each of them as one chunk
+  of its own fields, reports `records_embedded {chunks, left}`, and `search all` finds them by meaning as well as by
+  words ([archive](docs/archive.md)).
+
+### Fixed
+
+- **`wcat sync` embeds messages imported through wcat.** A WhatsApp chat or SMS brought in with `wcat records import`
+  was never split into chunks, so it had no vectors and was found by words only. Every sync now embeds them after
+  the calendar events, reports `messages_embedded {chunks, left}`, and the `sync.embed-more` step names imported
+  messages while any are left ([archive](docs/archive.md)).
+- **cli-core 3.14.5.** A list query reads `field>=A field<B` as one date range, and the rest of cli-core 3.14.3 to
+  3.14.5.
+
 ## 3.10.30 — 05.12.2026
 
 ### Fixed
