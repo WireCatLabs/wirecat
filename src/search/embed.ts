@@ -3,6 +3,7 @@ import { join } from "node:path"
 import { isCliError, type KeyringStore } from "@wirecat/cli-base"
 import {
   chosenTextModel,
+  type Deadline,
   embedBusinessRecords,
   embedContent,
   embedEvents,
@@ -12,26 +13,36 @@ import {
   embedMemories,
   type MessageStore,
   sharedModelsDirectory,
-  textModels,
 } from "@wirecat/cli-core"
 import { APP } from "../app.js"
 
-/** About three chunks a second with e5-small on this laptop (2026-10-06): a run stays near three minutes, under a five-minute timer, and the next resumes. */
-export const EMBED_PER_RUN = 600
+/**
+ * A sync without --timeout embeds until its backlog is empty or this much time has passed since it started. A chunk
+ * cap per step held EmbeddingGemma to 97 chunks a sync, so 1,500 meeting chunks took fifteen syncs. EmbeddingGemma
+ * does about 5 chunks a second, so the budget, less cli-core's 15% margin (about 8.5 minutes), embeds some 2,500
+ * chunks. Every batch is saved, and the timer counts its interval from the end of a run, so a long run delays the
+ * next one and never overlaps it.
+ */
+export const EMBED_BUDGET_MS = 10 * 60_000
 
-/** The model EMBED_PER_RUN was measured with; no longer the default, so it is named here. */
-const MEASURED_WITH = "e5-small"
+/** The time the embedding steps of one sync share: --timeout's when given, otherwise EMBED_BUDGET_MS from the start. */
+export const embedDeadline = (startedAt: number, timeoutMs: number | undefined): Deadline =>
+  timeoutMs === undefined
+    ? { endsAt: startedAt + EMBED_BUDGET_MS, ms: EMBED_BUDGET_MS }
+    : { endsAt: startedAt + timeoutMs, ms: timeoutMs, explicit: true }
 
-/** A model of unknown speed is taken to be as slow as EmbeddingGemma, so a timer run still ends in time. */
-const SLOWEST_KNOWN = 2
-
-/** The run's bound for the chosen model: a slower model embeds fewer chunks in the same three minutes. */
-export const embedPerRun = (env: NodeJS.ProcessEnv = process.env): number => {
-  const models = textModels(env)
-  const speed = (id: string) => models.find((model) => model.id === id)?.chunksPerSecond ?? SLOWEST_KNOWN
-  const ratio = speed(chosenTextModel(env).id) / speed(MEASURED_WITH)
-  return Math.max(8, Math.min(EMBED_PER_RUN, Math.round(EMBED_PER_RUN * ratio)))
+export interface EmbedOptions {
+  embed?: boolean
+  env?: NodeJS.ProcessEnv
+  /** When the step stops between batches; without it the step embeds until nothing is left. */
+  deadline?: Deadline
+  signal?: AbortSignal
 }
+
+const bounds = ({ deadline, signal }: EmbedOptions) => ({
+  ...(deadline === undefined ? {} : { deadline }),
+  ...(signal === undefined ? {} : { signal }),
+})
 
 /** The model the error names, and the exact command that downloads it. */
 const missingModel = (error: unknown, env: NodeJS.ProcessEnv | undefined): string => {
@@ -145,21 +156,20 @@ export const combinedEnrichment = (...parts: (EnrichmentReport | undefined)[]): 
   }
 }
 
-/** Embeds mail's chunks that have no vector yet, bounded so a timer run stays short; a missing model is reported, never downloaded. */
+/**
+ * Embeds mail's chunks that have no vector yet, until the deadline; a missing model is reported, never downloaded.
+ * Enrichment, which costs money, keeps its own per-run cap in cli-core.
+ */
 export const embedMailChunks = async (
   store: MessageStore,
-  {
-    embed = true,
-    env,
-    maxChunks = embedPerRun(env),
-    keyring,
-  }: { maxChunks?: number; embed?: boolean; env?: NodeJS.ProcessEnv; keyring?: KeyringStore } = {},
+  options: EmbedOptions & { keyring?: KeyringStore } = {},
 ): Promise<NoteChunksEmbedded> => {
+  const { embed = true, env, keyring } = options
   if (!embed) return { chunks: 0, left: true, notEmbedded: "embedding is off" }
   try {
     // wcat's identity lets enrichment read the key wcat's keyring entry holds.
     const done = await embedMailChunksOf(store, {
-      maxChunks,
+      ...bounds(options),
       command: APP.command,
       app: APP,
       ...(env === undefined ? {} : { env }),
@@ -184,11 +194,16 @@ type Embedder = typeof embedMemories
 const embedBounded = async (
   embedder: Embedder,
   store: MessageStore,
-  { embed = true, env, maxChunks = embedPerRun(env) }: { maxChunks?: number; embed?: boolean; env?: NodeJS.ProcessEnv },
+  options: EmbedOptions,
 ): Promise<Omit<NoteChunksEmbedded, "enrichment">> => {
+  const { embed = true, env } = options
   if (!embed) return { chunks: 0, left: true, notEmbedded: "embedding is off" }
   try {
-    const done = await embedder(store, { maxChunks, command: APP.command, ...(env === undefined ? {} : { env }) })
+    const done = await embedder(store, {
+      ...bounds(options),
+      command: APP.command,
+      ...(env === undefined ? {} : { env }),
+    })
     return { chunks: done.embedded, left: done.left }
   } catch (error) {
     if (!isMissingModel(error)) throw error
@@ -196,51 +211,39 @@ const embedBounded = async (
   }
 }
 
-/** Embeds memories' pieces that have no vector yet, as mail's are: bounded, a missing model reported, never downloaded. */
-export const embedMemoryChunks = (
-  store: MessageStore,
-  options: { maxChunks?: number; embed?: boolean; env?: NodeJS.ProcessEnv } = {},
-) => embedBounded(embedMemories, store, options)
+/** Embeds memories' pieces that have no vector yet, as mail's are: until the deadline, a missing model reported, never downloaded. */
+export const embedMemoryChunks = (store: MessageStore, options: EmbedOptions = {}) =>
+  embedBounded(embedMemories, store, options)
 
 /**
  * Embeds calendar events' pieces as memories' are. Events imported through wcat (an .ics file, a call log) have no
  * calendar CLI to embed them, so without this they stay found by words only.
  */
-export const embedEventChunks = (
-  store: MessageStore,
-  options: { maxChunks?: number; embed?: boolean; env?: NodeJS.ProcessEnv } = {},
-) => embedBounded(embedEvents, store, options)
+export const embedEventChunks = (store: MessageStore, options: EmbedOptions = {}) =>
+  embedBounded(embedEvents, store, options)
 
 /**
  * Embeds messages imported through wcat (a WhatsApp chat, SMS) as a messenger CLI embeds its own: no messenger CLI
  * syncs their accounts, so without this they stay found by words only.
  */
-export const embedImportedMessageChunks = (
-  store: MessageStore,
-  options: { maxChunks?: number; embed?: boolean; env?: NodeJS.ProcessEnv } = {},
-) => embedBounded(embedImportedMessages, store, options)
+export const embedImportedMessageChunks = (store: MessageStore, options: EmbedOptions = {}) =>
+  embedBounded(embedImportedMessages, store, options)
 
 /**
  * Embeds the transcripts of every meeting account in the store (a Zoom import, say) as zm's `meetings embeddings`
  * does for one account, one batch at a time, so a sync leaves none found by words only. A phone recorder's calls are
  * stored as documents and embedded with the notes.
  */
-export const embedMeetingChunks = (
-  store: MessageStore,
-  options: { maxChunks?: number; embed?: boolean; env?: NodeJS.ProcessEnv } = {},
-) => embedBounded(embedMeetingTranscripts, store, options)
+export const embedMeetingChunks = (store: MessageStore, options: EmbedOptions = {}) =>
+  embedBounded(embedMeetingTranscripts, store, options)
 
 /** Embeds payments, bank transactions, tasks and people, one chunk each, so search finds them by meaning as well. */
-export const embedBusinessChunks = (
-  store: MessageStore,
-  options: { maxChunks?: number; embed?: boolean; env?: NodeJS.ProcessEnv } = {},
-) => embedBounded(embedBusinessRecords, store, options)
+export const embedBusinessChunks = (store: MessageStore, options: EmbedOptions = {}) =>
+  embedBounded(embedBusinessRecords, store, options)
 
 /**
  * Embeds the posts and pages content CLIs keep (WordPress, LinkedIn) as events are embedded. A channel that publishes
  * on create has no sync of its own, and no content CLI embeds, so without this posts are found by words only.
  */
-export const embedPostChunks = (
-  store: MessageStore,
-  options: { maxChunks?: number; embed?: boolean; env?: NodeJS.ProcessEnv } = {},
-) => embedBounded(embedContent, store, options)
+export const embedPostChunks = (store: MessageStore, options: EmbedOptions = {}) =>
+  embedBounded(embedContent, store, options)

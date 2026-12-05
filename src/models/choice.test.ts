@@ -8,7 +8,7 @@ import { placeEngines } from "@wirecat/cli-core/testing"
 import { afterEach, describe, expect, it } from "vitest"
 import { storeMail } from "../../test/mail-store.js"
 import { createProgram } from "../program.js"
-import { EMBED_PER_RUN, embedMailChunks, embedPerRun } from "../search/embed.js"
+import { embedMailChunks } from "../search/embed.js"
 
 const MEANING_ENGINES = ["@wirecat/cli-core-onnx", "@huggingface/tokenizers"] as const
 const fixture = join(import.meta.dirname, "../../test/fixtures/tiny-model")
@@ -107,8 +107,12 @@ describe("the search model wcat uses", () => {
     })
   })
 
-  it("embeds fewer chunks a run with a slower model, so a timer run still ends in time", async () => {
-    expect(embedPerRun((await machine("e5-small")).env)).toBe(EMBED_PER_RUN)
-    expect(embedPerRun((await machine()).env)).toBeLessThan(EMBED_PER_RUN / 5)
+  it("stops at the sync's deadline and says chunks are left for the next sync", async () => {
+    const { env, store } = await machine("tiny-a")
+    await oneEmail(store, "fish fish fish")
+
+    const spent = { endsAt: Date.now(), ms: 60_000 }
+    expect(await embedMailChunks(store, { env, deadline: spent })).toEqual({ chunks: 0, left: true })
+    expect(await embedMailChunks(store, { env })).toEqual({ chunks: 1, left: false })
   })
 })

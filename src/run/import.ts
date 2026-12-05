@@ -25,8 +25,10 @@ import { decisionPolicy, loadConfig } from "../config.js"
 import { errorObject } from "../failure.js"
 import {
   combinedEnrichment,
+  EMBED_BUDGET_MS,
   type EnrichmentReport,
   embedBusinessChunks,
+  embedDeadline,
   embedEventChunks,
   embedImportedMessageChunks,
   embedMailChunks,
@@ -182,7 +184,7 @@ const SOURCE_REVIEW: StepDefinition = {
   why: "{count} memories whose sources changed wait for review",
 }
 
-/** Each run embeds a bounded number of chunks, so a store larger than that needs runs until nothing is left. */
+/** A run embeds until its time budget is spent, so a store larger than one run's worth needs more runs. */
 const EMBED_MORE: StepDefinition = {
   id: "sync.embed-more",
   kind: "command",
@@ -310,7 +312,7 @@ export const syncCommand = (
     .option("--no-embed", "skip embedding notes and mail for search by meaning this run")
     .option(
       "--timeout <duration>",
-      "stop after this long, e.g. 10m; progress so far is kept (default: no limit)",
+      `stop after this long, e.g. 10m; progress so far is kept (default: no limit, and embedding for search by meaning stops after ${EMBED_BUDGET_MS / 60_000}m)`,
       (raw) => parseDuration(raw, "--timeout"),
     )
     .option("--json", "print JSON; --json=id,title keeps only those fields")
@@ -386,6 +388,8 @@ export const syncCommand = (
           reason: "notes are synced by the files CLI, which is not installed: npm install -g @wirecat/files-cli",
         })
     }
+    // One time budget for every step: a step stops between batches, each batch is saved, and the next sync goes on.
+    const embedding = { embed: options.embed, env, deadline: embedDeadline(startedAt, options.timeout), signal: stop }
     const work = withImportLock(env, async () => {
       const store = await openStore({ env, ...STORE_CLIENT, decisions: decisionPolicy(env) })
       const enriched: (EnrichmentReport | undefined)[] = [filesEnrichment]
@@ -405,8 +409,7 @@ export const syncCommand = (
         if (synced.has("mail"))
           await attempt("mail by meaning", async () => {
             const { enrichment, ...embedded } = await embedMailChunks(store, {
-              embed: options.embed,
-              env,
+              ...embedding,
               ...(keyring ? { keyring } : {}),
             })
             run.mailEmbedded = embedded
@@ -414,35 +417,35 @@ export const syncCommand = (
           })
         // Memories are the store's own, so every sync embeds them; a missing model is mail's line already.
         await attempt("memories by meaning", async () => {
-          const embedded = await embedMemoryChunks(store, { embed: options.embed, env })
+          const embedded = await embedMemoryChunks(store, embedding)
           if (embedded.chunks > 0 || (embedded.left && embedded.notEmbedded === undefined))
             run.memoriesEmbedded = embedded
         })
         // Events imported through wcat (records import of an .ics file or a call log) have no other embedder.
         await attempt("events by meaning", async () => {
-          const embedded = await embedEventChunks(store, { embed: options.embed, env })
+          const embedded = await embedEventChunks(store, embedding)
           if (embedded.chunks > 0 || (embedded.left && embedded.notEmbedded === undefined))
             run.eventsEmbedded = embedded
         })
         // Messages imported through wcat (records import of a WhatsApp chat or SMS) have no messenger CLI to embed them.
         await attempt("imported messages by meaning", async () => {
-          const embedded = await embedImportedMessageChunks(store, { embed: options.embed, env })
+          const embedded = await embedImportedMessageChunks(store, embedding)
           if (embedded.chunks > 0 || (embedded.left && embedded.notEmbedded === undefined))
             run.messagesEmbedded = embedded
         })
         await attempt("payments, transactions, tasks and people by meaning", async () => {
-          const embedded = await embedBusinessChunks(store, { embed: options.embed, env })
+          const embedded = await embedBusinessChunks(store, embedding)
           if (embedded.chunks > 0 || (embedded.left && embedded.notEmbedded === undefined))
             run.recordsEmbedded = embedded
         })
         // zm imports meetings without embedding them; only its own command embedded them, one account at a time.
         await attempt("meetings by meaning", async () => {
-          const embedded = await embedMeetingChunks(store, { embed: options.embed, env })
+          const embedded = await embedMeetingChunks(store, embedding)
           if (embedded.chunks > 0 || (embedded.left && embedded.notEmbedded === undefined))
             run.meetingsEmbedded = embedded
         })
         await attempt("posts by meaning", async () => {
-          const embedded = await embedPostChunks(store, { embed: options.embed, env })
+          const embedded = await embedPostChunks(store, embedding)
           if (embedded.chunks > 0 || (embedded.left && embedded.notEmbedded === undefined)) run.postsEmbedded = embedded
         })
         if (synced.has("people"))
