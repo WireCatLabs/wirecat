@@ -30,7 +30,7 @@ import {
   embedMemoryChunks,
   type NoteChunksEmbedded,
 } from "../search/embed.js"
-import { applyAuto, autoState, recordAutoRun } from "./auto.js"
+import { applyAuto, autoState, countDeferral, DEFERRALS_BEFORE_FAILING, recordAutoRun } from "./auto.js"
 import { type FilesSync, filesSync, type NotesImport } from "./files.js"
 import { withImportLock } from "./lock.js"
 
@@ -420,9 +420,11 @@ export const syncCommand = (
       if (options.json) print(true, answer())
       return
     }
-    // A deferred step is recorded as the timer's failing run, so `wcat jobs status` and the notice on every command
-    // name a store that stays busy run after run, while the unit itself exits 0 and raises no OnFailure alert.
-    recordAutoRun(env, startedAt, failedReason([...run.failed, ...(run.deferred ?? [])]))
+    // Deferrals stay out of the timer's record until they go on for half an hour: then `wcat jobs status` and the
+    // notice after each command name the store that stays busy, while the unit still exits 0 and raises no alert.
+    const deferrals = countDeferral(env, (run.deferred?.length ?? 0) > 0)
+    const unfinished = deferrals >= DEFERRALS_BEFORE_FAILING ? [...run.failed, ...(run.deferred ?? [])] : run.failed
+    recordAutoRun(env, startedAt, failedReason(unfinished))
     print(options.json, answer(), text(run))
     if (run.failed.length > 0) setExitCode(program, 1)
   }

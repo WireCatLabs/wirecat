@@ -396,8 +396,22 @@ describe("wcat sync", () => {
     expect(process.exitCode).toBeUndefined()
     expect(streams.stdout.join("")).toContain("deferred notes by meaning to the next run: another process held")
     expect(streams.stdout.join("")).not.toContain("failed notes")
-    expect(autoNotice(env)).toMatch(/failing since .* \(1 run\): notes: conflict \(store\.busy\)/)
+    expect(autoNotice(env)).toBeUndefined()
 
+    const timerSync = () =>
+      createProgram({ streams: captureStreams(), env: { ...env, WCAT_AUTO: "1" } })
+        .exitOverride()
+        .parseAsync(["sync", "--only", "notes"], { from: "user" })
+    for (let run = 2; run < 6; run++) await timerSync()
+    expect(autoNotice(env)).toBeUndefined()
+    await timerSync()
+    expect(process.exitCode).toBeUndefined()
+    expect(autoNotice(env)).toMatch(/failing since .* \(1 run\): notes: conflict \(store\.busy\)/)
+    withFiles({})
+    await timerSync()
+    expect(autoNotice(env)).toBeUndefined()
+
+    withFiles({ failed: [busy] })
     await expect(run("sync", "--only", "notes", "--json")).resolves.toContain('"reason_id":"store.busy"')
     expect(process.exitCode).toBe(1)
     process.exitCode = 0
@@ -431,7 +445,7 @@ describe("wcat sync", () => {
       expect.objectContaining({ source: "memories follow sources", reason_id: "store.busy" }),
     ])
     expect(answer.meta).toMatchObject({ complete: false, issues: [{ code: "conflict", source: "people" }, {}] })
-    expect(autoNotice(env)).toMatch(/: people: conflict \(store\.busy\)/)
+    expect(autoNotice(env)).toBeUndefined()
   }, 30_000)
 
   it("defers a timer run whose store is busy as it opens, and still fails it on a files failure", async () => {
@@ -455,6 +469,6 @@ describe("wcat sync", () => {
     const answer = answerOf(streams.stdout.join(""))
     expect(answer.deferred).toEqual([expect.objectContaining({ source: "store", reason_id: "store.busy" })])
     expect(answer.failed).toEqual([expect.objectContaining({ reason_id: "folder.unbound" })])
-    expect(autoNotice(env)).toMatch(/notes: configuration_error \(folder\.unbound\) \(and 1 more\)/)
+    expect(autoNotice(env)).toMatch(/: notes: configuration_error \(folder\.unbound\) — /)
   }, 30_000)
 })
