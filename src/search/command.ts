@@ -47,7 +47,25 @@ const groupMessengers = async (store: MessageStore, env: NodeJS.ProcessEnv, text
   return messages
 }
 
-const ONLY: readonly string[] = RESOURCES_SEARCHED
+// wcat's reviewed choices, not cli-core's list: a resource cli-core adds would change the help under the reviewed
+// override (contract-overrides/search.ts) and stop wcat's start. A bump that adds one adds it here and there.
+const ONLY: readonly string[] = [
+  "messages",
+  "mail",
+  "notes",
+  "events",
+  "crm",
+  "business",
+  "meetings",
+  "tracker",
+  "people",
+  "tags",
+  "projects",
+  "organizations",
+  "memories",
+  "posts",
+  "tasks",
+] satisfies readonly SearchedResource[]
 
 const onlyOf = (value: string): SearchedResource[] => {
   const selected = value.split(",").map((part) => part.trim())
