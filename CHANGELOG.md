@@ -15,6 +15,11 @@ release may change the API.
   next run tries again. After 6 such runs in a row, `wcat jobs status` and the notice after each command name it as
   failing until a timer run passes. A sync started by hand still fails, with `store.busy`
   ([installation](docs/installation.md)).
+- **`wcat sync` embeds calendar events for search by meaning.** Events imported with `wcat records import` (an `.ics`
+  file or a call log) were split into chunks but never got vectors, so `wcat search` found them by words only. The
+  sync also said nothing was left while they had none. Each sync now embeds them as it embeds mail and memories,
+  reports them under `events_embedded`, and reports `left` until every event chunk has a vector
+  ([archive](docs/archive.md)).
 
 ## 3.10.29 — 05.12.2026
 
