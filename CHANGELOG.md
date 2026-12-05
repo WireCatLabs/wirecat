@@ -4,6 +4,29 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.10.33 — 05.12.2026
+
+### Added
+
+- **`wcat sync` embeds posts for search by meaning.** The posts and pages a content CLI keeps in the store (WordPress,
+  LinkedIn) get their vectors in every sync, a bounded batch a run, as memories and calendar events do, and the
+  answer says `posts by meaning: N chunks embedded`. `posts search` in those CLIs and `wcat search all` then find a
+  post by what it means, not only by its words. See [the archive guide](docs/archive.md).
+
+### Fixed
+
+- **A timer run of a wcat build in a checkout or worktree leaves the systemd timer as it is.** A `wcat sync` with
+  `WCAT_AUTO=1` from such a build rewrote `wcat-import.service` to start that build and enabled the timer again, and
+  with a config that had the timer off it removed the timer. Now a timer run changes the timer only from the wcat the unit
+  already starts or from a global install of npm, pnpm or Bun. That is the check any wcat command makes before it
+  moves the timer to a new install. Any other build says on stderr that it left the timer as it is.
+- **Search by meaning starts about a second sooner with embeddinggemma.** cli-core 3.14.8 loads the model's
+  tokenizer from a cache written on first use (`tokenizer.cache.v8` beside the model) instead of rebuilding it from
+  its 20 MB `tokenizer.json` on every call. On a benchmark store, `wcat search all` went from about 4.3 s to 3.45 s.
+- **The archive page says where a phone recorder's calls get their vectors.** They are stored as documents and
+  embedded with the notes; the meetings step covers meeting accounts such as the ones `zm` imports
+  ([archive](docs/archive.md)).
+
 ## 3.10.32 — 05.12.2026
 
 ### Fixed
