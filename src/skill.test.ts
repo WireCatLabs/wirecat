@@ -46,6 +46,25 @@ it("tells the agent to search again for the part of a question the lines leave u
   )
 })
 
+// The most common miss in a memory benchmark: one search, the right record not on top, and a confident answer from a
+// record on the same topic with another year, event or person; an older value chosen over the latest was next.
+it("tells the agent to check a hit against the question's details and search again on a near miss", async () => {
+  const text = readFileSync(skill, "utf8")
+  expect(text).toMatch(/near miss, not the answer/)
+  expect(text).toMatch(/or only nearly fit/)
+  expect(text).toMatch(/never answer from a near record/)
+  expect(text).toMatch(/the latest record stating it wins/)
+  expect(text).not.toMatch(/nearly always in the first five/)
+  const streams = captureStreams()
+  await createProgram({ streams }).parseAsync(["skill", "show", "search"], { from: "user" })
+  expect(streams.stdout.join("")).toMatch(/do not answer from a near\s+record/)
+})
+
+// A long document read only to its first page left the value on page 2 unread.
+it("tells the agent to read a long text past its first page", () => {
+  expect(readFileSync(skill, "utf8")).toMatch(/names its next page \(`--page 2`\): read on to the value/)
+})
+
 // WC-GUIDE-3 and WC-GUIDE-6; Claude Code also saves a Bash output past about 16 KB to a file a scheduled agent may not read.
 it("keeps each scheduled skill within the size caps, its parts one wcat call each", async () => {
   for (const name of ["mail-triage", "morning-digest", "task-triage"]) {
