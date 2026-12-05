@@ -7023,7 +7023,7 @@ wcat sync [options]
 |---|---|
 | `--only <resources>` | notes,mail,people, separated by commas; notes runs files sync, mail embeds stored mail only, people links who is who. |
 | `--no-embed` | skip embedding notes and mail for search by meaning this run. |
-| `--timeout <duration>` | stop after this long, e.g. 10m; progress so far is kept (default: no limit). |
+| `--timeout <duration>` | stop after this long, e.g. 10m; progress so far is kept (default: no limit, and embedding for search by meaning stops after 10m). |
 | `--json` | print JSON; --json=id,title keeps only those fields. |
 
 **Example:** `wcat sync`, `wcat sync --only mail`, `wcat sync --only people --no-embed`

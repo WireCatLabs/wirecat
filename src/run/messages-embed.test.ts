@@ -20,7 +20,7 @@ const pinned = (name: string) => {
   }
 }
 
-// The slowest speed a model may declare, so one sync embeds only the floor of 8 chunks and the next goes on.
+// The slowest speed a model may declare: a per-run chunk cap scaled by speed held such a model to 8 chunks a sync.
 const tiny = {
   id: "tiny",
   title: "the tiny fixture",
@@ -99,7 +99,7 @@ beforeEach(() => {
   placeEngines(env, ["@wirecat/cli-core-onnx", "@huggingface/tokenizers"])
 })
 
-it("embeds messages imported through wcat, and reports them left until every message has a vector", async () => {
+it("embeds messages imported through wcat, reports them left when the time budget stops it, and the next sync finishes", async () => {
   const file = join(dir, "WhatsApp Chat with Marco Silva.txt")
   writeFileSync(file, chat)
   const sms = join(dir, "sms.json")
@@ -135,9 +135,10 @@ it("embeds messages imported through wcat, and reports them left until every mes
   expect((await run("records", "import", sms, "--account", "phone:pixel", "--json")).item).toMatchObject({ errors: [] })
   expect(counts()).toEqual({ messages: LINES.length + 2, without: LINES.length + 2, bare: 0 })
 
-  const first = await run("sync", "--only", "mail", "--json")
-  expect(first.item.messages_embedded).toEqual({ chunks: 8, left: true })
-  expect(counts()).toEqual({ messages: LINES.length + 2, without: 2, bare: 0 })
+  // A 5 s timeout is all margin, so every step stops before its first batch.
+  const first = await run("sync", "--only", "mail", "--timeout", "5s", "--json")
+  expect(first.item.messages_embedded).toEqual({ chunks: 0, left: true })
+  expect(counts()).toEqual({ messages: LINES.length + 2, without: LINES.length + 2, bare: 0 })
   expect(first.next).toEqual(
     expect.arrayContaining([
       expect.objectContaining({ step: "sync.embed-more", why: expect.stringContaining("imported messages") }),
@@ -145,7 +146,7 @@ it("embeds messages imported through wcat, and reports them left until every mes
   )
 
   const second = await run("sync", "--only", "mail", "--json")
-  expect(second.item.messages_embedded).toEqual({ chunks: 2, left: false })
+  expect(second.item.messages_embedded).toEqual({ chunks: LINES.length + 2, left: false })
   expect(counts()).toEqual({ messages: LINES.length + 2, without: 0, bare: 0 })
 
   const third = await run("sync", "--only", "mail", "--json")

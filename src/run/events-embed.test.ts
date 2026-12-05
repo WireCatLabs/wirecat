@@ -19,7 +19,7 @@ const pinned = (name: string) => {
   }
 }
 
-// The slowest speed a model may declare, so one sync embeds only the floor of 8 chunks and the next goes on.
+// The slowest speed a model may declare: a per-run chunk cap scaled by speed held such a model to 8 chunks a sync.
 const tiny = {
   id: "tiny",
   title: "the tiny fixture",
@@ -113,28 +113,20 @@ beforeEach(() => {
   placeEngines(env, ["@wirecat/cli-core-onnx", "@huggingface/tokenizers"])
 })
 
-it("embeds events imported through wcat, and reports them left until every event chunk has a vector", async () => {
+it("embeds every event imported through wcat in one sync, more than the old cap of 8", async () => {
   const file = join(dir, "harbour.ics")
   writeFileSync(file, ics)
   const imported = await run("records", "import", file, "--account", "import:calendar-harbour", "--json")
   expect(imported.item).toMatchObject({ created: TOPICS.length, errors: [] })
   const before = eventChunks()
-  expect(before.chunks).toBeGreaterThanOrEqual(TOPICS.length)
+  expect(before.chunks).toBeGreaterThan(8)
   expect(before.without).toBe(before.chunks)
 
   const first = await run("sync", "--only", "mail", "--json")
-  expect(first.item.events_embedded).toEqual({ chunks: 8, left: true })
-  expect(eventChunks().without).toBe(before.chunks - 8)
-  expect(first.next).toEqual(
-    expect.arrayContaining([
-      expect.objectContaining({ step: "sync.embed-more", why: expect.stringContaining("calendar events") }),
-    ]),
-  )
+  expect(first.item.events_embedded).toEqual({ chunks: before.chunks, left: false })
+  expect(eventChunks().without).toBe(0)
+  expect(first.next ?? []).not.toEqual(expect.arrayContaining([expect.objectContaining({ step: "sync.embed-more" })]))
 
   const second = await run("sync", "--only", "mail", "--json")
-  expect(second.item.events_embedded).toEqual({ chunks: before.chunks - 8, left: false })
-  expect(eventChunks().without).toBe(0)
-
-  const third = await run("sync", "--only", "mail", "--json")
-  expect(third.item.events_embedded).toBeUndefined()
+  expect(second.item.events_embedded).toBeUndefined()
 })
