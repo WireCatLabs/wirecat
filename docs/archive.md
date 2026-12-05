@@ -13,7 +13,8 @@ wcat sync
 
 This imports every note folder you added and prepares stored mail, memories and calendar events for search by
 meaning. Events and messages you imported with `wcat records import` (an `.ics` file, a call log, a WhatsApp chat,
-SMS) get their vectors here, and so do payments, bank transactions and tasks. It
+SMS) get their vectors here, and so do payments, bank transactions, tasks, people and the transcripts of every
+meeting account (meetings `zm` imported, a phone recorder's calls). It
 reports what it found for each folder:
 
 ```text
