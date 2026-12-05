@@ -435,7 +435,7 @@ export const syncCommand = (
           if (embedded.chunks > 0 || (embedded.left && embedded.notEmbedded === undefined))
             run.recordsEmbedded = embedded
         })
-        // zm imports meetings without embedding them, and a phone recorder's transcripts have no CLI of their own.
+        // zm imports meetings without embedding them; only its own command embedded them, one account at a time.
         await attempt("meetings by meaning", async () => {
           const embedded = await embedMeetingChunks(store, { embed: options.embed, env })
           if (embedded.chunks > 0 || (embedded.left && embedded.notEmbedded === undefined))
