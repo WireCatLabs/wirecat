@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { delimiter, dirname, join } from "node:path"
+import { DatabaseSync } from "node:sqlite"
 import { captureStreams } from "@wirecat/cli-base"
 import { beforeEach, describe, expect, it } from "vitest"
 import { answerOf } from "../../test/answer.js"
@@ -375,4 +376,58 @@ describe("wcat sync", () => {
     expect(streams.stderr.join("")).toBe(`wcat sync skipped: another wcat sync is running (process ${process.ppid})`)
     expect(answerOf(streams.stdout.join(""))).toMatchObject({ skipped: expect.stringContaining("running") })
   })
+
+  it("defers the notes step a timer run's files sync found busy, while a sync by hand still fails on it", async () => {
+    updateConfig((config) => ({ ...config, auto: { enabled: true, every: "5m" } }), env)
+    const busy = {
+      source: "notes by meaning",
+      code: "conflict",
+      reason_id: "store.busy",
+      reason: "another process held the store for longer than this command waits; run it again",
+    }
+    withFiles({ failed: [busy] })
+    process.exitCode = undefined
+    const streams = captureStreams()
+
+    await createProgram({ streams, env: { ...env, WCAT_AUTO: "1" } })
+      .exitOverride()
+      .parseAsync(["sync", "--only", "notes"], { from: "user" })
+
+    expect(process.exitCode).toBeUndefined()
+    expect(streams.stdout.join("")).toContain("deferred notes by meaning to the next run: another process held")
+    expect(streams.stdout.join("")).not.toContain("failed notes")
+    expect(autoNotice(env)).toBeUndefined()
+
+    await expect(run("sync", "--only", "notes", "--json")).resolves.toContain('"reason_id":"store.busy"')
+    expect(process.exitCode).toBe(1)
+    process.exitCode = 0
+  })
+
+  // A real lock held past the store's 5 s busy_timeout, as a long tracker sync of another tool holds it: the wait is
+  // the store's own and has no seam in the pinned cli-core.
+  it("defers a timer run's step while another process holds the store past its wait, and exits 0", async () => {
+    updateConfig((config) => ({ ...config, auto: { enabled: true, every: "5m" } }), env)
+    await run("sync", "--only", "people")
+    process.exitCode = undefined
+    const holder = new DatabaseSync(String(env.MESSAGING_STORE))
+    const streams = captureStreams()
+    holder.exec("BEGIN IMMEDIATE")
+    try {
+      await createProgram({ streams, env: { ...env, WCAT_AUTO: "1" } })
+        .exitOverride()
+        .parseAsync(["sync", "--only", "people", "--json"], { from: "user" })
+    } finally {
+      holder.exec("ROLLBACK")
+      holder.close()
+    }
+
+    expect(process.exitCode).toBeUndefined()
+    const out = streams.stdout.join("")
+    expect(out).not.toContain("command.crashed")
+    const answer = JSON.parse(out)
+    expect(answer.item.failed).toEqual([])
+    expect(answer.item.deferred).toEqual([expect.objectContaining({ source: "people", reason_id: "store.busy" })])
+    expect(answer.meta).toMatchObject({ complete: false, issues: [{ code: "conflict", source: "people" }] })
+    expect(autoNotice(env)).toBeUndefined()
+  }, 30_000)
 })
