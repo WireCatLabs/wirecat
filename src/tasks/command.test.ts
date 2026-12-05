@@ -111,7 +111,8 @@ it("creates native note tasks through the CLI and connects context, search, assi
     state: "done",
   })
   await expect(run("tasks", "add", source, ...acts)).rejects.toMatchObject({ code: "not_found" })
-})
+  // About 20 CLI runs against one store; search all reads a tasks lane since cli-core 3.14.5.
+}, 15_000)
 
 it("adds a bug to a project with its fields and assignee, updates, lists and closes it", async () => {
   const env = { ...process.env, MESSAGING_STORE: join(mkdtempSync(join(tmpdir(), "wcat-work-tasks-")), "store.db") }
