@@ -247,9 +247,9 @@ it.each(KINDS)("search all and its own search find %s by a word of its text", as
   expect(hitsOf(await run(...own, word)).join("\n")).toContain((hit as string).split(" ")[1])
 })
 
-it("search all points at the open tasks whose description holds the words", async () => {
+it("search all finds a task by its description and points at the open tasks that hold the words", async () => {
   const answer = await run("search", "all", "taskuvo")
-  expect(answer.items).toEqual([])
+  expect(answer.items).toMatchObject([{ kind: "task", ref: "task:PLN-1", title: "Plain task" }])
   expect(answer.next).toContainEqual(
     expect.objectContaining({ step: "search.tasks", command: "tasks list", args: { query: "taskuvo" } }),
   )
