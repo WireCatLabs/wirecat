@@ -34,7 +34,7 @@ import {
   embedMemoryChunks,
   type NoteChunksEmbedded,
 } from "../search/embed.js"
-import { applyAuto, autoState, countDeferral, DEFERRALS_BEFORE_FAILING, recordAutoRun } from "./auto.js"
+import { applyAuto, autoState, countDeferral, DEFERRALS_BEFORE_FAILING, recordAutoRun, UNIT } from "./auto.js"
 import { type FilesSync, filesSync, type NotesImport } from "./files.js"
 import { withImportLock } from "./lock.js"
 
@@ -329,7 +329,11 @@ export const syncCommand = (
           "the old settings, and wcat doctor names the mailboxes\n",
       )
     if (env.WCAT_AUTO === "1") {
-      await applyAuto(env, autoState(config))
+      if ((await applyAuto(env, autoState(config))) === "not-global")
+        streams.diagnostic(
+          `wcat sync left the ${UNIT} timer as it is: this wcat is not a global install, so the timer is not ` +
+            "pointed at it\n",
+        )
       if (!autoState(config).enabled) return
     }
     const run: ImportRun = { notes: [], failed: [] }

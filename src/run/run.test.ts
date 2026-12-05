@@ -7,7 +7,9 @@ import { beforeEach, describe, expect, it } from "vitest"
 import { answerOf } from "../../test/answer.js"
 import { loadConfig, updateConfig } from "../config.js"
 import { createProgram } from "../program.js"
-import { autoNotice, followInstall } from "./auto.js"
+import { applyAuto, autoNotice, autoState, followInstall } from "./auto.js"
+
+const GLOBAL_WCAT = "/usr/lib/node_modules/@wirecat/wirecat/dist/bin/wcat-wirecat.js"
 
 let env: NodeJS.ProcessEnv
 let dir: string
@@ -88,20 +90,76 @@ describe("wcat auto", () => {
     expect(loadConfig(env).auto?.enabled).toBe(false)
   })
 
-  it("follows a hand edit of the config at the next timer run", async () => {
+  it("follows a hand edit of the config at the next timer run of a global install", async () => {
     await run("jobs", "start", "--every", "5m")
     updateConfig((config) => ({ ...config, auto: { enabled: true, every: "15m" } }), env)
 
     await run("sync")
     expect(readFileSync(join(units(), "wcat-import.timer"), "utf8")).toContain("OnUnitInactiveSec=5min")
 
-    env = { ...env, WCAT_AUTO: "1" }
-    await run("sync")
+    const timerRun = { ...env, WCAT_AUTO: "1" }
+    await applyAuto(timerRun, autoState(loadConfig(env)), undefined, undefined, GLOBAL_WCAT)
     expect(readFileSync(join(units(), "wcat-import.timer"), "utf8")).toContain("OnUnitInactiveSec=15min")
 
     updateConfig((config) => ({ ...config, auto: { enabled: false } }), env)
-    expect(await run("sync")).toBe("")
+    await applyAuto(timerRun, autoState(loadConfig(env)), undefined, undefined, GLOBAL_WCAT)
     expect(existsSync(join(units(), "wcat-import.timer"))).toBe(false)
+  })
+
+  it("leaves the timer as it is on a timer run of a build in a worktree, and says so once", async () => {
+    await run("jobs", "start", "--every", "5m")
+    const service = join(units(), "wcat-import.service")
+    const timer = join(units(), "wcat-import.timer")
+    const installed = readFileSync(service, "utf8").replace(
+      /ExecStart=.*/,
+      `ExecStart="/usr/bin/node" "${GLOBAL_WCAT}" "sync"`,
+    )
+    writeFileSync(service, installed)
+    const timerText = readFileSync(timer, "utf8")
+    updateConfig((config) => ({ ...config, auto: { enabled: true, every: "15m" } }), env)
+    writeFileSync(join(dir, "systemctl.log"), "")
+    const streams = captureStreams()
+
+    await createProgram({ streams, env: { ...env, WCAT_AUTO: "1" } })
+      .exitOverride()
+      .parseAsync(["sync"], { from: "user" })
+    process.exitCode = 0
+
+    expect(readFileSync(service, "utf8")).toBe(installed)
+    expect(readFileSync(timer, "utf8")).toBe(timerText)
+    expect(calls()).toBe("")
+    expect(streams.stderr.join("").match(/left the wcat-import timer as it is/g)).toHaveLength(1)
+
+    const timerRun = { ...env, WCAT_AUTO: "1" }
+    for (const script of [
+      "/home/someone/wirecat-wt-fix/dist/bin/wcat-wirecat.js",
+      "/home/someone/project/node_modules/@wirecat/wirecat/dist/bin/wcat-wirecat.js",
+    ]) {
+      expect(await applyAuto(timerRun, { enabled: false, every: "5m", places: {} }, undefined, undefined, script)).toBe(
+        "not-global",
+      )
+    }
+    updateConfig((config) => ({ ...config, auto: { enabled: false } }), env)
+    env = timerRun
+    expect(await run("sync")).toBe("")
+    expect(readFileSync(service, "utf8")).toBe(installed)
+    expect(readFileSync(timer, "utf8")).toBe(timerText)
+    expect(calls()).toBe("")
+  })
+
+  it("follows the config on a timer run of the wcat its unit starts, from a prefix the roots do not name", async () => {
+    await run("jobs", "start", "--every", "5m")
+    const service = join(units(), "wcat-import.service")
+    const script = "/home/someone/.npm-global/lib/node_modules/@wirecat/wirecat/dist/bin/wcat-wirecat.js"
+    writeFileSync(
+      service,
+      readFileSync(service, "utf8").replace(/ExecStart=.*/, `ExecStart="/usr/bin/node" "${script}" "sync"`),
+    )
+    updateConfig((config) => ({ ...config, auto: { enabled: true, every: "15m" } }), env)
+
+    await applyAuto({ ...env, WCAT_AUTO: "1" }, autoState(loadConfig(env)), undefined, undefined, script, [])
+
+    expect(readFileSync(join(units(), "wcat-import.timer"), "utf8")).toContain("OnUnitInactiveSec=15min")
   })
 
   it("passes the folders and store wcat was started with to every timer run", async () => {
@@ -373,7 +431,9 @@ describe("wcat sync", () => {
     await createProgram({ streams, env }).exitOverride().parseAsync(["sync", "--json"], { from: "user" })
 
     expect(process.exitCode).toBeUndefined()
-    expect(streams.stderr.join("")).toBe(`wcat sync skipped: another wcat sync is running (process ${process.ppid})`)
+    expect(streams.stderr.join("")).toContain(
+      `wcat sync skipped: another wcat sync is running (process ${process.ppid})`,
+    )
     expect(answerOf(streams.stdout.join(""))).toMatchObject({ skipped: expect.stringContaining("running") })
   })
 
