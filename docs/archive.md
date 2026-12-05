@@ -11,8 +11,9 @@ Mail and messages stay current through their own tools: `mail`, `tg`, `max` and 
 wcat sync
 ```
 
-This imports every note folder you added and prepares stored mail for search by meaning. It reports what it found
-for each folder:
+This imports every note folder you added and prepares stored mail, memories and calendar events for search by
+meaning. Events you imported with `wcat records import` (an `.ics` file, a call log) get their vectors here. It
+reports what it found for each folder:
 
 ```text
 notes /path/to/notes: 24 notes, 2 changed, 0 moved, 0 gone

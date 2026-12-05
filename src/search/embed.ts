@@ -3,6 +3,7 @@ import { join } from "node:path"
 import { isCliError, type KeyringStore } from "@wirecat/cli-base"
 import {
   chosenTextModel,
+  embedEvents,
   embedMail as embedMailChunksOf,
   embedMemories,
   type MessageStore,
@@ -174,21 +175,34 @@ export const embedMailChunks = async (
   }
 }
 
-/** Embeds memories' pieces that have no vector yet, as mail's are: bounded, a missing model reported, never downloaded. */
-export const embedMemoryChunks = async (
+type Embedder = typeof embedMemories
+
+const embedBounded = async (
+  embedder: Embedder,
   store: MessageStore,
-  {
-    embed = true,
-    env,
-    maxChunks = embedPerRun(env),
-  }: { maxChunks?: number; embed?: boolean; env?: NodeJS.ProcessEnv } = {},
+  { embed = true, env, maxChunks = embedPerRun(env) }: { maxChunks?: number; embed?: boolean; env?: NodeJS.ProcessEnv },
 ): Promise<Omit<NoteChunksEmbedded, "enrichment">> => {
   if (!embed) return { chunks: 0, left: true, notEmbedded: "embedding is off" }
   try {
-    const done = await embedMemories(store, { maxChunks, command: APP.command, ...(env === undefined ? {} : { env }) })
+    const done = await embedder(store, { maxChunks, command: APP.command, ...(env === undefined ? {} : { env }) })
     return { chunks: done.embedded, left: done.left }
   } catch (error) {
     if (!isMissingModel(error)) throw error
     return { chunks: 0, left: true, notEmbedded: missingModel(error, env) }
   }
 }
+
+/** Embeds memories' pieces that have no vector yet, as mail's are: bounded, a missing model reported, never downloaded. */
+export const embedMemoryChunks = (
+  store: MessageStore,
+  options: { maxChunks?: number; embed?: boolean; env?: NodeJS.ProcessEnv } = {},
+) => embedBounded(embedMemories, store, options)
+
+/**
+ * Embeds calendar events' pieces as memories' are. Events imported through wcat (an .ics file, a call log) have no
+ * calendar CLI to embed them, so without this they stay found by words only.
+ */
+export const embedEventChunks = (
+  store: MessageStore,
+  options: { maxChunks?: number; embed?: boolean; env?: NodeJS.ProcessEnv } = {},
+) => embedBounded(embedEvents, store, options)
