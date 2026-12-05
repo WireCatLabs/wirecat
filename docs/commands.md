@@ -6753,7 +6753,7 @@ wcat search all <query> [options]
 | `--exact` | words as written; skip meaning search. |
 | `--timezone <zone>` | IANA timezone for calendar date boundaries. |
 | `--json` | print JSON; --json=id,title keeps only those fields. |
-| `--only <resources>` | messages,mail,notes,events,crm,business,meetings,tracker,people,tags,projects,organizations,memories,posts, separated by commas. |
+| `--only <resources>` | messages,mail,notes,events,crm,business,meetings,tracker,people,tags,projects,organizations,memories,posts,tasks, separated by commas. |
 | `--source <accounts>` | only these accounts, separated by commas: provider:account as a hit shows it, a provider, a kind or group:<name>; each resource reads the ones of its kind, and one it names none of is left out. |
 | `--plain-order` | best first by the words alone, without moving mail from suspicious senders down. |
 | `--quick` | words and word starts only, for typing as you go: no meaning, no typo fixes, nothing written. |
@@ -7011,7 +7011,7 @@ wcat answers create <question> [query] [options]
 
 ## `wcat sync`
 
-embed the mail, memories and calendar events already stored for search by meaning, match people across sources (wcat people scan), and run files sync when the files CLI is installed, which brings notes folders up to date; the mail CLI syncs the mail itself (mail <profile> sync)
+embed the mail, memories, calendar events, imported messages, payments, transactions and tasks already stored for search by meaning, match people across sources (wcat people scan), and run files sync when the files CLI is installed, which brings notes folders up to date; the mail CLI syncs the mail itself (mail <profile> sync)
 
 This command changes the local store or your files.
 
