@@ -40,6 +40,14 @@ mail|messages|notes` needs every word, so give it key words, not the whole quest
 search by meaning. When nothing fits after one or two more searches, say it was not found and what you searched
 for; do not answer from a near record.
 
+**Answer from records that state the facts your answer rests on** for the person, event and date the question
+names. Several records may each state a part, and a judgement (free or not, a clash, a count) may be worked out from
+what they state. A record on the same topic that states the fact for another person, another occasion (the new time
+of a moved event when the owner asked for the original one) or another kind of event (a message when a call was
+asked) does not count. When, after searching again, no record states it, answer "not found", then name the closest
+record, if any, by its reference and how it differs. A record that states the asked fact is the answer, even when
+near records surround it.
+
 **When records disagree or a value may have changed** (a price, a time, a plan), the latest record that states the
 value wins. Answer with it and name the older value in a few words.
 
