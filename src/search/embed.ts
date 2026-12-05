@@ -221,8 +221,9 @@ export const embedImportedMessageChunks = (
 ) => embedBounded(embedImportedMessages, store, options)
 
 /**
- * Embeds the transcripts of every meeting account in the store (a Zoom import, a phone recorder) as zm's `meetings
- * embeddings` does for one account, one batch at a time, so a sync leaves none found by words only.
+ * Embeds the transcripts of every meeting account in the store (a Zoom import, say) as zm's `meetings embeddings`
+ * does for one account, one batch at a time, so a sync leaves none found by words only. A phone recorder's calls are
+ * stored as documents and embedded with the notes.
  */
 export const embedMeetingChunks = (
   store: MessageStore,
