@@ -123,6 +123,14 @@ export const meetings: readonly SharedContractOverride[] = [
           operators: ["term", "range"],
           example: "updated_at>=7d",
         },
+        {
+          name: "manager",
+          type: "kw",
+          operators: ["term", "phrase", "wildcard"],
+          example: "manager:10365",
+          relation:
+            "a phone call taken or made by this employee: the phone system's own id of them, which the participant marked manager keeps",
+        },
       ],
     },
     after: {
