@@ -173,7 +173,12 @@ folder: the store and the models).
 
 The task commands also read `~/.config/wcat-tasks/config.json` (`WCAT_TASKS_CONFIG_DIR` moves it) when it exists.
 wcat never writes it, and you do not need it. The timer runs `wcat sync` with `WCAT_AUTO=1`, which marks a timer run:
-it skips the update check and, when the timer is off in the settings, does nothing.
+it skips the update check and, when the timer is off in the settings, does nothing. When another tool (a long
+`gthb sync`, for example) holds the store for longer than a write waits, a timer run leaves that step for the next
+run: the answer lists it under `deferred` and in `meta.issues` with the reason `store.busy`, and the run exits 0, so
+systemd raises no failure alert. After 6 such runs in a row (half an hour at the default interval), `wcat jobs status`
+and the notice after each command name it as failing until a timer run passes, so a store that stays busy is seen. A
+`wcat sync` you start yourself fails with `store.busy`.
 
 > ⚠ **Set these variables everywhere, or nowhere.** A command run without them reads other settings and another
 > store, and says your folders or mail are not there. The timer keeps the ones set when you ran `wcat jobs start`;

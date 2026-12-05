@@ -34,6 +34,31 @@ export const lastAutoRun = (env: NodeJS.ProcessEnv): LastRun | undefined => {
   }
 }
 
+/**
+ * Timer runs in a row that left a step for later on a busy store; 6 runs is 30 minutes at the default interval. One
+ * long write of another tool spans a few runs and is a normal state, so those pass; a holder stuck for longer fails.
+ */
+export const DEFERRALS_BEFORE_FAILING = 6
+
+const deferredPath = (env: NodeJS.ProcessEnv): string => join(dirname(lastRunPath(env)), "deferred.json")
+
+/** Counts this timer run's deferral, or ends the count when it deferred nothing; answers the runs in a row. */
+export const countDeferral = (env: NodeJS.ProcessEnv, deferred: boolean): number => {
+  if (env.WCAT_AUTO !== "1") return 0
+  const path = deferredPath(env)
+  if (!deferred) {
+    rmSync(path, { force: true })
+    return 0
+  }
+  let runs = 0
+  try {
+    runs = Number((JSON.parse(readFileSync(path, "utf8")) as { runs?: unknown }).runs) || 0
+  } catch {}
+  mkdirSync(dirname(path), { recursive: true })
+  writeFileSync(path, `${JSON.stringify({ runs: runs + 1 })}\n`)
+  return runs + 1
+}
+
 /** Only the timer's own runs count: a sync started by hand is watched by whoever started it. */
 export const recordAutoRun = (env: NodeJS.ProcessEnv, at: number, reason: string | undefined): void => {
   if (env.WCAT_AUTO !== "1") return

@@ -10,7 +10,15 @@ import {
 } from "@wirecat/cli-base"
 import { metaOf } from "@wirecat/cli-base/commands"
 import type { NextStep } from "@wirecat/cli-base/standards"
-import { agentResult, commandWords, failureContext, judgedEffects, liftProfile, storeDamaged } from "@wirecat/cli-core"
+import {
+  agentResult,
+  commandWords,
+  failureContext,
+  judgedEffects,
+  liftProfile,
+  storeBusy,
+  storeDamaged,
+} from "@wirecat/cli-core"
 import { type Command, CommanderError } from "commander"
 import { ValiError } from "valibot"
 import { APP } from "./app.js"
@@ -29,7 +37,7 @@ export const recognisable = (error: unknown): unknown => {
       ...(param ? { param } : {}),
     })
   }
-  return storeDamaged(error, `${APP.command} store recover`)
+  return storeBusy(storeDamaged(error, `${APP.command} store recover`))
 }
 
 export const errorObject = (error: unknown) => errorObjectOf(recognisable(error), context)

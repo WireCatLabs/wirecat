@@ -30,7 +30,7 @@ import {
   embedMemoryChunks,
   type NoteChunksEmbedded,
 } from "../search/embed.js"
-import { applyAuto, autoState, recordAutoRun } from "./auto.js"
+import { applyAuto, autoState, countDeferral, DEFERRALS_BEFORE_FAILING, recordAutoRun } from "./auto.js"
 import { type FilesSync, filesSync, type NotesImport } from "./files.js"
 import { withImportLock } from "./lock.js"
 
@@ -53,6 +53,11 @@ export interface ImportRun {
   enrichment?: EnrichmentReport
   /** A source that failed; the others still ran. `reasonId` names the failure from a fixed list, `reason` says it. */
   failed: { source: string; code: ErrorCode | "internal_error"; reasonId: string; reason: string }[]
+  /**
+   * A source a timer run left for the next one: another process held the store longer than a write waits
+   * (`store.busy`). Named in `meta.issues`, but the run does not fail for it.
+   */
+  deferred?: ImportRun["failed"]
   /** Why a timer run did nothing: another sync held the lock. */
   skipped?: string
   /** The last step, "memories follow sources": what `memories check` answers. */
@@ -107,6 +112,7 @@ const text = (run: ImportRun): string =>
       ? []
       : [`people: ${run.people.merged} joined, ${run.people.proposed} new matches — wcat people review`]),
     ...run.failed.map(({ source, reason }) => `failed ${source}: ${reason}`),
+    ...(run.deferred ?? []).map(({ source, reason }) => `deferred ${source} to the next run: ${reason}`),
     ...(run.sourceCheck?.raised
       ? [
           `memories follow sources: ${run.sourceCheck.raised} raised for review — wcat review list kind:memory_source_review`,
@@ -235,7 +241,9 @@ export const syncCommand = (
   keyring?: KeyringStore,
 ): void => {
   const { print } = answers(program, streams, env)
-  annotate(program.command("sync"), { effects: FETCH })
+  // `partial`: a step left for the next run still answers what the others did, and exits 0 (WC-OUT-8). A failed step
+  // sets its own exit code below.
+  annotate(program.command("sync"), { effects: FETCH, partial: true })
     .summary("embed stored mail for search by meaning, match people, and sync notes through files")
     .description(
       "embed the mail already stored for search by meaning, match people across sources (wcat people scan), and " +
@@ -283,15 +291,22 @@ export const syncCommand = (
       if (!autoState(config).enabled) return
     }
     const run: ImportRun = { notes: [], failed: [] }
+    // A timer run comes again in minutes; a busy store until then is another tool's long write, not a failure that
+    // should raise the unit's OnFailure alert. A sync started by hand still fails, so the owner sees it at once.
+    const failed = (one: ImportRun["failed"][number]) => {
+      if (env.WCAT_AUTO === "1" && one.reasonId === "store.busy") run.deferred = [...(run.deferred ?? []), one]
+      else run.failed.push(one)
+    }
     let filesEnrichment: EnrichmentReport | undefined
     const startedAt = Date.now()
     const answer = () => {
       const next = syncSteps(run)
+      const unfinished = [...run.failed, ...(run.deferred ?? [])]
       return itemAnswer(run, {
         ...(next.length ? { next } : {}),
         meta: {
-          complete: run.failed.length === 0,
-          ...(run.failed.length ? { issues: issuesOf(run.failed) } : {}),
+          complete: unfinished.length === 0,
+          ...(unfinished.length ? { issues: issuesOf(unfinished) } : {}),
         },
       })
     }
@@ -306,7 +321,7 @@ export const syncCommand = (
         run.notes = files.notes
         if (files.notesEmbedded) run.notesEmbedded = files.notesEmbedded
         if (files.enrichment) filesEnrichment = files.enrichment
-        for (const one of files.failed) run.failed.push(one)
+        for (const one of files.failed) failed(one)
       } else if (options.only?.includes("notes"))
         run.failed.push({
           source: "notes",
@@ -327,7 +342,7 @@ export const syncCommand = (
           markStoreDamaged(error, { store: storePath(env), command: "wcat sync", version: APP.version })
           const { error: failure } = await errorObject(error)
           const reason = failureReason(error, failure, debug)
-          run.failed.push({ source, code: failure.code, reasonId: failure.reason, reason })
+          failed({ source, code: failure.code, reasonId: failure.reason, reason })
         }
       }
       try {
@@ -366,11 +381,19 @@ export const syncCommand = (
           halt()
           markStoreDamaged(error, { store: storePath(env), command: "wcat sync", version: APP.version })
           const { error: failure } = await errorObject(error)
-          run.sourceCheckFailed = {
-            code: failure.code,
-            reasonId: failure.reason,
-            reason: failureReason(error, failure, debug),
-          }
+          if (env.WCAT_AUTO === "1" && failure.reason === "store.busy")
+            failed({
+              source: "memories follow sources",
+              code: failure.code,
+              reasonId: failure.reason,
+              reason: failure.message,
+            })
+          else
+            run.sourceCheckFailed = {
+              code: failure.code,
+              reasonId: failure.reason,
+              reason: failureReason(error, failure, debug),
+            }
         }
       } finally {
         await store.close()
@@ -382,6 +405,11 @@ export const syncCommand = (
       (error: unknown) => {
         if (env.WCAT_AUTO === "1" && isCliError(error) && error.details.reason === "sync.running")
           return `another wcat sync is running (process ${String(error.details.pid)})`
+        const { error: failure } = errorObject(error)
+        if (env.WCAT_AUTO === "1" && failure.reason === "store.busy") {
+          failed({ source: "store", code: failure.code, reasonId: failure.reason, reason: failure.message })
+          return undefined
+        }
         recordAutoRun(env, startedAt, crashReason(error))
         throw error
       },
@@ -392,7 +420,11 @@ export const syncCommand = (
       if (options.json) print(true, answer())
       return
     }
-    recordAutoRun(env, startedAt, failedReason(run.failed))
+    // Deferrals stay out of the timer's record until they go on for half an hour: then `wcat jobs status` and the
+    // notice after each command name the store that stays busy, while the unit still exits 0 and raises no alert.
+    const deferrals = countDeferral(env, (run.deferred?.length ?? 0) > 0)
+    const unfinished = deferrals >= DEFERRALS_BEFORE_FAILING ? [...run.failed, ...(run.deferred ?? [])] : run.failed
+    recordAutoRun(env, startedAt, failedReason(unfinished))
     print(options.json, answer(), text(run))
     if (run.failed.length > 0) setExitCode(program, 1)
   }
