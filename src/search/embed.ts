@@ -39,7 +39,15 @@ export interface EmbedOptions {
   signal?: AbortSignal
 }
 
+/**
+ * Time is the bound; this only limits what one step reads ahead. Imported messages and records load their whole
+ * backlog before the first batch, so without it a 100k-message import would sit in memory at once. e5-small, the
+ * fastest model, embeds about 31 chunks a second, about 18,600 in the default budget.
+ */
+const EMBED_READ_AHEAD = 20_000
+
 const bounds = ({ deadline, signal }: EmbedOptions) => ({
+  maxChunks: EMBED_READ_AHEAD,
   ...(deadline === undefined ? {} : { deadline }),
   ...(signal === undefined ? {} : { signal }),
 })

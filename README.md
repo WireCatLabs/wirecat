@@ -317,8 +317,9 @@ More: [security](https://github.com/WireCatLabs/wirecat/blob/main/docs/security.
 
 ## Limits
 
-- `wcat sync` embeds for search by meaning until nothing is left or 10 minutes have passed (`--timeout` sets another
-  limit); the next run continues.
+- `wcat sync` embeds mail, memories, events, imported messages, records, meetings and posts for search by meaning
+  until nothing is left or 10 minutes have passed (`--timeout` sets another limit); the next run continues. Notes
+  keep the files CLI's own limit per run.
 - `wcat sync --only mail` reads 200 new messages per account a run by default (`--limit`) and keeps up to 1,000,000
   characters of a body and 200,000 of an attachment's text (`mail.max_body_chars`, `mail.max_attachment_chars`).
 - Searches return at most 100 results; `tags list` shows 100 labels unless `--limit` says more.
