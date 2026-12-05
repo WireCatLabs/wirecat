@@ -4,6 +4,7 @@ import { isCliError, type KeyringStore } from "@wirecat/cli-base"
 import {
   chosenTextModel,
   embedBusinessRecords,
+  embedContent,
   embedEvents,
   embedImportedMessages,
   embedMail as embedMailChunksOf,
@@ -233,3 +234,12 @@ export const embedBusinessChunks = (
   store: MessageStore,
   options: { maxChunks?: number; embed?: boolean; env?: NodeJS.ProcessEnv } = {},
 ) => embedBounded(embedBusinessRecords, store, options)
+
+/**
+ * Embeds the posts and pages content CLIs keep (WordPress, LinkedIn) as events are embedded. A channel that publishes
+ * on create has no sync of its own, and no content CLI embeds, so without this posts are found by words only.
+ */
+export const embedPostChunks = (
+  store: MessageStore,
+  options: { maxChunks?: number; embed?: boolean; env?: NodeJS.ProcessEnv } = {},
+) => embedBounded(embedContent, store, options)

@@ -11,11 +11,12 @@ Mail and messages stay current through their own tools: `mail`, `tg`, `max` and 
 wcat sync
 ```
 
-This imports every note folder you added and prepares stored mail, memories and calendar events for search by
+This imports every note folder you added and prepares stored mail, memories, calendar events and posts for search by
 meaning. Events and messages you imported with `wcat records import` (an `.ics` file, a call log, a WhatsApp chat,
-SMS) get their vectors here, and so do payments, bank transactions, tasks, people and the transcripts of every
-meeting account (meetings `zm` imported, a phone recorder's calls). It
-reports what it found for each folder:
+SMS) get their vectors here, and so do payments, bank transactions, tasks, people, the transcripts of every
+meeting account (meetings `zm` imported, a phone recorder's calls) and the posts and pages a content CLI keeps
+(WordPress, LinkedIn), which `posts search` and `search all` then find by meaning. It reports what it found for each
+folder:
 
 ```text
 notes /path/to/notes: 24 notes, 2 changed, 0 moved, 0 gone
