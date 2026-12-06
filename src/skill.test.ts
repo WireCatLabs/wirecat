@@ -22,13 +22,12 @@ it("ships a skill whose frontmatter and every wcat command it names are valid", 
   expect(validateSkill(readFileSync(skill, "utf8"), { folder: "wcat", program: createProgram() })).toEqual([])
 })
 
-it("keeps latest-wins to records about the same thing and leads a status answer with the current state", () => {
+it("keeps latest-wins to records about the same thing", () => {
   const text = readFileSync(skill, "utf8").replace(/\s+/g, " ")
   expect(text).toContain(
     "The latest record about the same thing wins (same person, event, place, year); a newer one about something " +
       "else does not replace it.",
   )
-  expect(text).toContain("A status question: lead with the current state.")
   expect(text).toContain("Start with `wcat search all '<the question in the owner's words>'`")
 })
 

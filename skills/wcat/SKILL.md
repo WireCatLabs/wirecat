@@ -30,7 +30,7 @@ wcat reads its own store and never sends: to send, sync or change something, use
    `wcat show <ref>`, a long one alone. A long text names its next page (`--page 2`): read on to the value.
    A `later:` line names no sender: open it before naming who wrote it. A suggestion is not a decision. The latest
    record about the same thing wins (same person, event, place, year); a newer one about something else does not
-   replace it. Answer it, name the older. A status question: lead with the current state. Around a message:
+   replace it. Answer it, name the older. Around a message:
    `wcat messages show <msg:ref> --before-n 5 --after-n 5`. Never read with another CLI.
 3. Search again when no hit is about the question or the lines answer only part of it, or only nearly fit:
    `wcat search all` with the names or the missing part alone, other words, the other language, a window
