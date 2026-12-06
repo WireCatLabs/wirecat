@@ -6,6 +6,8 @@ import {
   type DateOrder,
   type ExportFile,
   type ExportKind,
+  envelopeOfCallLog,
+  envelopeOfStatements,
   envelopeOfWhatsapp,
   type ImportIssue,
   type IngestError,
@@ -19,25 +21,38 @@ import {
 } from "@wirecat/cli-core"
 
 /**
- * The exports `records import` reads. cli-core may read more kinds (a call log, a bank statement) before wcat wires
- * them in, so wcat's own list is named here rather than taken from cli-core's union.
+ * The exports `records import` reads. cli-core may read more kinds before wcat wires them in, so wcat's own list is
+ * named here rather than taken from cli-core's union.
  */
-export type RecordsKind = Extract<ExportKind, "linkedin" | "google-contacts" | "vcard" | "ics" | "whatsapp">
+export type RecordsKind = Extract<
+  ExportKind,
+  "linkedin" | "google-contacts" | "vcard" | "ics" | "whatsapp" | "calls" | "statement"
+>
 
 /** The exports of other apps `--format` names; vCard is read on its own path, as before. */
 export type NativeKind = Exclude<RecordsKind, "vcard">
 
-export const EXPORT_KINDS: readonly RecordsKind[] = ["linkedin", "google-contacts", "vcard", "ics", "whatsapp"]
+export const EXPORT_KINDS: readonly RecordsKind[] = [
+  "linkedin",
+  "google-contacts",
+  "vcard",
+  "ics",
+  "whatsapp",
+  "calls",
+  "statement",
+]
 
-const LABELS: Record<NativeKind, string> = {
+export const LABELS: Record<NativeKind, string> = {
   linkedin: "a LinkedIn archive",
   "google-contacts": "a Google Contacts CSV",
   ics: "an .ics calendar",
   whatsapp: "a WhatsApp chat",
+  calls: "a call log",
+  statement: "a bank statement",
 }
 
 /** What cli-core's readers read as text; any other file is passed by its name only, so photos are never read. */
-const TEXT = /\.(csv|vcf|ics|txt|json)$/i
+const TEXT = /\.(csv|vcf|ics|txt|json|xml|ofx|qfx|qbo)$/i
 const ZIP = /\.zip$/i
 
 const isZipBytes = (bytes: Uint8Array) => bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03
@@ -51,6 +66,8 @@ const STDIN_NAMES: Record<Exclude<RecordsKind, "whatsapp">, string> = {
   "google-contacts": "contacts.csv",
   vcard: "contacts.vcf",
   ics: "calendar.ics",
+  calls: "calls.xml",
+  statement: "statement.csv",
 }
 
 const reading = async <T>(path: string, work: () => Promise<T>) => {
@@ -174,6 +191,7 @@ export interface ExportOptions {
   me?: string
   dateOrder?: DateOrder
   timeZone?: string
+  currency?: string
 }
 
 /** cli-core names its own options; the owner types the flags. */
@@ -182,52 +200,84 @@ const flagged = (issue: ImportIssue): ImportIssue => ({
   message: issue.message
     .replace(/pass dateOrder "dmy" or "mdy"/, "pass --date-order dmy or mdy")
     .replace(/^dateOrder is /, "--date-order is ")
-    .replace(/^no me was given/, "no --me was given"),
+    .replace(/^no me was given/, "no --me was given")
+    .replace(/pass currency "EUR"/, "pass --currency EUR"),
 })
 
 /**
- * A WhatsApp file whose day and month order is unknown or contradicts `--date-order` is refused before anything is
- * written: the run would otherwise import the other chats and report this one only as a notice.
+ * A file whose day and month order is unknown or contradicts `--date-order`, or a statement with no currency, is
+ * refused before anything is written: the run would otherwise import the other files and report this one only as a
+ * notice.
  */
-const refuseDateOrder = (issues: ImportIssue[]) => {
-  const unknown = issues.find((one) => one.message.includes("--date-order"))
-  if (unknown)
-    throw new CliError("validation_error", `${unknown.file}: ${unknown.message}; nothing was imported`, {
-      param: "--date-order",
-      path: unknown.file,
-    })
+const refuseUnread = (issues: ImportIssue[]) => {
+  for (const param of ["--date-order", "--currency"]) {
+    const unknown = issues.find((one) => one.message.includes(param))
+    if (unknown)
+      throw new CliError("validation_error", `${unknown.file}: ${unknown.message}; nothing was imported`, {
+        param,
+        path: unknown.file,
+      })
+  }
+}
+
+/**
+ * The receipt of a reader whose files may be refused whole, checked before `ingest` writes: its envelope and issues,
+ * converted only once the issues allow it.
+ */
+const ingestChecked = async (
+  store: MessageStore,
+  read: { envelope: Parameters<typeof ingest>[1]; issues: ImportIssue[]; timeZone?: string },
+  options: { account: string; dryRun: boolean; onIssue: (issue: IngestError) => void },
+): Promise<ExportReceipt> => {
+  const issues = read.issues.map(flagged)
+  refuseUnread(issues)
+  return {
+    ...(await ingest(store, read.envelope, options)),
+    export: issues,
+    ...(read.timeZone === undefined ? {} : { timeZone: read.timeZone }),
+  }
 }
 
 export const importExport = async (
   store: MessageStore,
   kind: NativeKind,
   files: ExportFile[],
-  { account: given, dryRun, onIssue, region, me, dateOrder, timeZone }: ExportOptions,
+  { account: given, dryRun, onIssue, region, me, dateOrder, timeZone, currency }: ExportOptions,
 ): Promise<ExportReceipt> => {
   const account = importAccountOf(given, kind)
   const batchId = `${kind}-${new Date().toISOString()}`
   const common = { provider: "import", account, batchId, dryRun, onIssue }
   const phone = region === undefined ? {} : { region }
-  if (kind === "linkedin") return ingestLinkedin(store, files, common)
-  if (kind === "ics") return ingestIcs(store, files, common)
-  if (kind === "google-contacts") {
-    const file = oneTextOf(files, LABELS[kind])
-    return ingestGoogleContacts(store, file.text, { ...common, file: file.name, ...phone })
-  }
-  const read = envelopeOfWhatsapp(files, {
-    provider: "import",
-    account,
-    batchId,
-    ...phone,
-    ...(me === undefined ? {} : { me }),
-    ...(dateOrder === undefined ? {} : { dateOrder }),
-    ...(timeZone === undefined ? {} : { timeZone }),
-  })
-  const issues = read.issues.map(flagged)
-  refuseDateOrder(issues)
-  return {
-    ...(await ingest(store, read.envelope, { account, dryRun, onIssue })),
-    export: issues,
-    timeZone: read.timeZone,
+  const order = dateOrder === undefined ? {} : { dateOrder }
+  const zone = timeZone === undefined ? {} : { timeZone }
+  const source = { provider: "import", account, batchId }
+  const writes = { account, dryRun, onIssue }
+  switch (kind) {
+    case "linkedin":
+      return ingestLinkedin(store, files, common)
+    case "ics":
+      return ingestIcs(store, files, common)
+    case "google-contacts": {
+      const file = oneTextOf(files, LABELS[kind])
+      return ingestGoogleContacts(store, file.text, { ...common, file: file.name, ...phone })
+    }
+    case "calls":
+      return ingestChecked(store, envelopeOfCallLog(files, { ...source, ...phone, ...order, ...zone }), writes)
+    case "statement":
+      return ingestChecked(
+        store,
+        envelopeOfStatements(files, { ...source, ...order, ...(currency === undefined ? {} : { currency }) }),
+        writes,
+      )
+    case "whatsapp":
+      return ingestChecked(
+        store,
+        envelopeOfWhatsapp(files, { ...source, ...phone, ...order, ...zone, ...(me === undefined ? {} : { me }) }),
+        writes,
+      )
+    default: {
+      const never: never = kind
+      throw new Error(`no reader for ${never}`)
+    }
   }
 }

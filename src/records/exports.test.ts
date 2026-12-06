@@ -302,3 +302,114 @@ it("keeps an envelope saved as .txt on the envelope path, and refuses a folder o
     details: { param: "--format" },
   })
 })
+
+const CALLS_XML = lines(
+  "<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>",
+  "<!--File Created By SMS Backup & Restore v10.20.002 on 30/11/2026 21:14:07-->",
+  '<calls count="3" backup_set="0b2a" backup_date="1796073247000" type="full">',
+  '  <call number="+447700900311" duration="184" date="1795950000000" type="1" presentation="1" ' +
+    'readable_date="29 Nov 2026 11:00:00" contact_name="Orla Pennick" />',
+  '  <call number="+447700900422" duration="0" date="1795957200000" type="5" presentation="1" ' +
+    'readable_date="29 Nov 2026 13:00:00" contact_name="(Unknown)" />',
+  '  <call number="" duration="0" date="1795964400000" type="1" presentation="2" contact_name="(Unknown)" />',
+  "</calls>",
+)
+
+const CALL_CSV = lines(
+  "Name,Number,Date,Time,Duration,Type",
+  "Orla Pennick,+44 7700 900311,02/12/2026,09:05:00,95,Incoming",
+  "Bram Hollis,+44 7700 900422,04/12/2026,18:02:30,65,Outgoing",
+)
+
+const STATEMENT = lines(
+  "Date,Type,Description,Paid out,Paid in,Balance",
+  '01/12/2026,SO,STANDING ORDER QUAYSIDE LETTINGS,"1,450.00",,"1,000.00"',
+  "13/12/2026,DEB,HARBOUR BAKERY,4.20,,995.80",
+  "13/12/2026,DEB,HARBOUR BAKERY,4.20,,991.60",
+)
+
+const OFX = lines(
+  "OFXHEADER:100",
+  "DATA:OFXSGML",
+  "VERSION:102",
+  "",
+  "<OFX>",
+  "<SIGNONMSGSRSV1><SONRS><STATUS><CODE>0<SEVERITY>INFO</STATUS><FI><ORG>Gullwing Bank<FID>10898</FI></SONRS>",
+  "</SIGNONMSGSRSV1>",
+  "<BANKMSGSRSV1><STMTTRNRS><TRNUID>1<STMTRS><CURDEF>USD",
+  "<BANKACCTFROM><BANKID>021000999<ACCTID>000012345678<ACCTTYPE>CHECKING</BANKACCTFROM>",
+  "<BANKTRANLIST>",
+  "<STMTTRN><TRNTYPE>DEBIT<DTPOSTED>20261202<TRNAMT>-42.17<FITID>2026120201<NAME>CORNER GROCER #12</STMTTRN>",
+  "<STMTTRN><TRNTYPE>CREDIT<DTPOSTED>20261215<TRNAMT>1875.40<FITID>2026121503<NAME>PAYROLL GULLWING</STMTTRN>",
+  "</BANKTRANLIST></STMTRS></STMTTRNRS></BANKMSGSRSV1>",
+  "</OFX>",
+)
+
+it("imports SMS Backup & Restore's calls XML as calls in the events list, the hidden number named", async () => {
+  const f = await businessStore("export-calls-xml")
+  const file = join(f.dir, "calls-20261130.xml")
+  writeFileSync(file, CALLS_XML)
+  const account = ["--account", "import:phone"]
+  const receipt = await f.item(OWNER, "records", "import", file, ...account)
+  expect(receipt).toMatchObject({ created: 2, errors: [] })
+  expect(receipt.export).toEqual([expect.objectContaining({ message: "1 call from a hidden number: left out" })])
+  const calls = await f.items(OWNER, "events", "list", "event_type:call", "starts_at>=2026-11-01")
+  expect(calls).toHaveLength(2)
+  expect(await f.item(OWNER, "records", "import", file, ...account)).toMatchObject({ created: 0, unchanged: 2 })
+})
+
+it("imports a call log CSV in the --timezone given, and refuses one whose dates cannot tell without --date-order", async () => {
+  const f = await businessStore("export-calls-csv")
+  const file = join(f.dir, "calllog.csv")
+  writeFileSync(file, CALL_CSV)
+  const account = ["--account", "import:phone"]
+  await expect(f.run(OWNER, "records", "import", file, ...account)).rejects.toMatchObject({
+    message: expect.stringContaining("pass --date-order dmy or mdy"),
+    details: { param: "--date-order" },
+  })
+  const receipt = await f.item(OWNER, "records", "import", file, ...account, "--date-order", "dmy", "--timezone", "UTC")
+  expect(receipt).toMatchObject({ created: 2, errors: [], time_zone: "UTC" })
+  const calls = await f.items(OWNER, "events", "list", "event_type:call", "starts_at>=2026-12-01")
+  expect(calls).toHaveLength(2)
+})
+
+it("imports a statement CSV with --currency as proposed transactions, and refuses it without a currency", async () => {
+  const f = await businessStore("export-statement-csv")
+  const file = join(f.dir, "statement.csv")
+  writeFileSync(file, STATEMENT)
+  const account = ["--account", "import:current"]
+  await expect(f.run(OWNER, "records", "check", file, ...account)).rejects.toMatchObject({
+    message: expect.stringContaining("pass --currency EUR"),
+    details: { param: "--currency" },
+  })
+  const receipt = await f.item(OWNER, "records", "import", file, ...account, "--currency", "gbp")
+  expect(receipt).toMatchObject({ created: 4, errors: [] })
+  expect(receipt.proposed).toHaveLength(3)
+  expect(await f.items(OWNER, "records", "list", ...account, "type:transaction")).toHaveLength(3)
+})
+
+it("imports an OFX statement as its wallet and transactions, and takes each option only where it applies", async () => {
+  const f = await businessStore("export-statement-ofx")
+  const file = join(f.dir, "statement.ofx")
+  writeFileSync(file, OFX)
+  const account = ["--account", "import:gullwing"]
+  const receipt = await f.item(OWNER, "records", "import", file, ...account)
+  expect(receipt).toMatchObject({ created: 3, errors: [], export: [] })
+  expect(receipt.proposed).toHaveLength(2)
+  for (const [flag, value] of [
+    ["--timezone", "UTC"],
+    ["--region", "gb"],
+    ["--me", "Noor"],
+  ] as const)
+    await expect(f.run(OWNER, "records", "check", file, ...account, flag, value)).rejects.toMatchObject({
+      details: { param: flag },
+    })
+  const ics = join(f.dir, "calendar.ics")
+  writeFileSync(ics, ICS)
+  await expect(
+    f.run(OWNER, "records", "check", ics, "--account", "import:calendar", "--currency", "EUR"),
+  ).rejects.toMatchObject({ details: { param: "--currency" } })
+  await expect(f.run(OWNER, "records", "check", file, ...account, "--currency", "euro")).rejects.toMatchObject({
+    details: { param: "--currency" },
+  })
+})

@@ -111,7 +111,8 @@ export const recordsCommand = (program: Command, streams: Streams, env: NodeJS.P
           "one --type: a CSV sheet or a JSON array of rows; a folder of tables (people.csv, companies.csv, " +
           "messages.csv, events.csv: each file's name gives its type), imported in one run; a vCard address book " +
           "(.vcf); an export of another app, told by its files: a LinkedIn archive (zip or folder), a Google " +
-          "Contacts CSV, an .ics calendar or a WhatsApp chat (.txt or zip); - for stdin",
+          "Contacts CSV, an .ics calendar, a WhatsApp chat (.txt or zip), a phone's call log (SMS Backup & " +
+          "Restore's calls .xml, or a call log CSV) or bank statements (OFX, QFX, QBO or a statement CSV); - for stdin",
       )
       .option(
         "--format <format>",
@@ -130,17 +131,23 @@ export const recordsCommand = (program: Command, streams: Streams, env: NodeJS.P
       )
       .option(
         "--region <country>",
-        "the country for phone numbers without + in a vCard, a Google Contacts CSV, a WhatsApp chat or a table, " +
-          "such as ru or gb; without it they are kept, not matched",
+        "the country for phone numbers without + in a vCard, a Google Contacts CSV, a WhatsApp chat, a call log or " +
+          "a table, such as ru or gb; without it they are kept, not matched",
       )
       .option("--me <name>", "a WhatsApp chat: your name as the chat writes it, so your messages are outgoing")
       .option(
         "--date-order <order>",
-        "a WhatsApp chat whose dates cannot tell: dmy (day first) or mdy (month first); never guessed",
+        "a WhatsApp chat, a call log CSV or a statement CSV whose dates cannot tell: dmy (day first) or mdy (month " +
+          "first); never guessed",
       )
       .option(
         "--timezone <zone>",
-        "a WhatsApp chat: the zone its times were written in, such as Europe/Madrid; this machine's by default",
+        "a WhatsApp chat or a call log CSV: the zone its times were written in, such as Europe/Madrid; this " +
+          "machine's by default",
+      )
+      .option(
+        "--currency <code>",
+        "a statement CSV with no currency column: its currency, such as EUR; OFX names its own",
       )
       .option("--json", "print JSON; --json=created,errors keeps only those fields")
       .action(
@@ -156,6 +163,7 @@ export const recordsCommand = (program: Command, streams: Streams, env: NodeJS.P
             me?: string
             dateOrder?: string
             timezone?: string
+            currency?: string
           },
         ) => {
           const account = given.account?.trim()
@@ -184,6 +192,7 @@ export const recordsCommand = (program: Command, streams: Streams, env: NodeJS.P
                 ...(given.me === undefined ? {} : { me: given.me }),
                 ...(given.dateOrder === undefined ? {} : { dateOrder: given.dateOrder }),
                 ...(given.timezone === undefined ? {} : { timeZone: given.timezone }),
+                ...(given.currency === undefined ? {} : { currency: given.currency }),
               }),
             ),
           )
@@ -204,7 +213,7 @@ export const recordsCommand = (program: Command, streams: Streams, env: NodeJS.P
     annotate(records.command("import"), { effects: LOCAL_WRITE, output: { entity: "records_receipt" } })
       .description(
         "bring a source's records into the store, once: an envelope, a table, a folder of tables, a vCard or an " +
-          "export of LinkedIn, Google Contacts, a calendar or WhatsApp. The " +
+          "export of LinkedIn, Google Contacts, a calendar, WhatsApp, a phone's call log or a bank. The " +
           "same file twice changes nothing, a lower revision is " +
           "refused, and anything that feeds money totals becomes a proposal for you, never confirmed money. Each " +
           "refusal is also printed on stderr as it happens, one line each, past the receipt's 1000. After it, " +
