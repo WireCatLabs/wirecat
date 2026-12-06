@@ -64,8 +64,8 @@ wcat events list --compact                       # events and calls, newest firs
 **Business data is a lane of `search all`** (`--only business`): invoices, payments, orders, contracts,
 subscriptions, products and wallets, found by the words of their numbers and names only, so a query with an operator
 (`inv?ice`, `-budget`, `budg*`) leaves them out with a reason in `meta.issues`. A hit an import made names its
-source's provider and account. Bank transactions are not in it: `wcat transactions list` filters them. Deals and
-leads are their own lane. When the owner denies `business.list` to the MCP server, the lane is left out and
+source's provider and account. Bank transactions are in it too; `wcat transactions list` filters them by field.
+Deals and leads are their own lane. When the owner denies `business.list` to the MCP server, the lane is left out and
 `meta.issues` says so; `--only business` is then refused.
 
 Cite each result by its reference (`msg:…`, `note:…`, `document:…`) so the owner can open it.

@@ -203,8 +203,8 @@ their numbers and names, beside your messages, mail and notes. `--only business`
 wcat search all 'Rental agreement' --only business
 ```
 
-Bank transactions are not searched: there are too many. `wcat transactions list` narrows them by wallet, status,
-category or project. A search word with an operator, such as `budg*`, leaves business data out and says why.
+Bank transactions are found the same way, by their description. `wcat transactions list` narrows them by wallet,
+status, category or project. A search word with an operator, such as `budg*`, leaves business data out and says why.
 
 Over MCP, an agent's search reads business data unless you deny it: set the `business.list` key in
 [`permissions`](./configuration.md#permissions) to `deny`, and `search all` leaves it out and says so.
