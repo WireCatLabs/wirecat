@@ -5,5 +5,3 @@
   any one question.
 - **`search all --compact` names a calendar event that ranked below a full first page** on one `also:` line under
   the last hit, when its title holds two of the asked words.
-- **`wcat sync` no longer says complete when it stopped with records still to make findable by meaning.** A sync cut
-  short by its time limit answers `complete: false`; the next one goes on.
