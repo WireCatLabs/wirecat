@@ -63,7 +63,7 @@ it("tells the agent to check a hit against the question's details and search aga
   expect(text).toMatch(/near miss, not the answer/)
   expect(text).toMatch(/or only nearly fit/)
   expect(text).toMatch(/never answer from a near record/)
-  expect(text).toMatch(/the latest record stating it wins/)
+  expect(text).toMatch(/The latest\s+record about the same thing wins/)
   expect(text).not.toMatch(/nearly always in the first five/)
   const streams = captureStreams()
   await createProgram({ streams }).parseAsync(["skill", "show", "search"], { from: "user" })
