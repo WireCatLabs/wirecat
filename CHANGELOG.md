@@ -4,6 +4,17 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.10.39 — 06.12.2026
+
+### Fixed
+
+- **`wcat meetings show` shows the text a recording rule's step wrote.** A step with `output: "text"`, answered by a
+  model or by your agent with `wcat recordings update`, looked like an empty summary. Each summary now carries
+  `content`, also for summaries saved before (cli-core 3.15.7).
+- **`wcat recordings rules run <rule> --meeting <ref>` exits 0 while a step waits for your agent.** The recording is
+  listed under `waiting`, and `next` names `wcat recordings show <ref>` and
+  `wcat recordings update <ref> "<rule>" <step> --file -` (cli-core 3.15.7).
+
 ## 3.10.38 — 06.12.2026
 
 ### Fixed
