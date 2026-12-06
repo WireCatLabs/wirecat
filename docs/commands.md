@@ -6764,7 +6764,7 @@ wcat search all <query> [options]
 | `--no-later` | leave out the newer records under the first hits. |
 | `--timeout <duration>` | give up on the search after this — 90s, 2m; 0 for no limit (default: WCAT_SEARCH_TIMEOUT, else 60s). |
 
-**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 23 more; every field: wcat commands info search all
+**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 24 more; every field: wcat commands info search all
 
 **Example:** `wcat search all 'budget harbour'`, `wcat search all 'Rental agreement' --only business`, `wcat search all 'release date' --source zoom:work,notes --json`
 

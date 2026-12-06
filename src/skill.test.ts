@@ -22,6 +22,15 @@ it("ships a skill whose frontmatter and every wcat command it names are valid", 
   expect(validateSkill(readFileSync(skill, "utf8"), { folder: "wcat", program: createProgram() })).toEqual([])
 })
 
+it("keeps latest-wins to records about the same thing", () => {
+  const text = readFileSync(skill, "utf8").replace(/\s+/g, " ")
+  expect(text).toContain(
+    "The latest record about the same thing wins (same person, event, place, year); a newer one about something " +
+      "else does not replace it.",
+  )
+  expect(text).toContain("Start with `wcat search all '<the question in the owner's words>'`")
+})
+
 it("keeps the skill every session reads short, the rest in topics it names", async () => {
   const text = readFileSync(skill, "utf8")
   expect(text.length).toBeLessThan(4000)
@@ -53,7 +62,7 @@ it("tells the agent to check a hit against the question's details and search aga
   expect(text).toMatch(/near miss, not the answer/)
   expect(text).toMatch(/or only nearly fit/)
   expect(text).toMatch(/never answer from a near record/)
-  expect(text).toMatch(/the latest record stating it wins/)
+  expect(text).toMatch(/The latest\s+record about the same thing wins/)
   expect(text).not.toMatch(/nearly always in the first five/)
   const streams = captureStreams()
   await createProgram({ streams }).parseAsync(["skill", "show", "search"], { from: "user" })

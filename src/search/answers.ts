@@ -2,7 +2,7 @@ import type { ErrorCode } from "@wirecat/cli-base"
 import { MAX_NEXT_STEPS, type Missing, type StepDefinition, stepOf } from "@wirecat/cli-base/standards"
 import {
   type AccountKey,
-  allHitItem,
+  allHitItems,
   coverageGaps,
   harderRanking,
   messageHitItem,
@@ -193,7 +193,7 @@ export const allAnswer = (
     : []
   const steps = [...waiting.next, ...archive.next, ...indexing, ...next, ...holding].slice(0, MAX_NEXT_STEPS)
   return listAnswer("search all", {
-    items: found.items.map(allHitItem),
+    items: allHitItems(found),
     limit,
     has_more: found.hasMore,
     ...(steps.length ? { next: steps } : {}),
