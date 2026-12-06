@@ -28,8 +28,9 @@ wcat reads its own store and never sends: to send, sync or change something, use
 2. Check hits against each detail of the question: person, event, day or year, "now". Same topic with another
    person, event or year is a near miss, not the answer. Answer from a line whose text is whole and fits; else
    `wcat show <ref>`, a long one alone. A long text names its next page (`--page 2`): read on to the value.
-   A `later:` line names no sender: open it before naming who wrote it. A suggestion is not a decision. Records
-   disagree or a value changed: the latest record stating it wins; answer it, name the older. Around a message:
+   A `later:` line names no sender: open it before naming who wrote it. A suggestion is not a decision. The latest
+   record about the same thing wins (same person, event, place, year); a newer one about something else does not
+   replace it. Answer it, name the older. A status question: lead with the current state. Around a message:
    `wcat messages show <msg:ref> --before-n 5 --after-n 5`. Never read with another CLI.
 3. Search again when no hit is about the question or the lines answer only part of it, or only nearly fit:
    `wcat search all` with the names or the missing part alone, other words, the other language, a window
@@ -46,7 +47,7 @@ it. A client, deal or events: topic `search`.
 What a search could not cover is under `missing` in `--json`. A `# missing: coverage:` line (nothing found, or a
 `date:` outside what an account holds) gives the period each account holds: read it before you answer "not found".
 When it names a sync, run it only after the owner agrees, then search again. A `<profile>` in it
-means the owner chooses one. Something missing or broken: `wcat doctor --json`.
+means the owner chooses one.
 
 ## Rules
 
@@ -61,4 +62,4 @@ means the owner chooses one. Something missing or broken: `wcat doctor --json`.
 
 `wcat skill show <topic>` prints one: `search` (fields, JSON, windows, sources), `projects`, `meetings`,
 `mail`, `mail-triage`, `proposals` (writes, facts, who is who), `money`, `mcp`, `vocabulary`
-(duplicate tags). One command's options: `wcat <command> --help`.
+(duplicate tags).
