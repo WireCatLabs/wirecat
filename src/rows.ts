@@ -71,10 +71,13 @@ export const ROWS: Readonly<Record<string, RowShape>> = {
     text: ["excerpt"],
     // cli-core keeps a short record whole (WHOLE_HIT_CHARS), so the agent cites it without opening it.
     chars: 1200,
-    under: {
-      field: "later",
-      row: { columns: [{ field: "ref" }, { field: "timestamp", as: "time" }], text: ["excerpt"] },
-    },
+    under: [
+      {
+        field: "later",
+        row: { columns: [{ field: "ref" }, { field: "timestamp", as: "time" }], text: ["excerpt"] },
+      },
+      { field: "also", row: { columns: [{ field: "ref" }, { field: "timestamp", as: "time" }, { field: "title" }] } },
+    ],
   },
   "search notes": {
     columns: [{ field: "ref" }, { field: "updated_at", as: "day" }, { field: ["title", "path"] }],
