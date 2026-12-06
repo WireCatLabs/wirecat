@@ -4,6 +4,25 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.10.40 — 06.12.2026
+
+### Added
+
+- **A long `wcat` call over MCP answers a client that supports tasks with a task**; other clients get today's answer
+  (cli-core 3.16.0).
+
+### Fixed
+
+- **`wcat meetings review` shows the text a recording rule's step wrote.** A step with `output: "text"` (a CRM note,
+  say) looked like an empty summary there. The summary now carries `content`, as `wcat meetings show` does
+  (cli-core 3.16.0).
+- **`wcat search` shows a long record's best matching line in context**, and names an event that ranked just below the
+  page on one `also:` line (cli-core 3.16.0).
+- **`wcat sync` stops scanning for messages without vectors at its deadline**, instead of finishing the scan first
+  (cli-core 3.16.0).
+- **`wcat sync` no longer says complete when it stopped with records still to make findable by meaning.** A sync cut
+  short by its time limit answers `complete: false`; the next one goes on.
+
 ## 3.10.39 — 06.12.2026
 
 ### Fixed
