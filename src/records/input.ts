@@ -19,7 +19,9 @@ import {
   ingest,
   ingestLines,
   ingestVcard,
+  isCallLogCsv,
   isJsonRows,
+  isStatementCsv,
   isVcard,
   isWhatsappChat,
   jsonlLines,
@@ -28,6 +30,7 @@ import {
   type TableEnvelope,
   TableError,
   type TablePlace,
+  textsOf,
   type VcardIssue,
 } from "@wirecat/cli-core"
 import {
@@ -248,8 +251,10 @@ const inputOf = async (
     const top = await topFilesOf(file)
     const kind = format === undefined ? detectedKind(top) : undefined
     if (kind === undefined) return tableOfFolder(file, top)
-    // LinkedIn's archive holds messages.csv, a table's name too; another export beside tables is no export.
-    if (kind !== "linkedin" && top.length > 1 && top.some(({ name }) => TABLE_FILE.test(name)))
+    // LinkedIn's archive holds messages.csv, a table's name too; another export beside tables is no export. A call
+    // log's or a statement's own CSVs are no tables.
+    const isTable = (one: ExportFile) => TABLE_FILE.test(one.name) && detectedKind([one]) !== kind
+    if (kind !== "linkedin" && top.length > 1 && top.some(isTable))
       throw new CliError(
         "validation_error",
         `${file} holds tables and ${kind === "vcard" ? "a vCard address book" : LABELS[kind]}: import each on its ` +
@@ -343,6 +348,17 @@ const OPTION_KINDS = {
   timeZone: { flag: "--timezone", kinds: ["whatsapp", "calls"], what: "a WhatsApp chat or a call log" },
   currency: { flag: "--currency", kinds: ["statement"], what: "a bank statement" },
 } as const satisfies Record<string, { flag: string; kinds: readonly NativeKind[]; what: string }>
+
+/** XML calls and OFX carry their own dates, zone and currency, so these options would be dropped without a word. */
+const CSV_ONLY = {
+  calls: "is for a call log CSV: an XML call log keeps its own times",
+  statement: "is for a statement CSV: OFX names its own dates and currency",
+} as const
+
+const hasCsvOf = (format: "calls" | "statement", files: ExportFile[]) =>
+  textsOf(files, "", (name) => TABLE_FILE.test(name)).files.some(({ text }) =>
+    format === "calls" ? isCallLogCsv(text) : isStatementCsv(text),
+  )
 
 /** Options an export's reader takes, refused before anything is read when their value is wrong. */
 const chatOptions = ({
@@ -439,6 +455,13 @@ export const importRecords = async (
     const { flag, kinds, what } = OPTION_KINDS[given]
     if (input.kind !== "export" || !(kinds as readonly NativeKind[]).includes(input.format))
       await refuse(input, `${flag} is for ${what}`, flag)
+  }
+  if (input.kind === "export" && (input.format === "calls" || input.format === "statement")) {
+    const csvOnly =
+      input.format === "calls" ? (["dateOrder", "timeZone"] as const) : (["dateOrder", "currency"] as const)
+    const given = csvOnly.find((option) => option in chat)
+    if (given !== undefined && !hasCsvOf(input.format, input.files))
+      await refuse(input, `${OPTION_KINDS[given].flag} ${CSV_ONLY[input.format]}`, OPTION_KINDS[given].flag)
   }
   if (input.kind === "export") {
     if (region !== undefined && (input.format === "linkedin" || input.format === "ics" || input.format === "statement"))

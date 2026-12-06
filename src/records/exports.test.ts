@@ -356,6 +356,10 @@ it("imports SMS Backup & Restore's calls XML as calls in the events list, the hi
   const calls = await f.items(OWNER, "events", "list", "event_type:call", "starts_at>=2026-11-01")
   expect(calls).toHaveLength(2)
   expect(await f.item(OWNER, "records", "import", file, ...account)).toMatchObject({ created: 0, unchanged: 2 })
+  await expect(f.run(OWNER, "records", "check", file, ...account, "--timezone", "UTC")).rejects.toMatchObject({
+    message: expect.stringContaining("an XML call log keeps its own times"),
+    details: { param: "--timezone" },
+  })
 })
 
 it("imports a call log CSV in the --timezone given, and refuses one whose dates cannot tell without --date-order", async () => {
@@ -388,6 +392,20 @@ it("imports a statement CSV with --currency as proposed transactions, and refuse
   expect(await f.items(OWNER, "records", "list", ...account, "type:transaction")).toHaveLength(3)
 })
 
+it("imports a folder of monthly statement CSVs as one statement, not as tables", async () => {
+  const f = await businessStore("export-statement-folder")
+  const folder = join(f.dir, "statements")
+  mkdirSync(folder)
+  writeFileSync(join(folder, "2026-12.csv"), STATEMENT)
+  writeFileSync(
+    join(folder, "2027-01.csv"),
+    lines("Date,Type,Description,Paid out,Paid in,Balance", "14/01/2027,DEB,HARBOUR BAKERY,3.10,,988.50"),
+  )
+  const receipt = await f.item(OWNER, "records", "import", folder, "--account", "import:current", "--currency", "GBP")
+  expect(receipt).toMatchObject({ created: 5, errors: [] })
+  expect(receipt.proposed).toHaveLength(4)
+})
+
 it("imports an OFX statement as its wallet and transactions, and takes each option only where it applies", async () => {
   const f = await businessStore("export-statement-ofx")
   const file = join(f.dir, "statement.ofx")
@@ -400,6 +418,8 @@ it("imports an OFX statement as its wallet and transactions, and takes each opti
     ["--timezone", "UTC"],
     ["--region", "gb"],
     ["--me", "Noor"],
+    ["--currency", "EUR"],
+    ["--date-order", "dmy"],
   ] as const)
     await expect(f.run(OWNER, "records", "check", file, ...account, flag, value)).rejects.toMatchObject({
       details: { param: flag },
