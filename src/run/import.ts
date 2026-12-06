@@ -75,6 +75,11 @@ export interface ImportRun {
    * (`store.busy`). Named in `meta.issues`, but the run does not fail for it.
    */
   deferred?: ImportRun["failed"]
+  /**
+   * What a step left out and every run will leave out, such as a transcript too long to embed. Named in
+   * `meta.issues`, but neither fails the run nor counts as a deferral: retrying cannot clear it.
+   */
+  leftOut?: ImportRun["failed"]
   /** Why a timer run did nothing: another sync held the lock. */
   skipped?: string
   /** The last step, "memories follow sources": what `memories check` answers. */
@@ -160,6 +165,7 @@ const text = (run: ImportRun): string =>
       : [`people: ${run.people.merged} joined, ${run.people.proposed} new matches — wcat people review`]),
     ...run.failed.map(({ source, reason }) => `failed ${source}: ${reason}`),
     ...(run.deferred ?? []).map(({ source, reason }) => `deferred ${source} to the next run: ${reason}`),
+    ...(run.leftOut ?? []).map(({ source, reason }) => `left out by ${source}: ${reason}`),
     ...(run.sourceCheck?.raised
       ? [
           `memories follow sources: ${run.sourceCheck.raised} raised for review — wcat review list kind:memory_source_review`,
@@ -359,7 +365,7 @@ export const syncCommand = (
     const startedAt = Date.now()
     const answer = () => {
       const next = syncSteps(run)
-      const unfinished = [...run.failed, ...(run.deferred ?? [])]
+      const unfinished = [...run.failed, ...(run.deferred ?? []), ...(run.leftOut ?? [])]
       return itemAnswer(run, {
         ...(next.length ? { next } : {}),
         meta: {
@@ -440,9 +446,21 @@ export const syncCommand = (
         })
         // zm imports meetings without embedding them; only its own command embedded them, one account at a time.
         await attempt("meetings by meaning", async () => {
-          const embedded = await embedMeetingChunks(store, embedding)
+          const { tooLong, ...embedded } = await embedMeetingChunks(store, embedding)
           if (embedded.chunks > 0 || (embedded.left && embedded.notEmbedded === undefined))
             run.meetingsEmbedded = embedded
+          if (tooLong)
+            run.leftOut = [
+              ...(run.leftOut ?? []),
+              {
+                source: "meetings by meaning",
+                code: "validation_error",
+                reasonId: "meeting.transcript-too-long",
+                reason:
+                  `${tooLong} ${tooLong === 1 ? "transcript is" : "transcripts are"} too long to embed, ` +
+                  "so search finds them by words only",
+              },
+            ]
         })
         await attempt("posts by meaning", async () => {
           const embedded = await embedPostChunks(store, embedding)

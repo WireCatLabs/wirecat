@@ -178,7 +178,9 @@ it skips the update check and, when the timer is off in the settings, does nothi
 run: the answer lists it under `deferred` and in `meta.issues` with the reason `store.busy`, and the run exits 0, so
 systemd raises no failure alert. After 6 such runs in a row (half an hour at the default interval), `wcat jobs status`
 and the notice after each command name it as failing until a timer run passes, so a store that stays busy is seen. A
-`wcat sync` you start yourself fails with `store.busy`.
+`wcat sync` you start yourself fails with `store.busy`. A meeting transcript too long to embed (over 4 MiB or 10000
+lines) is listed under `left_out` and in `meta.issues` on every run, timer or not, and the run still exits 0: search
+finds that meeting by its words.
 
 > ⚠ **Set these variables everywhere, or nowhere.** A command run without them reads other settings and another
 > store, and says your folders or mail are not there. The timer keeps the ones set when you ran `wcat jobs start`;
