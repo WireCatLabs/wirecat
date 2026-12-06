@@ -177,7 +177,7 @@ export const search: readonly SharedContractOverride[] = [
       {
         flags: "--only <resources>",
         description:
-          "messages,mail,notes,events,crm,business,meetings,tracker,people,tags,projects,organizations,memories,posts,tasks, separated by commas",
+          "messages,mail,notes,events,crm,business,meetings,tracker,code,people,tags,projects,organizations,memories,posts,tasks, separated by commas",
         takes_value: true,
         mandatory: false,
       },
