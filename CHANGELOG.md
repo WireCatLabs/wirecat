@@ -4,6 +4,30 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.10.34 — 06.12.2026
+
+### Fixed
+
+- **A long meeting transcript no longer fails `wcat sync`.** The "meetings by meaning" step failed with "Transcript
+  exceeds the vector text read budget" once the stored transcripts passed 4 MiB together, so every timer run exited
+  1 and raised its desktop alert. cli-core 3.15.0 reads them a page at a time within that budget. A transcript over it
+  on its own (over 4 MiB or 10000 lines) is left out: the sync names how many under `left_out` and in `meta.issues`,
+  search still finds them by words, and the run exits 0.
+- **Agents using the wcat skill say "not found" when no record states the asked fact.** On questions the archive
+  could not answer, agents answered from a record on the same topic that stated another fact: the new time of a moved
+  event when the owner asked for the original one, a message when a call was asked. The skill now has the agent
+  answer only from records that state the facts the answer rests on. Without one, the agent says "not found", what it
+  searched, and the closest record with how it differs. A judgement worked out from stated facts (free or not, a
+  count) still counts, and a record that states the fact is still the answer.
+- **One `wcat sync` embeds the whole backlog for search by meaning.** Each step of a sync embedded at most 600
+  chunks, scaled down by the model's speed: with EmbeddingGemma, the default model, a sync embedded 97 meeting chunks,
+  so 1,500 took about fifteen syncs. Now every step embeds until nothing is left or the sync's time budget is spent:
+  `--timeout` when given, otherwise 10 minutes from the start of the sync. Each batch is saved, so a sync stopped by
+  the budget answers `left` with the next step `wcat sync`, and the next run goes on. `--no-embed` and a missing
+  model work as before. Notes are embedded by the files CLI and keep its own limit per run. A long sync holds the
+  sync lock longer, so a `wcat sync` started by hand during a timer run is refused with `sync.running` for up to
+  about 10 minutes.
+
 ## 3.10.33 — 05.12.2026
 
 ### Added
