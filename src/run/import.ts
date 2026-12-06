@@ -165,7 +165,7 @@ const text = (run: ImportRun): string =>
       : [`people: ${run.people.merged} joined, ${run.people.proposed} new matches — wcat people review`]),
     ...run.failed.map(({ source, reason }) => `failed ${source}: ${reason}`),
     ...(run.deferred ?? []).map(({ source, reason }) => `deferred ${source} to the next run: ${reason}`),
-    ...(run.leftOut ?? []).map(({ source, reason }) => `left out of ${source}: ${reason}`),
+    ...(run.leftOut ?? []).map(({ source, reason }) => `left out by ${source}: ${reason}`),
     ...(run.sourceCheck?.raised
       ? [
           `memories follow sources: ${run.sourceCheck.raised} raised for review — wcat review list kind:memory_source_review`,
@@ -455,10 +455,10 @@ export const syncCommand = (
               {
                 source: "meetings by meaning",
                 code: "validation_error",
-                reasonId: "input.invalid",
+                reasonId: "meeting.transcript-too-long",
                 reason:
-                  `${tooLong} ${tooLong === 1 ? "transcript is" : "transcripts are"} too long to embed ` +
-                  "(over 4 MiB or 10000 lines); search finds them by words",
+                  `${tooLong} ${tooLong === 1 ? "transcript is" : "transcripts are"} too long to embed, ` +
+                  "so search finds them by words only",
               },
             ]
         })

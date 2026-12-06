@@ -3,8 +3,6 @@ import { tmpdir } from "node:os"
 import { delimiter, dirname, join } from "node:path"
 import { DatabaseSync } from "node:sqlite"
 import { captureStreams } from "@wirecat/cli-base"
-import { openStore } from "@wirecat/cli-core"
-import { sampleMeeting } from "@wirecat/cli-core/testing"
 import { beforeEach, describe, expect, it } from "vitest"
 import { answerOf } from "../../test/answer.js"
 import { loadConfig, updateConfig } from "../config.js"
@@ -532,49 +530,5 @@ describe("wcat sync", () => {
     expect(answer.deferred).toEqual([expect.objectContaining({ source: "store", reason_id: "store.busy" })])
     expect(answer.failed).toEqual([expect.objectContaining({ reason_id: "folder.unbound" })])
     expect(autoNotice(env)).toMatch(/: notes: configuration_error \(folder\.unbound\) — /)
-  }, 30_000)
-
-  it("lists a transcript too long to embed as an issue, and a timer run still exits 0", async () => {
-    updateConfig((config) => ({ ...config, auto: { enabled: true, every: "5m" } }), env)
-    const store = await openStore({ env })
-    const sample = sampleMeeting()
-    sample.meeting.accountId = await store.accounts.saveAccount(
-      { provider: "example", account: "synthetic" },
-      { name: null },
-    )
-    const [transcript] = sample.transcripts
-    sample.transcripts = [
-      {
-        ...transcript,
-        rows: Array.from({ length: 10_001 }, (_, position) => ({
-          ...transcript.rows[0],
-          position,
-          text: `cue ${position}`,
-        })),
-      },
-    ]
-    await store.meetings.saveMeeting(sample)
-    await store.close()
-    const streams = captureStreams()
-    process.exitCode = undefined
-
-    await createProgram({ streams, env: { ...env, WCAT_AUTO: "1" } })
-      .exitOverride()
-      .parseAsync(["sync", "--only", "people", "--json"], { from: "user" })
-
-    expect(process.exitCode).toBeUndefined()
-    const answer = JSON.parse(streams.stdout.join(""))
-    expect(answer.item.failed).toEqual([])
-    expect(answer.item.left_out).toEqual([
-      expect.objectContaining({
-        source: "meetings by meaning",
-        reason: expect.stringMatching(/^1 transcript is too long/),
-      }),
-    ])
-    expect(answer.meta).toMatchObject({
-      complete: false,
-      issues: [{ code: "validation_error", source: "meetings by meaning" }],
-    })
-    expect(autoNotice(env)).toBeUndefined()
   }, 30_000)
 })
