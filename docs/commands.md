@@ -6755,7 +6755,7 @@ wcat search all <query> [options]
 | `--exact` | words as written; skip meaning search. |
 | `--timezone <zone>` | IANA timezone for calendar date boundaries. |
 | `--json` | print JSON; --json=id,title keeps only those fields. |
-| `--only <resources>` | messages,mail,notes,events,crm,business,meetings,tracker,people,tags,projects,organizations,memories,posts,tasks, separated by commas. |
+| `--only <resources>` | messages,mail,notes,events,crm,business,meetings,tracker,code,people,tags,projects,organizations,memories,posts,tasks, separated by commas. |
 | `--source <accounts>` | only these accounts, separated by commas: provider:account as a hit shows it, a provider, a kind or group:<name>; each resource reads the ones of its kind, and one it names none of is left out. |
 | `--plain-order` | best first by the words alone, without moving mail from suspicious senders down. |
 | `--quick` | words and word starts only, for typing as you go: no meaning, no typo fixes, nothing written. |

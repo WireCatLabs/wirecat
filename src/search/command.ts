@@ -58,6 +58,7 @@ const ONLY: readonly string[] = [
   "business",
   "meetings",
   "tracker",
+  "code",
   "people",
   "tags",
   "projects",
