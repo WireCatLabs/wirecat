@@ -18,10 +18,16 @@ import {
   type MessageStore,
 } from "@wirecat/cli-core"
 
-/** The exports of other apps `--format` names; vCard is read on its own path, as before. */
-export type NativeKind = Exclude<ExportKind, "vcard">
+/**
+ * The exports `records import` reads. cli-core may read more kinds (a call log, a bank statement) before wcat wires
+ * them in, so wcat's own list is named here rather than taken from cli-core's union.
+ */
+export type RecordsKind = Extract<ExportKind, "linkedin" | "google-contacts" | "vcard" | "ics" | "whatsapp">
 
-export const EXPORT_KINDS: readonly ExportKind[] = ["linkedin", "google-contacts", "vcard", "ics", "whatsapp"]
+/** The exports of other apps `--format` names; vCard is read on its own path, as before. */
+export type NativeKind = Exclude<RecordsKind, "vcard">
+
+export const EXPORT_KINDS: readonly RecordsKind[] = ["linkedin", "google-contacts", "vcard", "ics", "whatsapp"]
 
 const LABELS: Record<NativeKind, string> = {
   linkedin: "a LinkedIn archive",
@@ -40,7 +46,7 @@ const isZipBytes = (bytes: Uint8Array) => bytes[0] === 0x50 && bytes[1] === 0x4b
  * stdin has no name, and a reader that is not given a zip finds its file by name. WhatsApp is left out: its thread id
  * comes from the file's name, so a chat sent on stdin would never meet the same chat imported from its file.
  */
-const STDIN_NAMES: Record<Exclude<ExportKind, "whatsapp">, string> = {
+const STDIN_NAMES: Record<Exclude<RecordsKind, "whatsapp">, string> = {
   linkedin: "Connections.csv",
   "google-contacts": "contacts.csv",
   vcard: "contacts.vcf",
@@ -115,14 +121,14 @@ export const allFilesOf = async (folder: string): Promise<ExportFile[]> => {
  * A folder of the kind's files, named `<folder>/<name>`: WhatsApp's `_chat.txt` is named after the folder that holds
  * it. Only LinkedIn's archive is read below its top.
  */
-export const kindFilesOf = async (folder: string, kind: ExportKind): Promise<ExportFile[]> => {
+export const kindFilesOf = async (folder: string, kind: RecordsKind): Promise<ExportFile[]> => {
   if (kind === "linkedin") return allFilesOf(folder)
   const top = basename(resolve(folder))
   return (await topFilesOf(folder)).map((file) => ({ ...file, name: `${top}/${file.name}` }))
 }
 
 /** stdin as one file of the kind `--format` names: a zip as its bytes, anything else as text. */
-export const stdinFileOf = async (stdin: NodeJS.ReadableStream, kind: ExportKind): Promise<ExportFile> => {
+export const stdinFileOf = async (stdin: NodeJS.ReadableStream, kind: RecordsKind): Promise<ExportFile> => {
   if (kind === "whatsapp")
     throw new CliError("validation_error", "a WhatsApp chat is imported from its file or zip, not from stdin", {
       param: "path",

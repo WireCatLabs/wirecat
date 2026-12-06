@@ -8,7 +8,6 @@ import {
   type EnvelopeOptions,
   type EnvelopeSource,
   type ExportFile,
-  type ExportKind,
   envelopeOfCsv,
   envelopeOfFolder,
   envelopeOfJsonRows,
@@ -38,6 +37,7 @@ import {
   kindFilesOf,
   type NativeKind,
   oneTextOf,
+  type RecordsKind,
   stdinFileOf,
   topFilesOf,
 } from "./exports.js"
@@ -59,7 +59,13 @@ export type Receipt = Omit<IngestReceipt, "errors"> & {
 export const FORMATS = [...EXPORT_KINDS, "tables", "envelope"] as const
 export type Format = (typeof FORMATS)[number]
 
-const isExportKind = (format: string | undefined): format is ExportKind => EXPORT_KINDS.includes(format as ExportKind)
+const isExportKind = (format: string | undefined): format is RecordsKind => EXPORT_KINDS.includes(format as RecordsKind)
+
+/** An export cli-core detects that wcat does not import yet is read as tables, as before cli-core knew it. */
+const detectedKind = (files: ExportFile[]): RecordsKind | undefined => {
+  const kind = detectExport(files)
+  return isExportKind(kind) ? kind : undefined
+}
 
 /** A sheet's line (the header is 1) and column, beside each pointer of a receipt read from CSV. */
 type Placed = { pointer: string; place?: TablePlace }
@@ -193,7 +199,7 @@ const TABLE_HINT = `a table holds one type: --type ${TABLE_RECORD_TYPES.join("|"
 const FORMAT_HINT = `an export of another app: --format ${EXPORT_KINDS.join("|")}, or envelope`
 
 /** A detected or named export: a vCard keeps its own path; the others go to their reader. */
-const exportInput = (format: ExportKind, files: ExportFile[]): Input =>
+const exportInput = (format: RecordsKind, files: ExportFile[]): Input =>
   format === "vcard"
     ? { kind: "vcard", text: oneTextOf(files, "a vCard address book").text }
     : { kind: "export", format, files }
@@ -239,7 +245,7 @@ const inputOf = async (
         param: "--type",
       })
     const top = await topFilesOf(file)
-    const kind = format === undefined ? detectExport(top) : undefined
+    const kind = format === undefined ? detectedKind(top) : undefined
     if (kind === undefined) return tableOfFolder(file, top)
     // LinkedIn's archive holds messages.csv, a table's name too; a calendar or chat beside tables is no export.
     if (kind !== "linkedin" && top.length > 1 && top.some(({ name }) => TABLE_FILE.test(name)))
@@ -253,7 +259,7 @@ const inputOf = async (
   }
   if (format === undefined && type === undefined && file !== "-" && SNIFFED.test(file) && !(await startsAsJson(file))) {
     const one = await exportFileOf(file, basename(file))
-    const kind = detectExport([one])
+    const kind = detectedKind([one])
     if (kind !== undefined) return exportInput(kind, [one])
     if (EXPORT_ONLY.test(file))
       throw new CliError("validation_error", `${file} is no export wcat knows; name it with ${FORMAT_HINT}`, {
