@@ -6,11 +6,14 @@ import {
   type Deadline,
   embedBusinessRecords,
   embedContent,
+  embedCrmActivities,
   embedEvents,
-  embedImportedMessages,
   embedMail as embedMailChunksOf,
   embedMeetingTranscripts,
   embedMemories,
+  embedNotes,
+  embedStoredMessages,
+  embedTracker,
   type MessageStore,
   sharedModelsDirectory,
 } from "@wirecat/cli-core"
@@ -95,6 +98,8 @@ export interface NoteChunksEmbedded {
   chunks: number
   /** Chunks left for the next run, when the run's bound stopped it. */
   left: boolean
+  /** How many chunks still have no vector, when the step can count them: 0 means all of them are found by meaning. */
+  remaining?: number
   /** Why nothing was embedded, when nothing could be. */
   notEmbedded?: string
   /** Records left out because one alone is over the store's text read budget; they stay found by words. */
@@ -170,7 +175,18 @@ export const combinedEnrichment = (...parts: (EnrichmentReport | undefined)[]): 
  * Embeds mail's chunks that have no vector yet, until the deadline; a missing model is reported, never downloaded.
  * Enrichment, which costs money, keeps its own per-run cap in cli-core.
  */
-export const embedMailChunks = async (
+export const embedMailChunks = (store: MessageStore, options: EmbedOptions & { keyring?: KeyringStore } = {}) =>
+  embedEnriched(embedMailChunksOf, store, options)
+
+/**
+ * Embeds notes' and documents' chunks (files, drive, ydisk, a tracker's documents) as their CLI's sync does, so one
+ * `wcat sync` finds them by meaning even when that CLI's sync ran out of time; a chunk it embedded is skipped.
+ */
+export const embedDocumentChunks = (store: MessageStore, options: EmbedOptions & { keyring?: KeyringStore } = {}) =>
+  embedEnriched(embedNotes, store, options)
+
+const embedEnriched = async (
+  embedder: typeof embedMailChunksOf,
   store: MessageStore,
   options: EmbedOptions & { keyring?: KeyringStore } = {},
 ): Promise<NoteChunksEmbedded> => {
@@ -178,7 +194,7 @@ export const embedMailChunks = async (
   if (!embed) return { chunks: 0, left: true, notEmbedded: "embedding is off" }
   try {
     // wcat's identity lets enrichment read the key wcat's keyring entry holds.
-    const done = await embedMailChunksOf(store, {
+    const done = await embedder(store, {
       ...bounds(options),
       command: APP.command,
       app: APP,
@@ -186,7 +202,12 @@ export const embedMailChunks = async (
       ...(keyring ? { keyring } : {}),
     })
     const enrichment = reportOf(done.enrichment)
-    return { chunks: done.embedded, left: done.left, ...(enrichment ? { enrichment } : {}) }
+    return {
+      chunks: done.embedded,
+      left: done.left,
+      ...(done.remaining === undefined ? {} : { remaining: done.remaining }),
+      ...(enrichment ? { enrichment } : {}),
+    }
   } catch (error) {
     if (!isMissingModel(error)) throw error
     const enrichment = isCliError(error) ? reportOf(error.details.enrichment as Enriched) : undefined
@@ -214,7 +235,12 @@ const embedBounded = async (
       command: APP.command,
       ...(env === undefined ? {} : { env }),
     })
-    return { chunks: done.embedded, left: done.left, ...(done.tooLong ? { tooLong: done.tooLong } : {}) }
+    return {
+      chunks: done.embedded,
+      left: done.left,
+      ...(done.remaining === undefined ? {} : { remaining: done.remaining }),
+      ...(done.tooLong ? { tooLong: done.tooLong } : {}),
+    }
   } catch (error) {
     if (!isMissingModel(error)) throw error
     return { chunks: 0, left: true, notEmbedded: missingModel(error, env) }
@@ -233,11 +259,20 @@ export const embedEventChunks = (store: MessageStore, options: EmbedOptions = {}
   embedBounded(embedEvents, store, options)
 
 /**
- * Embeds messages imported through wcat (a WhatsApp chat, SMS) as a messenger CLI embeds its own: no messenger CLI
- * syncs their accounts, so without this they stay found by words only.
+ * Embeds every account's messages, each on its own: those imported through wcat (a WhatsApp chat, SMS), which no
+ * messenger CLI syncs, and those tg, max, slk and wa synced, so no messenger's own step has to run first. A message
+ * its messenger already embedded has the same passage and hash, and is skipped.
  */
-export const embedImportedMessageChunks = (store: MessageStore, options: EmbedOptions = {}) =>
-  embedBounded(embedImportedMessages, store, options)
+export const embedMessageChunks = (store: MessageStore, options: EmbedOptions = {}) =>
+  embedBounded(embedStoredMessages, store, options)
+
+/** Embeds the issues, projects and comments lnr and gthb synced, as their `sync` does until its deadline. */
+export const embedTrackerChunks = (store: MessageStore, options: EmbedOptions = {}) =>
+  embedBounded(embedTracker, store, options)
+
+/** Embeds the CRM activities and tasks amo, attio, hubspot and b24 copied, as their `sync` does until its deadline. */
+export const embedCrmChunks = (store: MessageStore, options: EmbedOptions = {}) =>
+  embedBounded(embedCrmActivities, store, options)
 
 /**
  * Embeds the transcripts of every meeting account in the store (a Zoom import, say) as zm's `meetings embeddings`

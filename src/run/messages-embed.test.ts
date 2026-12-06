@@ -137,16 +137,18 @@ it("embeds messages imported through wcat, reports them left when the time budge
 
   // A 5 s timeout is all margin, so every step stops before its first batch.
   const first = await run("sync", "--only", "mail", "--timeout", "5s", "--json")
-  expect(first.item.messages_embedded).toEqual({ chunks: 0, left: true })
+  expect(first.item.messages_embedded).toMatchObject({ chunks: 0, left: true })
+  expect(first.item.messages_embedded.remaining).toBeGreaterThan(0)
   expect(counts()).toEqual({ messages: LINES.length + 2, without: LINES.length + 2, bare: 0 })
   expect(first.next).toEqual(
     expect.arrayContaining([
-      expect.objectContaining({ step: "sync.embed-more", why: expect.stringContaining("imported messages") }),
+      expect.objectContaining({ step: "sync.embed-more", why: expect.stringContaining("messages") }),
     ]),
   )
 
   const second = await run("sync", "--only", "mail", "--json")
-  expect(second.item.messages_embedded).toEqual({ chunks: LINES.length + 2, left: false })
+  expect(second.item.messages_embedded).toEqual({ chunks: LINES.length + 2, left: false, remaining: 0 })
+  expect(second.item.remaining).toBe(0)
   expect(counts()).toEqual({ messages: LINES.length + 2, without: 0, bare: 0 })
 
   const third = await run("sync", "--only", "mail", "--json")

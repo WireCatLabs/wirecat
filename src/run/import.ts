@@ -28,13 +28,16 @@ import {
   EMBED_BUDGET_MS,
   type EnrichmentReport,
   embedBusinessChunks,
+  embedCrmChunks,
   embedDeadline,
+  embedDocumentChunks,
   embedEventChunks,
-  embedImportedMessageChunks,
   embedMailChunks,
   embedMeetingChunks,
   embedMemoryChunks,
+  embedMessageChunks,
   embedPostChunks,
+  embedTrackerChunks,
   type NoteChunksEmbedded,
 } from "../search/embed.js"
 import { applyAuto, autoState, countDeferral, DEFERRALS_BEFORE_FAILING, recordAutoRun, UNIT } from "./auto.js"
@@ -58,14 +61,28 @@ export interface ImportRun {
   memoriesEmbedded?: Omit<NoteChunksEmbedded, "enrichment">
   /** Calendar events' chunks embedded for search by meaning this run; absent when there was nothing to embed. */
   eventsEmbedded?: Omit<NoteChunksEmbedded, "enrichment">
-  /** Messages imported through wcat (WhatsApp, SMS) embedded for search by meaning; absent when there was nothing. */
+  /**
+   * Messages of every account embedded for search by meaning: imported through wcat (WhatsApp, SMS) or synced by a
+   * messenger CLI (tg, max, slk, wa); absent when there was nothing.
+   */
   messagesEmbedded?: Omit<NoteChunksEmbedded, "enrichment">
+  /** Notes' and documents' chunks the files, drive or ydisk sync left without a vector, embedded this run. */
+  documentsEmbedded?: Omit<NoteChunksEmbedded, "enrichment">
+  /** Tracker issues, projects and comments (lnr, gthb) embedded this run; absent when there was nothing. */
+  trackerEmbedded?: Omit<NoteChunksEmbedded, "enrichment">
+  /** CRM activities and tasks (amo, attio, hubspot, b24) embedded this run; absent when there was nothing. */
+  crmEmbedded?: Omit<NoteChunksEmbedded, "enrichment">
   /** Payments, bank transactions, tasks and people embedded for search by meaning; absent when there was nothing. */
   recordsEmbedded?: Omit<NoteChunksEmbedded, "enrichment">
   /** Meeting transcripts of every meeting account embedded for search by meaning; absent when there was nothing. */
   meetingsEmbedded?: Omit<NoteChunksEmbedded, "enrichment">
   /** Content posts' and pages' chunks embedded for search by meaning this run; absent when there was nothing. */
   postsEmbedded?: Omit<NoteChunksEmbedded, "enrichment">
+  /**
+   * Chunks of every kind still without a vector after this run, summed over the steps; 0 means every record is found
+   * by meaning. Absent when a step could not count what it left.
+   */
+  remaining?: number
   /** What enrichment sent to the owner's chosen provider this run, notes and mail together; absent when it is off. */
   enrichment?: EnrichmentReport
   /** A source that failed; the others still ran. `reasonId` names the failure from a fixed list, `reason` says it. */
@@ -90,6 +107,34 @@ export interface ImportRun {
   people?: { merged: number; proposed: number; skipped: number }
 }
 
+type MeaningField =
+  | "notesEmbedded"
+  | "mailEmbedded"
+  | "memoriesEmbedded"
+  | "eventsEmbedded"
+  | "documentsEmbedded"
+  | "trackerEmbedded"
+  | "crmEmbedded"
+  | "recordsEmbedded"
+  | "meetingsEmbedded"
+  | "postsEmbedded"
+  | "messagesEmbedded"
+
+/** Each embedding step's answer field and what its text line names, in the order a sync runs them. */
+const MEANING_STEPS: readonly (readonly [MeaningField, string])[] = [
+  ["notesEmbedded", "notes"],
+  ["mailEmbedded", "mail"],
+  ["memoriesEmbedded", "memories"],
+  ["eventsEmbedded", "calendar events"],
+  ["documentsEmbedded", "notes and documents"],
+  ["trackerEmbedded", "issues, projects and comments"],
+  ["crmEmbedded", "CRM activities and tasks"],
+  ["recordsEmbedded", "payments, transactions, tasks and people"],
+  ["meetingsEmbedded", "meetings"],
+  ["postsEmbedded", "posts"],
+  ["messagesEmbedded", "messages"],
+]
+
 const text = (run: ImportRun): string =>
   [
     ...run.notes.flatMap((n) => [
@@ -103,62 +148,17 @@ const text = (run: ImportRun): string =>
         ? [`  and ${(n.notRead?.length ?? 0) - NOT_READ_SHOWN} more not read — --json lists them all`]
         : []),
     ]),
-    ...(run.notesEmbedded === undefined
-      ? []
-      : [
-          `notes by meaning: ${run.notesEmbedded.chunks} chunks embedded` +
-            (run.notesEmbedded.notEmbedded !== undefined
-              ? ` — ${run.notesEmbedded.notEmbedded}`
-              : run.notesEmbedded.left
-                ? " — more notes and documents still lack vectors: run wcat sync again"
-                : ""),
-        ]),
-    ...(run.mailEmbedded === undefined
-      ? []
-      : [
-          `mail by meaning: ${run.mailEmbedded.chunks} chunks embedded` +
-            (run.mailEmbedded.notEmbedded !== undefined
-              ? ` — ${run.mailEmbedded.notEmbedded}`
-              : run.mailEmbedded.left
-                ? " — more next run"
-                : ""),
-        ]),
-    ...(run.memoriesEmbedded === undefined
-      ? []
-      : [
-          `memories by meaning: ${run.memoriesEmbedded.chunks} chunks embedded` +
-            (run.memoriesEmbedded.left ? " — more next run" : ""),
-        ]),
-    ...(run.eventsEmbedded === undefined
-      ? []
-      : [
-          `events by meaning: ${run.eventsEmbedded.chunks} chunks embedded` +
-            (run.eventsEmbedded.left ? " — more next run" : ""),
-        ]),
-    ...(run.messagesEmbedded === undefined
-      ? []
-      : [
-          `imported messages by meaning: ${run.messagesEmbedded.chunks} chunks embedded` +
-            (run.messagesEmbedded.left ? " — more next run" : ""),
-        ]),
-    ...(run.recordsEmbedded === undefined
-      ? []
-      : [
-          `payments, transactions, tasks and people by meaning: ${run.recordsEmbedded.chunks} chunks embedded` +
-            (run.recordsEmbedded.left ? " — more next run" : ""),
-        ]),
-    ...(run.meetingsEmbedded === undefined
-      ? []
-      : [
-          `meetings by meaning: ${run.meetingsEmbedded.chunks} chunks embedded` +
-            (run.meetingsEmbedded.left ? " — more next run" : ""),
-        ]),
-    ...(run.postsEmbedded === undefined
-      ? []
-      : [
-          `posts by meaning: ${run.postsEmbedded.chunks} chunks embedded` +
-            (run.postsEmbedded.left ? " — more next run" : ""),
-        ]),
+    ...MEANING_STEPS.flatMap(([field, what]) => {
+      const step = run[field]
+      if (step === undefined) return []
+      const rest =
+        step.notEmbedded !== undefined
+          ? ` — ${step.notEmbedded}`
+          : step.left
+            ? `, ${step.remaining || "more"} left — run wcat sync again`
+            : ""
+      return [`${what} by meaning: ${step.chunks} chunks embedded${rest}`]
+    }),
     ...(run.enrichment === undefined ? [] : [enrichmentLine(run.enrichment)]),
     ...(run.people === undefined || run.people.merged + run.people.proposed === 0
       ? []
@@ -200,16 +200,15 @@ const EMBED_MORE: StepDefinition = {
 }
 
 const leftToEmbed = (run: ImportRun) =>
-  [
-    run.notesEmbedded?.left ? "notes and documents" : undefined,
-    run.mailEmbedded?.left ? "mail" : undefined,
-    run.memoriesEmbedded?.left ? "memories" : undefined,
-    run.eventsEmbedded?.left ? "calendar events" : undefined,
-    run.messagesEmbedded?.left ? "imported messages" : undefined,
-    run.recordsEmbedded?.left ? "payments, transactions, tasks and people" : undefined,
-    run.meetingsEmbedded?.left ? "meetings" : undefined,
-    run.postsEmbedded?.left ? "posts" : undefined,
-  ].filter((what) => what !== undefined)
+  MEANING_STEPS.flatMap(([field, what]) => (run[field]?.left && run[field]?.notEmbedded === undefined ? [what] : []))
+
+/** Chunks of every kind still without a vector, as the steps counted them: 0 means everything is found by meaning. */
+const remainingOf = (run: ImportRun): number | undefined => {
+  const counted = MEANING_STEPS.map(([field]) => run[field]).filter((step) => step !== undefined)
+  const uncounted = [...run.failed, ...(run.deferred ?? [])].some(({ source }) => source.endsWith("by meaning"))
+  if (uncounted || counted.some((step) => step.left && step.remaining === undefined)) return undefined
+  return counted.reduce((sum, step) => sum + (step.remaining ?? 0), 0)
+}
 
 /** The text's pointers, as steps: an answer read as JSON has no text. */
 const syncSteps = (run: ImportRun) => [
@@ -304,9 +303,10 @@ export const syncCommand = (
   annotate(program.command("sync"), { effects: FETCH, partial: true })
     .summary("embed stored mail for search by meaning, match people, and sync notes through files")
     .description(
-      "embed the mail, memories, calendar events, imported messages, payments, transactions, tasks, people, " +
-        "meeting transcripts and posts already " +
-        "stored for search by meaning, match people across sources (wcat people scan), and " +
+      "embed what every WireCat CLI stored that has no vector yet (mail, memories, calendar events, notes, " +
+        "documents, issues, CRM activities, payments, transactions, tasks, people, meeting transcripts, posts and " +
+        "the messages of every account) for search by meaning, until its time budget; match people across sources " +
+        "(wcat people scan), and " +
         "run files sync when the files CLI is installed, which brings notes folders up to date; the mail CLI syncs " +
         "the mail itself (mail <profile> sync)",
     )
@@ -315,7 +315,7 @@ export const syncCommand = (
       "notes,mail,people, separated by commas; notes runs files sync, mail embeds stored mail only, people links who is who",
       onlyOf,
     )
-    .option("--no-embed", "skip embedding notes and mail for search by meaning this run")
+    .option("--no-embed", "skip embedding for search by meaning this run")
     .option(
       "--timeout <duration>",
       `stop after this long, e.g. 10m; progress so far is kept (default: no limit, and embedding for search by meaning stops after ${EMBED_BUDGET_MS / 60_000}m)`,
@@ -411,6 +411,13 @@ export const syncCommand = (
           failed({ source, code: failure.code, reasonId: failure.reason, reason })
         }
       }
+      // A step that could not embed (no model, embedding off) could not count what is left either.
+      let unmeasured = false
+      const keep = (field: MeaningField, embedded: Omit<NoteChunksEmbedded, "enrichment">, always = false) => {
+        if (embedded.notEmbedded !== undefined) unmeasured = true
+        if (always || embedded.chunks > 0 || (embedded.left && embedded.notEmbedded === undefined))
+          run[field] = embedded
+      }
       try {
         if (synced.has("mail"))
           await attempt("mail by meaning", async () => {
@@ -418,37 +425,43 @@ export const syncCommand = (
               ...embedding,
               ...(keyring ? { keyring } : {}),
             })
-            run.mailEmbedded = embedded
+            keep("mailEmbedded", embedded, true)
             enriched.push(enrichment)
           })
         // Memories are the store's own, so every sync embeds them; a missing model is mail's line already.
         await attempt("memories by meaning", async () => {
-          const embedded = await embedMemoryChunks(store, embedding)
-          if (embedded.chunks > 0 || (embedded.left && embedded.notEmbedded === undefined))
-            run.memoriesEmbedded = embedded
+          keep("memoriesEmbedded", await embedMemoryChunks(store, embedding))
         })
         // Events imported through wcat (records import of an .ics file or a call log) have no other embedder.
         await attempt("events by meaning", async () => {
-          const embedded = await embedEventChunks(store, embedding)
-          if (embedded.chunks > 0 || (embedded.left && embedded.notEmbedded === undefined))
-            run.eventsEmbedded = embedded
+          keep("eventsEmbedded", await embedEventChunks(store, embedding))
         })
-        // Messages imported through wcat (records import of a WhatsApp chat or SMS) have no messenger CLI to embed them.
-        await attempt("imported messages by meaning", async () => {
-          const embedded = await embedImportedMessageChunks(store, embedding)
-          if (embedded.chunks > 0 || (embedded.left && embedded.notEmbedded === undefined))
-            run.messagesEmbedded = embedded
+        // Each CLI's sync embeds its own kind until its deadline; these finish what an earlier sync left, so one
+        // wcat sync makes every kind found by meaning. A chunk a CLI already embedded has a vector and is skipped.
+        await attempt("notes and documents by meaning", async () => {
+          const { enrichment, ...embedded } = await embedDocumentChunks(store, {
+            ...embedding,
+            ...(keyring ? { keyring } : {}),
+          })
+          keep("documentsEmbedded", embedded)
+          // This step counts the same backlog after the files CLI's run, so what files said was left is stale now.
+          if (embedded.notEmbedded === undefined && run.notesEmbedded)
+            run.notesEmbedded = { ...run.notesEmbedded, left: false, remaining: 0 }
+          enriched.push(enrichment)
+        })
+        await attempt("issues, projects and comments by meaning", async () => {
+          keep("trackerEmbedded", await embedTrackerChunks(store, embedding))
+        })
+        await attempt("CRM activities by meaning", async () => {
+          keep("crmEmbedded", await embedCrmChunks(store, embedding))
         })
         await attempt("payments, transactions, tasks and people by meaning", async () => {
-          const embedded = await embedBusinessChunks(store, embedding)
-          if (embedded.chunks > 0 || (embedded.left && embedded.notEmbedded === undefined))
-            run.recordsEmbedded = embedded
+          keep("recordsEmbedded", await embedBusinessChunks(store, embedding))
         })
         // zm imports meetings without embedding them; only its own command embedded them, one account at a time.
         await attempt("meetings by meaning", async () => {
           const { tooLong, ...embedded } = await embedMeetingChunks(store, embedding)
-          if (embedded.chunks > 0 || (embedded.left && embedded.notEmbedded === undefined))
-            run.meetingsEmbedded = embedded
+          keep("meetingsEmbedded", embedded)
           if (tooLong)
             run.leftOut = [
               ...(run.leftOut ?? []),
@@ -463,9 +476,14 @@ export const syncCommand = (
             ]
         })
         await attempt("posts by meaning", async () => {
-          const embedded = await embedPostChunks(store, embedding)
-          if (embedded.chunks > 0 || (embedded.left && embedded.notEmbedded === undefined)) run.postsEmbedded = embedded
+          keep("postsEmbedded", await embedPostChunks(store, embedding))
         })
+        // Last: a messenger's archive is the largest backlog, and it must not hold the other kinds back a whole run.
+        await attempt("messages by meaning", async () => {
+          keep("messagesEmbedded", await embedMessageChunks(store, embedding))
+        })
+        const remaining = unmeasured ? undefined : remainingOf(run)
+        if (remaining !== undefined) run.remaining = remaining
         if (synced.has("people"))
           await attempt("people", async () => {
             const scan = await store.people.scanMatches()
