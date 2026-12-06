@@ -4,6 +4,14 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.10.42 — 06.12.2026
+
+### Fixed
+
+- **`wcat meetings passage --compact` prints the passage's lines.** It printed only the passage's metadata and
+  `items: 2 — --json shows them`, though `search all`'s next step suggests exactly that command. Each line now
+  prints as a row with its ref, speaker and text; the read limits and byte counts are left to `--json`.
+
 ## 3.10.41 — 06.12.2026
 
 ### Fixed
