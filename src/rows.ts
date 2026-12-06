@@ -167,6 +167,11 @@ export const ROWS: Readonly<Record<string, RowShape>> = {
   },
   "messages show": MESSAGE_ROW,
   "messages list": MESSAGE_ROW,
+  "meetings passage": {
+    columns: [{ field: "target_ref" }],
+    sections: { items: "memo_meeting_cue" },
+    hidden: ["schema_version", "limits", "content_bytes", "fingerprint"],
+  },
   "projects evidence": {
     columns: [{ field: "project_ref" }],
     sections: { items: "memo_evidence_item", people: "memo_evidence_person", linked_chats: "linked_chat" },
@@ -226,6 +231,7 @@ const SECTION_ROWS: Readonly<Record<string, RowShape>> = {
     ],
     text: ["description"],
   },
+  memo_meeting_cue: { columns: [{ field: "ref" }, { field: "speaker_name" }], text: ["text"] },
   memo_decided: { columns: [{ field: "id" }, { field: "status" }, { field: "kind" }] },
   memo_refused: { columns: [{ field: "id" }, { field: "code" }, { field: "reason" }], text: ["message"] },
   memo_evidence_person: {

@@ -264,3 +264,16 @@ it("uses the shared meeting selectors with explicit source scope", async () => {
   expect(absent.items).toEqual([])
   expect(absent.page.limit).toBe(20)
 })
+
+it("**prints the passage's lines in compact form**, the form search's next step suggests", async () => {
+  const f = await fixture()
+  const hits = await cli(f.env, ["search", "meetings", "Ship", "--source", f.source, "--limit", "1"])
+  const streams = captureStreams()
+  await createProgram({ env: f.env, streams })
+    .exitOverride()
+    .parseAsync(["meetings", "passage", hits.items[0].ref, "--source", f.source, "--compact"], { from: "user" })
+  const page = streams.stdout.join("")
+
+  expect(page).toContain("Ship the draft next week.")
+  expect(page).not.toContain("--json shows them")
+})
