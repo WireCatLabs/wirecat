@@ -369,7 +369,7 @@ describe("wcat sync", () => {
     const text = await run("sync")
     process.exitCode = 0
     expect(text).toMatch(/notes .*vault: 1 notes, 1 changed, 0 moved, 0 gone/)
-    expect(text).toContain("notes by meaning: 97 chunks embedded — more notes and documents still lack vectors")
+    expect(text).toContain("notes by meaning: 97 chunks embedded, more left — run wcat sync again")
     const answer = JSON.parse(await run("sync", "--json"))
     process.exitCode = 0
     expect(answer.item.notes_embedded).toEqual({ chunks: 97, left: true })

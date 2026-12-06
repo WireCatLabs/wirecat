@@ -84,10 +84,10 @@ describe("the search model wcat uses", () => {
       default: true,
       previous: "embeddinggemma",
     })
-    expect(await embedMailChunks(store, { env })).toEqual({ chunks: 1, left: false })
+    expect(await embedMailChunks(store, { env })).toEqual({ chunks: 1, left: false, remaining: 0 })
     const switched = await wcat(env, ["models", "set", "tiny-b", "--json"])
     expect(switched.item).toMatchObject({ id: "tiny-b", previous: "tiny-a", to_embed: 1 })
-    expect(await embedMailChunks(store, { env })).toEqual({ chunks: 1, left: false })
+    expect(await embedMailChunks(store, { env })).toEqual({ chunks: 1, left: false, remaining: 0 })
 
     const listed = await wcat(env, ["models", "list", "kind:text", "--json"])
     expect(listed.items.filter((one: { default: boolean }) => one.default).map(({ id }: { id: string }) => id)).toEqual(
@@ -113,6 +113,6 @@ describe("the search model wcat uses", () => {
 
     const spent = { endsAt: Date.now(), ms: 60_000 }
     expect(await embedMailChunks(store, { env, deadline: spent })).toEqual({ chunks: 0, left: true })
-    expect(await embedMailChunks(store, { env })).toEqual({ chunks: 1, left: false })
+    expect(await embedMailChunks(store, { env })).toEqual({ chunks: 1, left: false, remaining: 0 })
   })
 })

@@ -123,7 +123,7 @@ it("embeds every event imported through wcat in one sync, more than the old cap 
   expect(before.without).toBe(before.chunks)
 
   const first = await run("sync", "--only", "mail", "--json")
-  expect(first.item.events_embedded).toEqual({ chunks: before.chunks, left: false })
+  expect(first.item.events_embedded).toEqual({ chunks: before.chunks, left: false, remaining: 0 })
   expect(eventChunks().without).toBe(0)
   expect(first.next ?? []).not.toEqual(expect.arrayContaining([expect.objectContaining({ step: "sync.embed-more" })]))
 

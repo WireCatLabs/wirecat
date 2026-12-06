@@ -7013,7 +7013,7 @@ wcat answers create <question> [query] [options]
 
 ## `wcat sync`
 
-embed the mail, memories, calendar events, imported messages, payments, transactions, tasks, people, meeting transcripts and posts already stored for search by meaning, match people across sources (wcat people scan), and run files sync when the files CLI is installed, which brings notes folders up to date; the mail CLI syncs the mail itself (mail <profile> sync)
+embed what every WireCat CLI stored that has no vector yet (mail, memories, calendar events, notes, documents, issues, CRM activities, payments, transactions, tasks, people, meeting transcripts, posts and the messages of every account) for search by meaning, until its time budget; match people across sources (wcat people scan), and run files sync when the files CLI is installed, which brings notes folders up to date; the mail CLI syncs the mail itself (mail <profile> sync)
 
 This command changes the local store or your files.
 
@@ -7024,7 +7024,7 @@ wcat sync [options]
 | Option | What it does |
 |---|---|
 | `--only <resources>` | notes,mail,people, separated by commas; notes runs files sync, mail embeds stored mail only, people links who is who. |
-| `--no-embed` | skip embedding notes and mail for search by meaning this run. |
+| `--no-embed` | skip embedding for search by meaning this run. |
 | `--timeout <duration>` | stop after this long, e.g. 10m; progress so far is kept (default: no limit, and embedding for search by meaning stops after 10m). |
 | `--json` | print JSON; --json=id,title keeps only those fields. |
 

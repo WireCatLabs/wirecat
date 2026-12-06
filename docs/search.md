@@ -50,9 +50,12 @@ reads a whole chat.
 [business data](./business.md#find-it-again) and meetings together. Deals and leads are
 found by the words of their title, company and contacts, by the notes, calls, emails and tasks a CRM CLI copied onto
 them (with its `activities` setting on), and by the text of the CRM files it downloaded; once the CRM CLI's
-`sync --embed` built their vectors, by the meaning of those activities too. The CRM's own custom fields are not
+`sync` or `wcat sync` built their vectors, by the meaning of those activities too. The CRM's own custom fields are not
 searched. `--only crm` searches them alone. Your tasks are found by the words of their title, key and description,
-and payments, bank transactions, tasks, people and meeting transcripts by meaning too once `wcat sync` embedded them;
+and payments, bank transactions, tasks, people and meeting transcripts by meaning too once `wcat sync` embedded them.
+One `wcat sync` embeds every kind any WireCat CLI stored, the messages of tg, max, slk and wa included, until its time
+budget; its answer's `remaining` counts the chunks still without a vector, and 0 means every record is found by
+meaning;
 `--only tasks` searches tasks
 alone. When open tasks hold the words, `next` also names `wcat tasks list <words>`, which lists them. When wcat's
 [`permissions`](configuration.md#permissions) deny `deals` or `leads`, `search all` leaves them out and says so.
