@@ -60,15 +60,13 @@ it("tells the agent to check a hit against the question's details and search aga
   expect(streams.stdout.join("")).toMatch(/do not answer from a near\s+record/)
 })
 
-// On 6 questions the archive could not answer, agents said "not found" only twice; the rest answered from a record
-// on the topic about another occasion or another kind of event.
-it("tells the agent to say not found when no record states the asked fact, naming the closest one", async () => {
+// Agents whose first search was a few keywords instead of the owner's question found the answer less often; a rewrite
+// that dropped this line from the description lost 5 of 37 held-out questions.
+it("starts the agent with the owner's whole question, in the description and in step 1", () => {
   const text = readFileSync(skill, "utf8")
-  expect(text).toMatch(/Answer only from records stating the facts it rests on; a judgement \(free or not, a count\)/)
-  expect(text).toMatch(/say not found, what you searched, the closest record if any and how it differs/)
-  const streams = captureStreams()
-  await createProgram({ streams }).parseAsync(["skill", "show", "search"], { from: "user" })
-  expect(streams.stdout.join("")).toMatch(/name the closest\s+record, if any, by its reference and how it differs/)
+  const description = text.split("\nmetadata:")[0]
+  expect(description).toMatch(/Start\s+with `wcat search all '<the question in the owner's words>'`/)
+  expect(text).toMatch(/Pass the whole phrase, typos and names kept: wcat matches text, chat title, sender, date/)
 })
 
 // A long document read only to its first page left the value on page 2 unread.
