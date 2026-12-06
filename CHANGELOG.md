@@ -4,6 +4,15 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.10.37 — 06.12.2026
+
+### Fixed
+
+- **The "meetings by meaning" step of `wcat sync` no longer blocks other tools writing to the store.** It wrote a page
+  of up to 100 meeting transcripts in one write and held the store's lock for 5 to 7 s. Another tool writing at the
+  same time (a `gthb sync`, another step) waited at most 5 s, so it failed with "database is locked". With cli-core
+  3.15.4 each transcript is written in its own short write, a few milliseconds each, with a pause after it.
+
 ## 3.10.36 — 06.12.2026
 
 ### Fixed
