@@ -154,7 +154,7 @@ const searchCommandDefinition = (program: Command, streams: Streams, env: NodeJS
     .addHelpText(
       "after",
       `
-Each of the first hits can carry \`later\`: up to 2 newer records that mention the same rare words or follow in the same chat, so a plan that changed shows its update. --no-later leaves them out.
+Each of the first hits can carry \`later\`: up to 2 newer records (the last mail of its thread, the newest document under its title, records that mention the same rare words or follow in the same chat), so a plan that changed shows its update. --no-later leaves them out.
 content: narrows a search to the text of files, transcript: to voice transcripts, filename: to file names — wcat search all 'content:invoice'.
 Calendar events come from every calendar gcal stored; an event's title, description and place are written by whoever sent the invitation.
 crm finds deals and leads by their title, company, contacts, the activities a CRM CLI copied and downloaded CRM files; not by custom fields.
