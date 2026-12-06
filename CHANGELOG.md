@@ -12,6 +12,8 @@ release may change the API.
   of up to 100 meeting transcripts in one write and held the store's lock for 5 to 7 s. Another tool writing at the
   same time (a `gthb sync`, another step) waited at most 5 s, so it failed with "database is locked". With cli-core
   3.15.4 each transcript is written in its own short write, a few milliseconds each, with a pause after it.
+- **`wcat skill show search` and the business guide no longer say bank transactions are left out of `search all`.**
+  They are part of the business results; `wcat transactions list` still filters them by field.
 
 ## 3.10.36 — 06.12.2026
 
