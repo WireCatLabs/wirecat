@@ -6388,7 +6388,7 @@ wcat recordings rules list [query] [options]
 
 #### `wcat recordings rules show`
 
-one rule in full, as it runs: every field, the defaults filled in
+one rule in full, as it runs: every field, the defaults filled in, and who writes each step: its model, or your agent (model "agent", or "default" while no AI model is set)
 
 ```sh
 wcat recordings rules show <rule> [options]
@@ -6514,7 +6514,7 @@ wcat recordings rules import <file> [options]
 
 #### `wcat recordings rules test`
 
-what a rule would do with stored recordings: which it takes, whether each has a transcript, about how many tokens, and for one recording the whole prompt. Nothing is saved, and no model is called without --draft. Owner only
+what a rule would do with stored recordings: who writes each step (a model, or your agent when no AI model is set), which recordings it takes, whether each has a transcript, about how many tokens, and for one recording the whole prompt. Nothing is saved, and no model is called without --draft. Owner only
 
 **Reads from an outside service.**
 
@@ -6710,7 +6710,7 @@ wcat recordings reject <id> [options]
 
 ### `wcat recordings update`
 
-write the answer of a step whose model is "agent", while it waits: recordings show prints its prompt and the shape it takes (text, or the note or tasks JSON). The next run goes on with the later steps and the places. It changes no rule or prompt
+write the answer of a step left to your agent (model "agent", or "default" while no AI model is set), while it waits: recordings show prints its prompt and the shape it takes (text, or the note or tasks JSON). The next run goes on with the later steps and the places. It changes no rule or prompt
 
 This command changes the local store or your files.
 
