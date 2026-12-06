@@ -4,6 +4,13 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.10.35 — 06.12.2026
+
+### Added
+
+- **`wcat search all --only code` searches synced GitHub pull requests alone.** cli-core 3.15.0 added `code` to
+  `search all`, and a plain `search all` already reads it; `--only` now accepts it too.
+
 ## 3.10.34 — 06.12.2026
 
 ### Added
