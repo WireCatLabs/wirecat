@@ -148,6 +148,8 @@ import account of its own, which you name: `--account import:<name>`.
 | vCard (`.vcf`) | `wcat records import contacts.vcf --account import:contacts` | people, as in [Bring in a phone's contacts](./people.md#bring-in-a-phones-contacts) |
 | Calendar (`.ics`, a file or a folder or zip of them) | `wcat records import calendar.ics --account import:calendar` | events with their attendees and organizer; a repeating event once, its rule kept |
 | WhatsApp chat (`.txt` or its zip) | `wcat records import 'WhatsApp Chat with Lena.txt' --account import:whatsapp --me 'Noor Haddad'` | one thread per chat, its messages and its senders |
+| Phone call log: SMS Backup & Restore's `calls-….xml`, or a call log CSV | `wcat records import calls-20261130.xml --account import:phone --region gb` | one call each, in, out or missed, with its number, name, time and length; `wcat events list event_type:call` lists them |
+| Bank statement: OFX, QFX, QBO, or the bank's CSV | `wcat records import statement.ofx --account import:bank` | the account (its number's last four only) and its transactions, which wait for you in `wcat review` |
 
 `wcat records check` reads the export the same way and writes nothing. The receipt names what the export held but the
 import left out or read differently, one `notice <file>:<line>: …` each, such as a cancelled event or a chat's
@@ -157,6 +159,16 @@ notices.
   is incoming, and a notice says so. Day or month first is read from the dates; a chat whose dates cannot tell is
   refused until you pass `--date-order dmy` or `--date-order mdy`. The export names no time zone: its times are read
   in this computer's, or in `--timezone Europe/Madrid`, and the receipt says which.
+- **Call log.** The XML holds each call's moment with no time zone to guess. A CSV's date and time are read in this
+  computer's zone, or in `--timezone`; its day and month order as a WhatsApp chat's, `--date-order` when the dates
+  cannot tell. A voicemail, a rejected or a blocked call is a missed call with that word in its description. A call
+  from a hidden number has no number to keep it by: it is left out, and the receipt counts it.
+- **Bank statements.** OFX names its accounts, currency and an id per transaction, so a download that overlaps the
+  last one adds nothing. A CSV names no account: it is one account named after `--account`, so import each card or
+  account into its own (`import:current`, `import:card`). Its currency comes from a currency column, or
+  `--currency GBP`; without either the file is refused. Amounts with a decimal comma and `;` between columns read as
+  Spanish and German banks write them. The payee comes only from a payee or counterparty column, never guessed from
+  the description; balances are not kept.
 - **LinkedIn from 2026-12-20.** LinkedIn's `Connections.csv` then holds no address, company or title. Imported into
   the account of an earlier export, it takes those people's companies away; import it into a separate account, such
   as `import:linkedin-2026-12`, and the receipt says so.
