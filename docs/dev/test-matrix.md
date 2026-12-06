@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**1709 ✅ · 22 ⛔ · 0 ❌** — 372 commands, 1359 options.
+**1711 ✅ · 22 ⛔ · 0 ❌** — 372 commands, 1361 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -1043,6 +1043,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `records import` | `--me` | ✅ |  |
 | `records import` | `--date-order` | ✅ |  |
 | `records import` | `--timezone` | ✅ |  |
+| `records import` | `--currency` | ✅ |  |
 | `records import` | `--json` | ✅ |  |
 | `records check` |  | ✅ |  |
 | `records check` | `--format` | ✅ |  |
@@ -1052,6 +1053,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `records check` | `--me` | ✅ |  |
 | `records check` | `--date-order` | ✅ |  |
 | `records check` | `--timezone` | ✅ |  |
+| `records check` | `--currency` | ✅ |  |
 | `records check` | `--json` | ✅ |  |
 | `records templates list` |  | ✅ |  |
 | `records templates list` | `--json` | ✅ |  |
