@@ -1,6 +1,6 @@
 ### Fixed
 
-- **`wcat search all` gives the first page to the hits that answer, not to one kind.** With cli-core CORE_VERSION:
+- **`wcat search all` gives the first page to the hits that answer, not to one kind.** With cli-core 3.15.1:
   - Documents no longer take six of ten lines. One kind holds at most three things in a block of ten while another
     kind has a hit almost as close, so the mail or message that answers stays on page one.
   - A weak best hit of each source no longer leads the page.
