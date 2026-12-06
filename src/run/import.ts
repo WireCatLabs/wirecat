@@ -369,7 +369,8 @@ export const syncCommand = (
       return itemAnswer(run, {
         ...(next.length ? { next } : {}),
         meta: {
-          complete: unfinished.length === 0,
+          // A meaning step cut short by the time limit is not a failure, but the sync did not finish: never complete.
+          complete: unfinished.length === 0 && leftToEmbed(run).length === 0,
           ...(unfinished.length ? { issues: issuesOf(unfinished) } : {}),
         },
       })
