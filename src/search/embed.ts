@@ -97,6 +97,8 @@ export interface NoteChunksEmbedded {
   left: boolean
   /** Why nothing was embedded, when nothing could be. */
   notEmbedded?: string
+  /** Records left out because one alone is over the store's text read budget; they stay found by words. */
+  tooLong?: number
   enrichment?: EnrichmentReport
 }
 
@@ -212,7 +214,7 @@ const embedBounded = async (
       command: APP.command,
       ...(env === undefined ? {} : { env }),
     })
-    return { chunks: done.embedded, left: done.left }
+    return { chunks: done.embedded, left: done.left, ...(done.tooLong ? { tooLong: done.tooLong } : {}) }
   } catch (error) {
     if (!isMissingModel(error)) throw error
     return { chunks: 0, left: true, notEmbedded: missingModel(error, env) }
