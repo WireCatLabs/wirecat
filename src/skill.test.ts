@@ -60,6 +60,20 @@ it("tells the agent to check a hit against the question's details and search aga
   expect(streams.stdout.join("")).toMatch(/do not answer from a near\s+record/)
 })
 
+// Asked for something no record holds, agents answered from a value stated for another thing, from a value they
+// worked out, or from events in place of a reason (16 of 20 in a memory benchmark's unanswerable set); others stopped
+// on a snippet of an older record. The old "answer from a line whose text is whole and fits" invited both.
+it("tells the agent to open the record and find the line that states the value before answering", async () => {
+  const text = readFileSync(skill, "utf8")
+  expect(text).toMatch(/Open the record you answer from/)
+  expect(text).toMatch(/the line that states the asked value for the asked thing/)
+  expect(text).toMatch(/A value you work out, a plan for what happened, or\s+events for a reason is no such line/)
+  expect(text).not.toMatch(/whole and fits/)
+  const streams = captureStreams()
+  await createProgram({ streams }).parseAsync(["skill", "show", "search"], { from: "user" })
+  expect(streams.stdout.join("")).toMatch(/Before you answer, open the record and find the line/)
+})
+
 // Agents whose first search was a few keywords instead of the owner's question found the answer less often; a rewrite
 // that dropped this line from the description lost 5 of 37 held-out questions.
 it("starts the agent with the owner's whole question, in the description and in step 1", () => {
