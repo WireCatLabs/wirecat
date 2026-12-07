@@ -5,14 +5,16 @@ import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { CliError, resolvePaths, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
-import { installerOf } from "@wirecat/cli-base/update"
 import {
   alertOnFailure,
   failingNotice,
+  globalRoots,
+  isGlobalInstall,
   type LastRun,
   LOCAL_READ,
   LOCAL_WRITE,
   recordRun,
+  stablePackagePath,
   stablePaths,
   stableSearchPath,
 } from "@wirecat/cli-core"
@@ -106,7 +108,7 @@ export const placesOf = (env: NodeJS.ProcessEnv): Record<string, string> =>
 
 const execStart = (env: NodeJS.ProcessEnv): string => {
   const stable = stablePaths(env.HOME)
-  return `ExecStart=${[stable(process.execPath), stable(wcatBin()), "sync"].map(quote).join(" ")}`
+  return `ExecStart=${[stable(process.execPath), stable(stablePackagePath(wcatBin())), "sync"].map(quote).join(" ")}`
 }
 
 const programOf = (line: string): string[] =>
@@ -261,30 +263,6 @@ export const applyAuto = async (
   // A timer already running keeps its old interval until restarted.
   if (stale.some(([path]) => path === timerPath)) await run("restart", `${unit}.timer`)
 }
-
-/**
- * Where a global install of npm, pnpm or Bun keeps its packages. A wcat in any other node_modules belongs to a
- * project or a tool's private folder, which can be deleted at any time.
- */
-export const globalRoots = (env: NodeJS.ProcessEnv, execPath = process.execPath): string[] => {
-  const home = env.HOME ?? homedir()
-  const bin = dirname(execPath)
-  const npmPrefix = env.npm_config_prefix ?? env.NPM_CONFIG_PREFIX
-  return [
-    resolve(bin, "..", "lib", "node_modules"),
-    resolve(bin, "node_modules"),
-    ...(npmPrefix ? [resolve(npmPrefix, "lib", "node_modules"), resolve(npmPrefix, "node_modules")] : []),
-    "/usr/lib/node_modules",
-    "/usr/local/lib/node_modules",
-    resolve(env.PNPM_HOME ?? join(home, ".local", "share", "pnpm"), "global"),
-    resolve(env.BUN_INSTALL ?? join(home, ".bun"), "install", "global"),
-  ]
-}
-
-/** Whether wcat runs from a global install of npm, pnpm or Bun, the only install the timer may be pointed at. */
-export const isGlobalInstall = (scriptPath: string, roots: string[]): boolean =>
-  ["npm", "pnpm", "bun"].includes(installerOf(scriptPath)) &&
-  roots.some((root) => scriptPath.startsWith(`${root}/`) || scriptPath.startsWith(`${root}\\`))
 
 // From source the file is `.ts` and has no `.js` beside it; an empty path is no global install.
 const runningScript = (): string => {
