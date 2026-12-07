@@ -122,7 +122,8 @@ const systemEditor = (path: string, env: NodeJS.ProcessEnv): void => {
       reason: "brief.no-editor",
     })
   const [program = editor, ...args] = editor.split(/\s+/)
-  const ran = spawnSync(program, [...args, path], { stdio: "inherit", env })
+  // A hidden start would hide a windowed editor such as Notepad, and the command would wait for it forever.
+  const ran = spawnSync(program, [...args, path], { stdio: "inherit", env, windowsHide: false })
   if (ran.status !== 0)
     throw new CliError("validation_error", `the editor exited with ${ran.status ?? ran.signal}; nothing was saved`)
 }

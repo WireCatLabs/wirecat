@@ -85,6 +85,7 @@ export const filesSync = (
       {
         env,
         maxBuffer: 64 * 1024 * 1024,
+        windowsHide: true,
         // A .cmd needs a shell on Windows; every argument here is a fixed word.
         shell: platform === "win32" && /\.(cmd|bat)$/i.test(program),
         ...(signal ? { signal } : {}),
