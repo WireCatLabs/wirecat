@@ -186,14 +186,18 @@ const systemctl =
   (env: NodeJS.ProcessEnv) =>
   (...args: string[]): Promise<string> =>
     new Promise((done, fail) =>
-      execFile(env.WCAT_SYSTEMCTL ?? "systemctl", ["--user", ...args], { env }, (error, stdout, stderr) =>
-        error === null
-          ? done(stdout)
-          : fail(
-              new CliError("provider_error", `systemctl ${args.join(" ")}: ${stderr.trim() || error.message}`, {
-                reason: "auto.systemctl-failed",
-              }),
-            ),
+      execFile(
+        env.WCAT_SYSTEMCTL ?? "systemctl",
+        ["--user", ...args],
+        { env, windowsHide: true },
+        (error, stdout, stderr) =>
+          error === null
+            ? done(stdout)
+            : fail(
+                new CliError("provider_error", `systemctl ${args.join(" ")}: ${stderr.trim() || error.message}`, {
+                  reason: "auto.systemctl-failed",
+                }),
+              ),
       ),
     )
 

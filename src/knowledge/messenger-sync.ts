@@ -119,7 +119,7 @@ export type RunChild = (
 /** SIGINT first, as Ctrl-C: a sync stops after its page and keeps it. */
 export const runChild: RunChild = (command, args, { env, signal, onStderr }) =>
   new Promise((resolve, reject) => {
-    const child = spawn(command, args, { env, stdio: ["ignore", "pipe", "pipe"] })
+    const child = spawn(command, args, { env, stdio: ["ignore", "pipe", "pipe"], windowsHide: true })
     let stdout = ""
     let pending = ""
     child.stdout.setEncoding("utf8").on("data", (chunk: string) => {
