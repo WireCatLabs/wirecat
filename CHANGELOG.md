@@ -4,6 +4,19 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.10.45 — 07.12.2026
+
+### Fixed
+
+- **No black console windows flash on Windows when wcat runs a schedule or starts a tool.** cli-core 3.16.5 starts
+  every program it runs with `windowsHide` and registers a schedule's Task Scheduler task through a hidden launcher,
+  so a sync every few minutes no longer opens a console window. A task made by an older version moves to the launcher
+  at its next run. cli-base 3.3.0 does the same for `wcat <tool>`.
+- **No black console window flashes on Windows during `wcat sync`.** The messenger syncs and the Files sync that
+  `wcat sync` starts now start with `windowsHide`. Started from a process without a console, as WireCat Desktop
+  starts wcat, each of them opened a console window for a moment. A test fails when a new start leaves `windowsHide`
+  out.
+
 ## 3.10.44 — 07.12.2026
 
 ### Fixed
