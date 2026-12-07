@@ -277,3 +277,20 @@ it("**prints the passage's lines in compact form**, the form search's next step 
   expect(page).toContain("Ship the draft next week.")
   expect(page).not.toContain("--json shows them")
 })
+
+it("**prints a meeting's summaries and people in its text output**, not only under --json", async () => {
+  const f = await fixture()
+  const ref = `meeting:${f.saved.meeting.accountId}/${f.saved.meeting.id}`
+  const streams = captureStreams()
+  await createProgram({ env: f.env, streams })
+    .exitOverride()
+    .parseAsync(["meetings", "show", ref, "--compact"], { from: "user" })
+  const lines = streams.stdout.join("").split("\n")
+
+  expect(lines).toContain("# summaries: 1")
+  expect(lines).toContain("example-ai · Example summary · Example overview · Example content")
+  expect(lines).toContain("  sections: Plan · Example section")
+  expect(lines).toContain("  next_steps: Example next step")
+  expect(lines).toContain("# participants: 1")
+  expect(lines.some((line) => /^(summaries|participants): \d+ — --json shows them$/.test(line))).toBe(false)
+})
