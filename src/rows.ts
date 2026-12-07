@@ -172,6 +172,11 @@ export const ROWS: Readonly<Record<string, RowShape>> = {
     sections: { items: "memo_meeting_cue" },
     hidden: ["schema_version", "limits", "content_bytes", "fingerprint"],
   },
+  // A summary is what the owner opens the meeting to read, a note a recordings rule wrote included.
+  "meetings show": {
+    columns: [{ field: "ref" }],
+    sections: { participants: "memo_meeting_participant", summaries: "meeting_summary" },
+  },
   "projects evidence": {
     columns: [{ field: "project_ref" }],
     sections: { items: "memo_evidence_item", people: "memo_evidence_person", linked_chats: "linked_chat" },
@@ -232,6 +237,15 @@ const SECTION_ROWS: Readonly<Record<string, RowShape>> = {
     text: ["description"],
   },
   memo_meeting_cue: { columns: [{ field: "ref" }, { field: "speaker_name" }], text: ["text"] },
+  memo_meeting_participant: {
+    columns: [
+      { field: "name" },
+      { field: "email" },
+      { field: "organizer", tag: "organizer" },
+      { field: "response" },
+      { field: "person.ref" },
+    ],
+  },
   memo_decided: { columns: [{ field: "id" }, { field: "status" }, { field: "kind" }] },
   memo_refused: { columns: [{ field: "id" }, { field: "code" }, { field: "reason" }], text: ["message"] },
   memo_evidence_person: {
