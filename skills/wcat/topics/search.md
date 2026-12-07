@@ -46,7 +46,8 @@ a list of events given for a reason is not that line. Then say no record states 
 say.
 
 **When records disagree or a value may have changed** (a price, a time, a plan), the latest record that states the
-value wins. Answer with it and name the older value in a few words.
+value wins, if it is about the same thing: a newer record about another person, event, place or year does not
+replace it. Answer with it and name the older value in a few words.
 
 ```sh
 wcat search people <name> --json                 # who: person:<id> for --contact, across every account

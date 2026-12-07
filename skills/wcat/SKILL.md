@@ -30,9 +30,9 @@ wcat reads its own store and never sends: to send, sync or change something, use
    (`wcat show <ref>`, a long one alone) and find the line that states the asked value for the asked thing. A long
    text names its next page (`--page 2`): read on to the value. A value you work out, a plan for what happened, or
    events for a reason is no such line: say no record states it, then what they say.
-   A `later:` line names no sender: open it before naming who wrote it. A suggestion is not a decision. Records
-   disagree or a value changed: the latest record stating it wins; answer it, name the older. Around a message:
-   `wcat messages show <msg:ref> --before-n 5 --after-n 5`. Never read with another CLI.
+   A `later:` line names no sender: open it before naming who wrote it. A suggestion is not a decision. The latest
+   record about the same thing wins, not a newer one about another; answer it, name the older. Around a
+   message: `wcat messages show <msg:ref> --before-n 5 --after-n 5`. Never read with another CLI.
 3. Search again when no hit is about the question or the lines answer only part of it, or only nearly fit:
    `wcat search all` with the names or the missing part alone, other words, the other language, a window
    (`date:[2026-08-01 TO 2026-08-31]`, none if the owner may misremember it), `--source email`. One or two more
