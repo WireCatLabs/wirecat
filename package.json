@@ -59,8 +59,8 @@
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.4.0",
-    "@wirecat/cli-base": "3.2.8",
-    "@wirecat/cli-core": "3.16.4",
+    "@wirecat/cli-base": "3.3.0",
+    "@wirecat/cli-core": "3.16.5",
     "commander": "15.0.0",
     "valibot": "1.5.0"
   },
