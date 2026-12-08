@@ -4,6 +4,17 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.10.46 — 08.12.2026
+
+### Fixed
+
+- **The sync timer (`wcat jobs`) survives the next pnpm upgrade.** It named wcat's versioned folder inside pnpm's
+  store, which the next upgrade deletes, and then every timer run failed with `Cannot find module`. It now names
+  pnpm's link to wcat, and a unit written before is rewritten to the link at the next wcat command.
+- **A write refused because WireCat writes are off says how to turn them on.** It sent the owner to `tg setup`,
+  which may not be installed. It now names the switch in WireCat Desktop, or `config set writes.all on` in another
+  WireCat tool (wcat's own config has no such setting yet).
+
 ## 3.10.45 — 07.12.2026
 
 ### Fixed
