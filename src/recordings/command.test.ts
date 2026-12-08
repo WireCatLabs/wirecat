@@ -106,6 +106,11 @@ it("shows that processing is off, tests a rule, and has an empty run log, as JSO
   expect(last().item).toMatchObject({ on: false, rules: [{ rule: "sales calls", waiting: 0, tokens_today: 0 }] })
   await run("recordings", "rules", "test", "sales calls", "--json")
   expect(last().item).toMatchObject({ rule: "sales calls", recordings: [], tokens: 0 })
+  await run("recordings", "rules", "test", "sales calls", "--account", "b24/work", "--json")
+  expect(last().item).toMatchObject({ rule: "sales calls", recordings: [] })
+  await expect(run("recordings", "rules", "test", "sales calls", "--account", "b24")).rejects.toMatchObject({
+    details: { reason: "recordings.rule-invalid" },
+  })
   await run("recordings", "rules", "run", "sales calls", "--json")
   expect(last().items).toEqual([expect.objectContaining({ rule: "sales calls", done: [], stopped: null })])
   await run("recordings", "list", "--json")

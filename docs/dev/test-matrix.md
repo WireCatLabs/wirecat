@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**1711 ✅ · 22 ⛔ · 0 ❌** — 372 commands, 1361 options.
+**1712 ✅ · 22 ⛔ · 0 ❌** — 372 commands, 1362 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -1403,6 +1403,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `recordings rules test` |  | ✅ |  |
 | `recordings rules test` | `--meeting` | ✅ |  |
 | `recordings rules test` | `--since` | ✅ |  |
+| `recordings rules test` | `--account` | ✅ |  |
 | `recordings rules test` | `--draft` | ✅ |  |
 | `recordings rules test` | `--yes` | ✅ |  |
 | `recordings rules test` | `--from-app` | ✅ |  |
