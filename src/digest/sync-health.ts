@@ -4,6 +4,7 @@ import { configFilePath, resolvePaths } from "@wirecat/cli-base"
 import { type AccountKey, type LastRun, scheduledRuns, servingProfiles } from "@wirecat/cli-core"
 import { APP } from "../app.js"
 import { messengerToolOf, signedInAccount } from "../knowledge/messenger-sync.js"
+import { wirecatTool, withCurrentEnvNames } from "../wirecat-tools.js"
 import { catchUpRuns } from "./catch-up-record.js"
 
 export const HEALTH_REASONS = ["sync-failed", "no-schedule", "quiet"] as const
@@ -33,7 +34,7 @@ interface Tool {
   envPrefix: string
 }
 
-const MAIL: Tool = { appName: "mail-cli", envPrefix: "MAIL" }
+const MAIL: Tool = wirecatTool("mail")
 
 export const SOURCE_WORDS: Record<string, string> = {
   telegram: "Telegram",
@@ -60,7 +61,7 @@ export interface Scheduled {
 }
 
 /** A CLI's schedules with their last runs; cli-core exports the last runs, and the schedule file is its documented JSON. */
-export const schedulesOf = (state: string): Scheduled[] => {
+export const schedulesOf = (state: string, envPrefix = APP.envPrefix): Scheduled[] => {
   const dir = join(state, "schedules")
   if (!existsSync(dir)) return []
   const last = new Map(scheduledRuns(state).map((one) => [one.job, one.last]))
@@ -72,7 +73,7 @@ export const schedulesOf = (state: string): Scheduled[] => {
           name: String(schedule.name),
           kind: String(schedule.kind),
           argv: Array.isArray(schedule.argv) ? schedule.argv.map(String) : [],
-          environment: schedule.environment ?? {},
+          environment: withCurrentEnvNames(schedule.environment ?? {}, envPrefix),
           repeats: typeof schedule.when?.every === "number",
           paused: schedule.paused === true,
           last: last.get(String(schedule.name)),
@@ -144,7 +145,7 @@ export const syncRunsOf = (env: NodeJS.ProcessEnv) => {
     if (known) return known
     const app = { ...APP, appName: tool.appName, envPrefix: tool.envPrefix }
     const fresh = {
-      schedules: schedulesOf(stateDirs(tool, env).state).filter(
+      schedules: schedulesOf(stateDirs(tool, env).state, tool.envPrefix).filter(
         (one) => one.kind === "command" && one.argv.includes("sync"),
       ),
       serving: servingProfiles(app, env),

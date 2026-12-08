@@ -65,7 +65,7 @@ const setUp = async (profiles: Record<string, AccountKey["account"]> = { work: "
   mkdirSync(maxAccounts, { recursive: true })
   for (const [profile, account] of Object.entries(profiles))
     writeFileSync(join(maxAccounts, `${profile}.json`), JSON.stringify({ account }))
-  const env = { ...process.env, MESSAGING_STORE: join(root, "s.db"), MAX_STATE_DIR: join(root, "max-state") }
+  const env = { ...process.env, MESSAGING_STORE: join(root, "s.db"), WCMAX_STATE_DIR: join(root, "max-state") }
   const store = await openStore({ env })
   const project = await store.knowledge.addProject({ name: "Harbour site", key: "HRB" })
   for (const chat of CHATS) {

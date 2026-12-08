@@ -80,7 +80,7 @@ it("credits a tool's schedule to the profile it runs as, by its environment or i
     write(`data/tg-cli/schedules/${name}/schedule.json`, { name, kind: "command", argv, environment })
     write(`data/tg-cli/schedules/${name}/last.json`, { ...ok, output: "run.log" })
   }
-  schedule("full-sync", ["messages", "sync", "--all"], { TG_PROFILE: "personal" })
+  schedule("full-sync", ["messages", "sync", "--all"], { WCTG_PROFILE: "personal" })
   schedule("second-sync", ["second", "messages", "sync"], {})
   const runs = syncRunsOf(env)
   expect(runs({ provider: "telegram", account: "100" })).toMatchObject({ scheduled: true, known: true })

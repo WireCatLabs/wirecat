@@ -15,7 +15,7 @@ const setUp = async () => {
   const accounts = join(root, "tg-state", "accounts")
   mkdirSync(accounts, { recursive: true })
   writeFileSync(join(accounts, "work.json"), JSON.stringify({ account: "1" }))
-  const env = { ...process.env, MESSAGING_STORE: join(root, "store.db"), TG_STATE_DIR: join(root, "tg-state") }
+  const env = { ...process.env, MESSAGING_STORE: join(root, "store.db"), WCTG_STATE_DIR: join(root, "tg-state") }
   const store = await openStore({ env })
   await store.messages.saveMessages(
     { provider: "telegram", account: "1" },

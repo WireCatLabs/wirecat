@@ -15,7 +15,7 @@ const setUp = async () => {
     ...process.env,
     MESSAGING_STORE: join(dir, "s.db"),
     WCAT_CONFIG_DIR: dir,
-    FILES_CONFIG_DIR: join(dir, "files"),
+    WCFILES_CONFIG_DIR: join(dir, "files"),
   }
   delete env.AI_AGENT
   delete env.CLAUDECODE

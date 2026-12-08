@@ -1,11 +1,13 @@
 import { resolvePaths } from "@wirecat/cli-base"
 import type { LastRun } from "@wirecat/cli-core"
 import { MESSENGER_TOOLS, type RunChild, runChild, toolBinary } from "../knowledge/messenger-sync.js"
+import { wirecatTool } from "../wirecat-tools.js"
 import { type CatchUpRun, catchUpRuns, writeCatchUp } from "./catch-up-record.js"
 import { schedulesOf } from "./sync-health.js"
 
-/** The `mail` CLI as `MAIL_CLI` names it; its syncs run every few minutes, so they are rarely due. */
-const TOOLS = [...MESSENGER_TOOLS, { tool: "mail", appName: "mail-cli", envPrefix: "MAIL" }]
+/** The `mail` CLI; its syncs run every few minutes, so they are rarely due. */
+const MAIL = wirecatTool("mail")
+const TOOLS = [...MESSENGER_TOOLS, { tool: MAIL.command, appName: MAIL.appName, envPrefix: MAIL.envPrefix }]
 
 /** What the catch-up may take of a digest's run in all; the agent starts after it either way. */
 export const CATCH_UP_MS = 4 * 60_000
@@ -54,7 +56,7 @@ export const catchUp = async (
     const perTool = await Promise.all(
       TOOLS.map(async (tool) => {
         const state = resolvePaths({ appName: tool.appName, prefix: tool.envPrefix, env }).state
-        const due = schedulesOf(state).filter(
+        const due = schedulesOf(state, tool.envPrefix).filter(
           (one) =>
             one.kind === "command" &&
             one.argv.includes("sync") &&

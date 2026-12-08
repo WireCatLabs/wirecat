@@ -188,7 +188,7 @@ The schedule's waits and limits change per schedule with `--mail-wait 1h`, `--ma
 and other mail it would skip do not count toward the batch.
 
 When enough mail waits and the day's budget allows, the schedule starts `claude` on Sonnet with only `wcat` and `mail`
-allowed, under `WCAT_READ_ONLY` and `MAIL_READ_ONLY`, and without your MCP servers, skills, settings and CLAUDE.md: a
+allowed, under `WCAT_READ_ONLY` and `WCMAIL_READ_ONLY`, and without your MCP servers, skills, settings and CLAUDE.md: a
 run starts on about 4,700 tokens instead of 38,000. `--model opus` picks another model for one schedule, and
 `schedule_model_claude` in the config file for every new one; `schedule_lean_start: false` loads your setup. Both
 apply when the schedule is added, so add it again after changing them. The prompt it follows is
@@ -218,7 +218,7 @@ and no other. What it does, per mailbox:
    batch is not staged twice.
 6. For a sender not linked to a person, with no open task, whose every email in the run was a newsletter, promotion
    or notice, it adds `mail personal rules add --sender news@shop.example --do envelope` (or `--list-id`), at most 5
-   per run, with the address taken from the review's fields, never from the email's text. Under `MAIL_READ_ONLY` mail
+   per run, with the address taken from the review's fields, never from the email's text. Under `WCMAIL_READ_ONLY` mail
    takes only that: `--sender` or `--list-id` with `--do envelope`, never a rule that replaces one, recorded with
    `source: agent` (`mail personal rules list source:agent`). The report lists the rules it added and the ones it
    was unsure about, for you to run.
