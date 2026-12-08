@@ -247,20 +247,22 @@ With the search model on your computer, wcat also searches by meaning, so `holid
 about a vacation. Download the model once. tg, max and the other WireCat tools share it:
 
 ```sh
-wcat models download embeddinggemma
+wcat models download embeddinggemma-gpu
 ```
 
-The model runs on your computer. After the download, run `wcat sync` so your notes are prepared
+The model runs on your computer: on the GPU through llama.cpp (Vulkan or Metal), and on the CPU where
+there is none. The download is 334 MB, plus llama.cpp, 46-89 MB by system. After the download, run `wcat sync` so your notes are prepared
 for it. Each result says whether it was found by words, by meaning or both. Without the model,
 wcat says "Searched by words only" and searches stored notes by words.
 
 ### Choosing another model
 
-There are three search models. `wcat models list` shows them, their size on disk and which one is in use:
+There are four search models. `wcat models list` shows them, their size on disk and which one is in use:
 
 | Model | Size | On disk | Licence | Speed |
 | --- | --- | --- | --- | --- |
-| `embeddinggemma` | medium, the default | 218 MB | [Gemma Terms of Use](https://ai.google.dev/gemma/terms) | finds the most in other words |
+| `embeddinggemma-gpu` | medium, the default | 334 MB | [Gemma Terms of Use](https://ai.google.dev/gemma/terms) | finds the most in other words; about 40 pieces a second on a GPU, 5-10 without |
+| `embeddinggemma` | medium, the default before December 2026 | 218 MB | [Gemma Terms of Use](https://ai.google.dev/gemma/terms) | the same model as a 4-bit file, about 5-8 pieces a second |
 | `e5-small` | small | 135 MB | MIT | about 6 times faster |
 | `e5-large` | large | 579 MB | MIT | about 8 times slower |
 
@@ -275,9 +277,11 @@ The choice is shared: tg, max and the other WireCat tools use the same model. wc
 pieces of text the new model still has to read and about how long that takes. The next `wcat sync`
 runs do that work a part at a time. Until they finish, search by meaning finds only what the new
 model has read, and search by words finds the rest. The old model's work is kept, so going back to
-it with `wcat models set embeddinggemma` is instant. A computer that had e5-small before EmbeddingGemma became the
-default keeps using it until EmbeddingGemma is downloaded; then search by meaning reads e5-small's work until
-EmbeddingGemma has read more.
+it with `wcat models set <model>` is instant. A computer that has only an earlier default (`embeddinggemma` or
+e5-small) keeps using it until `embeddinggemma-gpu` is downloaded. Then the syncs read the store again a part at a
+time, search by meaning keeps reading the earlier model's work until every piece has a new one, and then the earlier
+work is deleted to free the space. `wcat doctor` shows how far it got. A model chosen with `wcat models set` never
+moves.
 
 `wcat models add` adds a model of your own from Hugging Face; `wcat models add --help` shows what it
 needs.

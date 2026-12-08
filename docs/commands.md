@@ -5610,7 +5610,7 @@ wcat models download <model> [options]
 
 **Next usually:** `wcat models set <model>`
 
-**Example:** `wcat models download embeddinggemma`, `wcat models download e5-small`
+**Example:** `wcat models download embeddinggemma-gpu`, `wcat models download e5-small`
 
 ### `wcat models set`
 
