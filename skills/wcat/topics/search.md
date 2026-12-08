@@ -40,8 +40,14 @@ mail|messages|notes` needs every word, so give it key words, not the whole quest
 search by meaning. When nothing fits after one or two more searches, say it was not found and what you searched
 for; do not answer from a near record.
 
+**Before you answer, open the record and find the line** that states the asked value for the asked thing: the same
+person, thing, event and year. A value you work out from other values, a plan or deadline given for what happened, or
+a list of events given for a reason is not that line. Then say no record states it, and give what the records do
+say.
+
 **When records disagree or a value may have changed** (a price, a time, a plan), the latest record that states the
-value wins. Answer with it and name the older value in a few words.
+value wins, if it is about the same thing: a newer record about another person, event, place or year does not
+replace it. Answer with it and name the older value in a few words.
 
 ```sh
 wcat search people <name> --json                 # who: person:<id> for --contact, across every account
