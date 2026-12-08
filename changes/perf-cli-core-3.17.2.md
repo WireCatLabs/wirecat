@@ -1,4 +1,4 @@
-### Changed
+### Added
 
 - **Local embedding runs faster, and EmbeddingGemma can run on the GPU.** cli-core 3.17.2 runs EmbeddingGemma's texts
   of one token count together, with the same vectors (1.2-1.7x on a busy CPU). It also adds `embeddinggemma-gpu`:
