@@ -125,13 +125,15 @@ const sameFile = (one: string, other: string): boolean => {
 
 /**
  * The unit's ExecStart line when it already runs the same files as `wanted`: a stable link and the versioned folder
- * it leads to are one program, and rewriting one into the other on every command undid the owner's own unit.
+ * it leads to are one program, and rewriting one into the other on every command undid the owner's own unit. A line
+ * that names a versioned package folder is not kept: the next upgrade deletes that folder.
  */
-const keptExecStart = (unit: string, wanted: string): string | undefined => {
+export const keptExecStart = (unit: string, wanted: string): string | undefined => {
   const line = /^ExecStart=.*$/m.exec(unit)?.[0]
   if (line === undefined) return undefined
   const [current, next] = [programOf(line), programOf(wanted)]
-  return current.length === next.length && current.every((word, at) => sameFile(word, next[at] ?? ""))
+  return current.length === next.length &&
+    current.every((word, at) => stablePackagePath(word) === word && sameFile(word, next[at] ?? ""))
     ? line
     : undefined
 }

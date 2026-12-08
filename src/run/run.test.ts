@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it } from "vitest"
 import { answerOf } from "../../test/answer.js"
 import { loadConfig, updateConfig } from "../config.js"
 import { createProgram } from "../program.js"
-import { applyAuto, autoNotice, autoState, followInstall } from "./auto.js"
+import { applyAuto, autoNotice, autoState, followInstall, keptExecStart } from "./auto.js"
 
 const GLOBAL_WCAT = "/usr/lib/node_modules/@wirecat/wirecat/dist/bin/wcat-wirecat.js"
 
@@ -531,4 +531,21 @@ describe("wcat sync", () => {
     expect(answer.failed).toEqual([expect.objectContaining({ reason_id: "folder.unbound" })])
     expect(autoNotice(env)).toMatch(/: notes: configuration_error \(folder\.unbound\) — /)
   }, 30_000)
+})
+
+describe("the sync unit's program", () => {
+  it("keeps a unit that names pnpm's link, and rewrites one that names the versioned folder an upgrade deletes", () => {
+    const root = mkdtempSync(join(tmpdir(), "wcat-pnpm-"))
+    const versioned = join(root, ".pnpm", "@wirecat+wirecat@1.0.0", "node_modules", "@wirecat", "wirecat")
+    mkdirSync(join(versioned, "dist", "bin"), { recursive: true })
+    writeFileSync(join(versioned, "dist", "bin", "wcat.js"), "")
+    mkdirSync(join(root, "node_modules", "@wirecat"), { recursive: true })
+    symlinkSync(versioned, join(root, "node_modules", "@wirecat", "wirecat"))
+    const linked = join(root, "node_modules", "@wirecat", "wirecat", "dist", "bin", "wcat.js")
+    const line = (script: string) => `ExecStart="${process.execPath}" "${script}" "sync"`
+    const wanted = line(linked)
+
+    expect(keptExecStart(`[Service]\n${line(linked)}\n`, wanted)).toBe(line(linked))
+    expect(keptExecStart(`[Service]\n${line(join(versioned, "dist", "bin", "wcat.js"))}\n`, wanted)).toBeUndefined()
+  })
 })
