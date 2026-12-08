@@ -34,10 +34,16 @@ const refusalOf = (command: Command): string | undefined => {
  * WC-PERM-12: under WCAT_READ_ONLY every change is refused with permission_error (exit 5) before the action runs.
  * A sync still receives, and a local write fails closed: nothing here marks one as harmless.
  */
-/** WCAT_READ_ONLY, or the shared WireCat setup answer "read only", which another tool's `setup` changes. */
+/**
+ * WCAT_READ_ONLY, or the shared switch for every tool's writes. wcat's own config has no `writes.all`, so the line
+ * names Desktop and another tool's config instead.
+ */
 const lockOf = (env: NodeJS.ProcessEnv): string | undefined =>
   readOnlyLockOf(APP, env) ??
-  (setupPermissionCeiling(env) === "readonly" ? "the WireCat setup answer; `tg setup` changes it" : undefined)
+  (setupPermissionCeiling(env) === "readonly"
+    ? "WireCat writes are off for every tool; the owner turns them on with the switch in WireCat Desktop, or " +
+      "with `config set writes.all on` in another WireCat tool"
+    : undefined)
 
 export const refuseWritesUnderLock = (program: Command, env: NodeJS.ProcessEnv): void => {
   program.hook("preAction", (_root, command) => {

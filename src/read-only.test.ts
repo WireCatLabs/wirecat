@@ -50,7 +50,7 @@ it('**refuses every change under the shared setup answer "read only"**, and stil
   const [, example] = changes[0] as (typeof changes)[number]
   await expect(run(env, words(example))).rejects.toMatchObject({
     code: "permission_error",
-    message: expect.stringContaining("WireCat setup answer"),
+    message: expect.stringContaining("WireCat writes are off for every tool; the owner turns them on"),
   })
   await expect(run(env, ["tags", "list", "--json"])).resolves.toBeDefined()
 })
