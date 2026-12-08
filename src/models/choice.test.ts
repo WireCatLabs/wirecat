@@ -82,7 +82,7 @@ describe("the search model wcat uses", () => {
     expect((await wcat(env, ["models", "set", "tiny-a", "--json"])).item).toMatchObject({
       id: "tiny-a",
       default: true,
-      previous: "embeddinggemma",
+      previous: "embeddinggemma-gpu",
     })
     expect(await embedMailChunks(store, { env })).toEqual({ chunks: 1, left: false, remaining: 0 })
     const switched = await wcat(env, ["models", "set", "tiny-b", "--json"])

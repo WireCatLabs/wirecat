@@ -8,6 +8,9 @@ import {
   chosenTextModel,
   DEFAULT_TEXT_MODEL,
   DOCTOR_DEEP_OPTION,
+  type MeaningMove,
+  meaningMove,
+  openStore,
   overrideSharedContract,
   privateFiles,
   rootOf,
@@ -40,6 +43,23 @@ const retiredMailAddresses = (mail: unknown): string[] => {
     .map((account) => (account as { address?: unknown } | null)?.address)
     .filter((address): address is string => typeof address === "string")
 }
+
+/** How far the syncs have moved this store to the default embedding model; read only, and never a reason to fail. */
+const storeMove = async (env: NodeJS.ProcessEnv): Promise<MeaningMove | undefined> => {
+  try {
+    const store = await openStore({ env, readOnly: true })
+    try {
+      return await meaningMove(store, env)
+    } finally {
+      await store.close()
+    }
+  } catch {
+    return undefined
+  }
+}
+
+const moveLine = ({ from, done, total }: MeaningMove) =>
+  `, moving from ${from}: ${done} of ${total} texts embedded again, search reads ${from} until all are`
 
 const unitPaths = (unit: string): string[] =>
   [...(/^ExecStart=(.*)$/m.exec(unit)?.[1] ?? "").matchAll(/"((?:[^"\\]|\\.)*)"/g)]
@@ -87,6 +107,7 @@ export const diagnose = async (env: NodeJS.ProcessEnv, program: Command, { deep 
   }
   const modelDir = join(sharedModelsDirectory("text", env), textModel)
   const model = existsSync(modelDir) && readdirSync(modelDir).length > 0
+  const move = model && "writable" in store ? await storeMove(env) : undefined
 
   const state = autoState(config)
   const unitFile = join(
@@ -126,7 +147,7 @@ export const diagnose = async (env: NodeJS.ProcessEnv, program: Command, { deep 
     state: paths.state,
     cache: paths.cache,
     store,
-    search_model: { name: textModel, path: modelDir, present: model },
+    search_model: { name: textModel, path: modelDir, present: model, move: move ?? null },
     timer: { enabled: state.enabled, every: state.every, unit: unit ? unitFile : null, runs, failing },
     skills,
     files: files.checked
@@ -178,7 +199,9 @@ export const doctorText = (d: Diagnosis): string =>
           }`,
         ]
       : []),
-    `search     ${d.search_model.name} ${d.search_model.present ? "present" : "not downloaded — search is by words"}`,
+    `search     ${d.search_model.name} ${d.search_model.present ? "present" : "not downloaded — search is by words"}${
+      d.search_model.move ? moveLine(d.search_model.move) : ""
+    }`,
     `timer      ${d.timer.enabled ? `on, every ${d.timer.every}` : "off"}`,
     ...d.skills.map((s) => `skill      ${s.path} ${s.version === null ? "(not installed)" : `(${s.version})`}`),
     ...(d.online ? [onlineLine(d.online)] : []),

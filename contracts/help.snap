@@ -14,7 +14,7 @@ What you can do:
   agents list                   every agent tool call, without its arguments
   mcp                           search, people, memories and facts for any MCP agent
 
-Works with: tg, max, wa, zm, drive, gcal, files, mail, b24, amo, attio, pbx, notion, ydisk,
+Works with: tg, max, wa, zm, drive, gcal, files, mail, b24, amo, attio, pbx, beeline, notion, ydisk,
 wordpress, lnr, hubspot, lnkd, gthb, slk
 
 Start here:   wcat sync

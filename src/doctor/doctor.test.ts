@@ -62,7 +62,7 @@ describe("wcat doctor", () => {
     expect(report.item).toMatchObject({
       config: { path: join(dir, "config", "config.json"), found: false, issues: [] },
       store: { path: join(dir, "messages.db") },
-      search_model: { name: "embeddinggemma", present: false },
+      search_model: { name: "embeddinggemma-gpu", present: false, move: null },
       timer: { enabled: false, failing: null },
     })
     expect(report.meta.run_id).toEqual(expect.any(String))
