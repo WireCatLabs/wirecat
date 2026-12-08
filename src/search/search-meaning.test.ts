@@ -115,10 +115,10 @@ it("search all reads messages by words and names wcat's download while the model
 
   const found = await everywhere(store)
 
-  expect(found.messages?.meaningSkipped).toMatchObject({ step: "models.download", model: "embeddinggemma" })
+  expect(found.messages?.meaningSkipped).toMatchObject({ step: "models.download", model: "embeddinggemma-gpu" })
   expect(found.items.map(({ foundBy }) => foundBy)).toEqual([["words"]])
   expect(allAnswer({ ...found }, 10).missing).toContainEqual({
     field: "found_by",
-    why: expect.stringContaining("`wcat models download embeddinggemma`"),
+    why: expect.stringContaining("`wcat models download embeddinggemma-gpu`"),
   })
 })
