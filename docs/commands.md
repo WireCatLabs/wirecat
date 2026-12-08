@@ -6532,6 +6532,7 @@ wcat recordings rules test <rule> [options]
 |---|---|
 | `--meeting <id>` | only this recording, with the whole prompt: its ref from recordings list. |
 | `--since <time>` | recordings from this time on: 7d ago, or a date. Default: `7d`. |
+| `--account <account>` | a CRM account as <tool>/<profile>, such as b24/work: also show the record each note would go on there, as the rule's deliver: crm place there chooses it, or one it does not have yet; asks the CRM once a number, writes nothing. |
 | `--draft` | with --meeting: also ask the model, which costs tokens, and show what it writes. |
 | `--yes` | send the transcript to a model outside this computer when `models chats` is ask. |
 | `--json` | print JSON. |
