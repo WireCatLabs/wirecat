@@ -4,6 +4,14 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.10.51 — 08.12.2026
+
+### Fixed
+
+- **The docs and `wcat models download --help` name the new default search model.** They still said
+  `wcat models download embeddinggemma` (about 220 MB). That got the earlier model, and the store never moved to the
+  default. They now name `embeddinggemma-gpu` (334 MB plus 46-89 MB of llama.cpp) and say how a store moves to it.
+
 ## 3.10.50 — 08.12.2026
 
 ### Added
