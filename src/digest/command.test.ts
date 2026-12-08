@@ -200,7 +200,7 @@ it("names each account whose sync needs a look and why, and never calls one stal
     schedule(
       "tg-cli",
       "full-sync",
-      { TG_PROFILE: "personal" },
+      { WCTG_PROFILE: "personal" },
       {
         at: ago(2),
         exitCode: 1,
@@ -224,8 +224,8 @@ it("names each account whose sync needs a look and why, and never calls one stal
       expect.objectContaining({ source: "mail", account: MAILBOX, reason: "no-schedule", since: null }),
     ])
 
-    schedule("tg-cli", "full-sync", { TG_PROFILE: "personal" }, { at: ago(1), exitCode: 0 })
-    schedule("mail-cli", "mail-work", { MAIL_PROFILE: "work" }, { at: ago(1), exitCode: 0 })
+    schedule("tg-cli", "full-sync", { WCTG_PROFILE: "personal" }, { at: ago(1), exitCode: 0 })
+    schedule("mail-cli", "mail-work", { WCMAIL_PROFILE: "work" }, { at: ago(1), exitCode: 0 })
     const text = await run("review", "agenda", "--compact")
     expect(text).toContain("\nhealth: []\n")
     expect(text).not.toContain("STALE")

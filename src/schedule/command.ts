@@ -14,11 +14,12 @@ import { openMemoStore, withStore } from "../answer.js"
 import { APP } from "../app.js"
 import { bulkTriage, scheduleLimits } from "../config.js"
 import { digestInput } from "../digest/input.js"
+import { wirecatTool } from "../wirecat-tools.js"
 import { INPUT_BUDGET, mailTriageInput } from "./mail-triage-input.js"
 import { TASK_TRIAGE, taskTriageInput } from "./task-triage-input.js"
 
-/** The `mail` CLI's identity, as its own `IDENTITY` names it: its folders and its `MAIL_*` variables. */
-export const MAIL_CLI = { command: "mail", appName: "mail-cli", envPrefix: "MAIL" }
+/** The `mail` CLI's identity, as its own `IDENTITY` names it: its folders and its `WCMAIL_*` variables. */
+export const MAIL_CLI = wirecatTool("mail")
 
 const recordingsHooks = (env: NodeJS.ProcessEnv) =>
   recordingsAgentHooks(APP, env, INPUT_BUDGET, () => openMemoStore(env, { readOnly: true }))
@@ -52,7 +53,7 @@ export const agentInputOf = (env: NodeJS.ProcessEnv): AgentInput => {
 /**
  * cli-core's `schedule`: a wcat command or an agent on a timer. wcat has no profiles, and its `--json` is per
  * command, as on `runs`. An agent's run is allowed `Bash(wcat:*)` and `Bash(mail:*)` under WCAT_READ_ONLY and
- * MAIL_READ_ONLY, so the mail triage can read mail and add an envelope rule for one sender. `--on-new-mail <holder>`
+ * WCMAIL_READ_ONLY, so the mail triage can read mail and add an envelope rule for one sender. `--on-new-mail <holder>`
  * starts the agent only when some mailbox holds mail past that holder's mark, and enough of it — the config file's
  * `schedule_mail_wait` and `schedule_mail_batch` — so a quiet 5-minute check costs no model call.
  * `--on-pending-recordings` starts it only when a recording rule's step waits for that agent, the same way.

@@ -34,13 +34,14 @@ const machine = () => {
     write(`${app}/schedules/${name}/schedule.json`, { name, kind: "command", argv, environment, when })
     write(`${app}/schedules/${name}/last.json`, { at: new Date(lastAt).toISOString(), exitCode: 0, output: "x.log" })
   }
-  const calls: { bin: string; args: string[]; profile: string | undefined }[] = []
+  const calls: { bin: string; args: string[]; profile: string | undefined; old?: string }[] = []
   const run =
     (code = 0): RunChild =>
     async (command, args, { env: childEnv }) => {
       if (args[0] === "--wcat-describe")
         return { code: 0, stdout: JSON.stringify({ name: command.split("wcat-").at(-1) }) }
-      calls.push({ bin: command, args, profile: childEnv.TG_PROFILE ?? childEnv.MAX_PROFILE ?? childEnv.MAIL_PROFILE })
+      const profile = childEnv.WCTG_PROFILE ?? childEnv.WCMAX_PROFILE ?? childEnv.WCMAIL_PROFILE
+      calls.push({ bin: command, args, profile, ...(childEnv.TG_PROFILE ? { old: childEnv.TG_PROFILE } : {}) })
       return { code, stdout: "" }
     }
   return { env, write, schedule, calls, run, bin }
@@ -65,7 +66,7 @@ it("runs each owner's sync schedule that is behind, as its schedule says, and no
     "tg-cli",
     "full-sync",
     ["messages", "sync", "--all", "--timeout", "120m"],
-    { TG_PROFILE: "personal" },
+    { WCTG_PROFILE: "personal" },
     { daily: "04:30" },
     NOW - 3 * HOUR,
   )
@@ -73,12 +74,12 @@ it("runs each owner's sync schedule that is behind, as its schedule says, and no
     "max-cli",
     "full-sync",
     ["messages", "sync", "--all"],
-    { MAX_PROFILE: "main" },
+    { WCMAX_PROFILE: "main" },
     { daily: "04:45" },
     NOW - HOUR / 4,
   )
-  schedule("mail-cli", "mail-home", ["sync"], { MAIL_PROFILE: "home" }, { every: 5 }, NOW - 3 * HOUR)
-  schedule("tg-cli", "health", ["doctor"], { TG_PROFILE: "personal" }, { daily: "09:00" }, NOW - 3 * HOUR)
+  schedule("mail-cli", "mail-home", ["sync"], { WCMAIL_PROFILE: "home" }, { every: 5 }, NOW - 3 * HOUR)
+  schedule("tg-cli", "health", ["doctor"], { WCTG_PROFILE: "personal" }, { daily: "09:00" }, NOW - 3 * HOUR)
 
   const ran = await catchUp(env, { run: run(), now: () => NOW, budgetMs: 4 * 60_000 })
 
@@ -99,7 +100,7 @@ it("keeps a failed catch-up so health counts it, and runs a caught-up schedule n
     "tg-cli",
     "full-sync",
     ["messages", "sync", "--all"],
-    { TG_PROFILE: "personal" },
+    { WCTG_PROFILE: "personal" },
     { daily: "04:30" },
     NOW - 50 * HOUR,
   )
@@ -124,7 +125,7 @@ it("finds a tool by the PATH its schedule keeps, as a timer's bare PATH would no
     "tg-cli",
     "full-sync",
     ["messages", "sync"],
-    { TG_PROFILE: "personal", PATH: bin },
+    { WCTG_PROFILE: "personal", PATH: bin },
     { daily: "04:30" },
     NOW - 3 * HOUR,
   )
@@ -132,7 +133,7 @@ it("finds a tool by the PATH its schedule keeps, as a timer's bare PATH would no
     "max-cli",
     "full-sync",
     ["messages", "sync"],
-    { MAX_PROFILE: "main", PATH: "/nowhere" },
+    { WCMAX_PROFILE: "main", PATH: "/nowhere" },
     { daily: "04:45" },
     NOW - 3 * HOUR,
   )
@@ -145,7 +146,26 @@ it("finds a tool by the PATH its schedule keeps, as a timer's bare PATH would no
 
 it("starts no sync once too little of the budget is left", async () => {
   const { env, schedule, calls, run } = machine()
-  schedule("tg-cli", "full-sync", ["messages", "sync"], { TG_PROFILE: "personal" }, { daily: "04:30" }, NOW - 3 * HOUR)
+  schedule(
+    "tg-cli",
+    "full-sync",
+    ["messages", "sync"],
+    { WCTG_PROFILE: "personal" },
+    { daily: "04:30" },
+    NOW - 3 * HOUR,
+  )
   await catchUp(env, { run: run(), now: () => NOW, budgetMs: 15_000 })
   expect(calls).toEqual([])
+})
+
+it("runs a schedule saved before tg's WC prefix under the name tg reads now, and its health counts it", async () => {
+  const { env, write, schedule, calls, run } = machine()
+  write("tg-cli/accounts/personal.json", { account: "100" })
+  schedule("tg-cli", "full-sync", ["messages", "sync"], { TG_PROFILE: "personal" }, { daily: "04:30" }, NOW - 3 * HOUR)
+
+  await catchUp(env, { run: run(), now: () => NOW })
+
+  expect(calls).toEqual([expect.objectContaining({ profile: "personal" })])
+  expect(calls[0]).not.toHaveProperty("old")
+  expect(syncRunsOf(env)({ provider: "telegram", account: "100" }).scheduled).toBe(true)
 })

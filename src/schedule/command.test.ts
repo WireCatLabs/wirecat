@@ -16,5 +16,5 @@ it("gates an agent on recording steps that wait for it, and hands it those steps
 
 it("lets the scheduled agent run mail too, each under its own read-only lock", () => {
   const agent = scheduleCommand({}).commands.find((command) => command.name() === "agent")
-  expect(agent?.description()).toContain("WCAT_READ_ONLY=1 and MAIL_READ_ONLY=1")
+  expect(agent?.description()).toContain("WCAT_READ_ONLY=1 and WCMAIL_READ_ONLY=1")
 })

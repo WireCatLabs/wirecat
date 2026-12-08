@@ -47,7 +47,7 @@ const setUp = async () => {
   const env = {
     ...process.env,
     MESSAGING_STORE: join(root, "s.db"),
-    TG_STATE_DIR: join(root, "tg-state"),
+    WCTG_STATE_DIR: join(root, "tg-state"),
     PATH: [bin, ...withoutRealTg(process.env.PATH ?? "")].join(delimiter),
     FAKE_TG_LOG: join(root, "tg.log"),
   }

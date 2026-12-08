@@ -38,7 +38,7 @@ afterEach(() => vi.unstubAllEnvs())
 
 const setUp = async () => {
   const root = mkdtempSync(join(tmpdir(), "wcat-read-store-"))
-  const env = { ...process.env, MESSAGING_STORE: join(root, "store.db"), TG_STATE_DIR: join(root, "tg-state") }
+  const env = { ...process.env, MESSAGING_STORE: join(root, "store.db"), WCTG_STATE_DIR: join(root, "tg-state") }
   const store = await openStore({ env })
   await store.messages.saveMessages(
     TELEGRAM,

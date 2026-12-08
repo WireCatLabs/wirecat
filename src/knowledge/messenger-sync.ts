@@ -4,13 +4,15 @@ import { delimiter, join } from "node:path"
 import { resolvePaths } from "@wirecat/cli-base"
 import { type ProjectChatFetcher, providerNamed } from "@wirecat/cli-core"
 import { InvalidArgumentError } from "commander"
+import { wirecatTool } from "../wirecat-tools.js"
 
 /** Where each WireCat messenger CLI keeps its state, by its command. Which CLI holds a provider is the registry's. */
-const STATE: Record<string, { appName: string; envPrefix: string }> = {
-  tg: { appName: "tg-cli", envPrefix: "TG" },
-  max: { appName: "max-cli", envPrefix: "MAX" },
-  wa: { appName: "whatsapp-cli", envPrefix: "WA" },
-}
+const STATE: Record<string, { appName: string; envPrefix: string }> = Object.fromEntries(
+  ["tg", "max", "wa"].map((command) => {
+    const { appName, envPrefix } = wirecatTool(command)
+    return [command, { appName, envPrefix }]
+  }),
+)
 
 /** Each WireCat messenger CLI: its command, where it keeps its state and its variables' prefix. */
 export const MESSENGER_TOOLS = Object.entries(STATE).map(([tool, state]) => ({ tool, ...state }))

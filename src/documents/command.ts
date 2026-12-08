@@ -18,6 +18,7 @@ import type { Command } from "commander"
 import { answers, itemAnswer, listAnswer, plainText, withStore } from "../answer.js"
 import { configPath } from "../config.js"
 import { between, collect, positive } from "../options.js"
+import { wirecatTool } from "../wirecat-tools.js"
 import { LISTED_ORGANIZATIONS, organizationsNamedIn } from "./organizations.js"
 
 const NOTE =
@@ -45,7 +46,8 @@ const folderRoots = (file: string): [string, string][] => {
  * account as provider:account.
  */
 const withLocalPaths = async (env: NodeJS.ProcessEnv, store: MessageStore) => {
-  const files = join(resolvePaths({ appName: "files-cli", prefix: "FILES", env }).config, "config.json")
+  const { appName, envPrefix } = wirecatTool("files")
+  const files = join(resolvePaths({ appName, prefix: envPrefix, env }).config, "config.json")
   const roots = new Map([...folderRoots(configPath(env)), ...folderRoots(files)])
   const folders = new Map<string, string>(
     (await store.listings.documentAccounts()).flatMap(({ id, provider, account }) => {
