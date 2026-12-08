@@ -37,7 +37,7 @@ Each source needs one more thing, and only when you use it:
 |---|---|
 | Notes and documents | Nothing: [files wcat can read](https://wirecat.dev/en/docs/files) |
 | Telegram or MAX messages | [tg](https://github.com/WireCatLabs/tg-cli) or [max](https://github.com/WireCatLabs/max-cli). They save your chats in the local store; wcat does not log in to a messenger |
-| Search by meaning | A search model on your computer, about 220 MB. Download it once: `wcat models download embeddinggemma`. Without it, wcat searches by words |
+| Search by meaning | A search model on your computer, 334 MB plus 46-89 MB of llama.cpp. Download it once: `wcat models download embeddinggemma-gpu`. Without it, wcat searches by words |
 | Mail | The [mail](https://github.com/WireCatLabs/mail-cli) CLI. It copies your mailbox into the local store, and wcat searches it ([mail](mail.md#bring-mail-in-with-mail)). |
 | Syncing on a timer (`wcat jobs`) | Linux with systemd. On macOS and Windows, run `wcat sync` yourself or from your own scheduler ([keep your notes current](archive.md)) |
 

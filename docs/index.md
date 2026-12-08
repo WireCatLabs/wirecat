@@ -124,7 +124,7 @@ them as soon as they are saved. Then ask your agent: "What do I need to know abo
 ## Limits
 
 - wcat is tested on Linux. macOS and Windows are not tested yet.
-- Search by meaning needs a local model of about 220 MB, downloaded once.
+- Search by meaning needs a local model of 334 MB plus 46-89 MB of llama.cpp, downloaded once.
 - Repeating the import on a timer works on Linux with systemd.
 - One store per computer. There is no hosted copy to reach from another device, and no window of its own.
 

@@ -58,7 +58,7 @@ That is all notes need. wcat runs `wcat-files sync` itself when the files CLI is
 
 - **Messages:** install [tg-cli](https://github.com/WireCatLabs/tg-cli) or
   [max-cli](https://github.com/WireCatLabs/max-cli); wcat reads the same local store.
-- **Search by meaning:** needs a local model of about 220 MB, downloaded once with: `wcat models download embeddinggemma`. Without it, wcat searches
+- **Search by meaning:** needs a local model of 334 MB plus 46-89 MB of llama.cpp, downloaded once with: `wcat models download embeddinggemma-gpu`. Without it, wcat searches
   by words.
 - **Mail:** install [mail](https://github.com/WireCatLabs/mail-cli), run `mail <profile> session start --address <address>`
   and `mail <profile> sync`; wcat then searches that mail (`wcat search mail 'invoice'`).
@@ -182,7 +182,7 @@ More: [notes on wirecat.dev](https://wirecat.dev/en/docs/files)
 ## Search and evidence
 
 Notes are searched by words and word stems in the query language messages use — phrases, `AND`/`OR`/`NOT`,
-`tag:`, `date:` — and by meaning once the local model is downloaded (`wcat models download embeddinggemma`); both are ranked together. `search all`
+`tag:`, `date:` — and by meaning once the local model is downloaded (`wcat models download embeddinggemma-gpu`); both are ranked together. `search all`
 reads messages, imported mail, notes and the calendar events gcal stored together, and nothing else. When you know the kind, its own search
 reads every field: `search mail` takes `from:`, `to:`, `cc:`, `bcc:`, `subject:` and `mailbox:`.
 

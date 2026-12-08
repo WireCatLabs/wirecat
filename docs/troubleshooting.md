@@ -48,7 +48,7 @@ contains your words. To also search by meaning, download the model once, then im
 tools share it:
 
 ```sh
-wcat models download embeddinggemma
+wcat models download embeddinggemma-gpu
 wcat sync
 ```
 

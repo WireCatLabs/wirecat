@@ -89,7 +89,7 @@ export const EXAMPLES: Readonly<Record<string, readonly string[]>> = {
   ],
   "models list": ["wcat models list kind:text --json"],
   "commands info": ["wcat commands info --json"],
-  "models download": ["wcat models download embeddinggemma", "wcat models download e5-small"],
+  "models download": ["wcat models download embeddinggemma-gpu", "wcat models download e5-small"],
   "models set": ["wcat models set e5-large"],
   "models consents show": ["wcat models consents show --json"],
   "models consents set": [
