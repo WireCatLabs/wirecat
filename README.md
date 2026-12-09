@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Local knowledge for your AI agents.</strong><br>
-  Your notes, documents, mail and messages in one local store — linked to people, tagged, and searchable
+  Your notes, documents, mail and messages in one local store, linked to people, tagged and searchable,
   with a reference to every source.
 </p>
 
@@ -28,7 +28,7 @@ as an Obsidian vault, the mail that [mail](https://github.com/WireCatLabs/mail-c
 [max-cli](https://github.com/WireCatLabs/max-cli) keep. Then you, or your AI agent, ask: what do I know
 about this person, where did we discuss this, what did I promise. Every answer points back to its source.
 
-**Example** — search two invented notes in a notes folder:
+**Example.** Search two invented notes in a notes folder:
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/WireCatLabs/wirecat/main/docs/images/search-notes.png" alt="$ wcat search notes budget Friday — Projects/Harbour budget.md: Review the Harbour budget by Friday. people/Alice Example.md: Asked for the revised budget by Friday. showing 1–2 of 2" width="100%">
@@ -39,32 +39,35 @@ searched by words only. `--json` returns structured results for an agent or scri
 
 ## Quick start
 
-You need Node.js 22.16+ or 24+ (not 23). wcat is tested on Linux; macOS and Windows are not tested yet.
+In [WireCat Desktop](https://wirecat.dev/en/download), add wcat and Files from the tool list and choose your notes
+folders when Files asks. Or in a terminal:
 
 ```sh
-pnpm add -g @wirecat/wirecat @wirecat/files-cli  # files brings in notes and documents
-wcat-wirecat skill install --for all              # the agent skill; this first start also adds `wcat`
-files folders add /path/to/notes   # your notes folder; Obsidian format when it is a vault
-wcat sync                          # runs files sync, embeds stored mail, links people; run again after edits
+pnpm add -g @wirecat/wirecat @wirecat/files-cli   # or: npm install -g @wirecat/wirecat @wirecat/files-cli
+wcat-wirecat skill install --for all              # the agent skill, and this first start also adds `wcat`
+files folders add /path/to/notes   # your notes folder, in Obsidian format when it is a vault
+wcat sync                          # runs files sync, embeds stored mail, links people. Run again after edits
 wcat search notes "budget"
 ```
 
-pnpm keeps one copy of each package for all WireCat tools. npm works too:
-`npm install -g @wirecat/wirecat @wirecat/files-cli`. wcat has no install script, so a global install adds only
-`wcat-wirecat`: the second line installs the agent skill and adds `wcat`. On Windows, open a new terminal if `wcat`
-is not found.
+You need Node.js 22.16 or a later 22.x, or Node.js 24 or later. wcat is tested on Linux. macOS and Windows are not
+tested yet.
+
+files brings in your notes and documents. pnpm keeps one copy of each package for all WireCat tools. wcat has no
+install script, so a global install adds only `wcat-wirecat`: the second line installs the agent skill and adds
+`wcat`. On Windows, open a new terminal if `wcat` is not found.
 
 That is all notes need. wcat runs `wcat-files sync` itself when the files CLI is installed. Then add more context:
 
 - **Messages:** install [tg-cli](https://github.com/WireCatLabs/tg-cli) or
-  [max-cli](https://github.com/WireCatLabs/max-cli); wcat reads the same local store.
+  [max-cli](https://github.com/WireCatLabs/max-cli). wcat reads the same local store.
 - **Search by meaning:** needs a local model of 334 MB plus 46-89 MB of llama.cpp, downloaded once with: `wcat models download embeddinggemma-gpu`. Without it, wcat searches
   by words.
 - **Mail:** install [mail](https://github.com/WireCatLabs/mail-cli), run `mail <profile> session start --address <address>`
-  and `mail <profile> sync`; wcat then searches that mail (`wcat search mail 'invoice'`).
+  and `mail <profile> sync`. wcat then searches that mail (`wcat search mail 'invoice'`).
 - **Stay current:** `wcat jobs start` runs `wcat sync` every five minutes (Linux, systemd).
 - **Your agent:** `wcat skill install --for all` puts wcat's skill where Claude Code, Codex and Gemini CLI read
-  it; `wcat skill show` prints it.
+  it, and `wcat skill show` prints it.
 
 Or ask your agent: "Help me install wcat with `pnpm add -g @wirecat/wirecat @wirecat/files-cli` and
 `wcat-wirecat skill install --for all`, read `wcat --help`, then help me connect a notes folder I choose with the files CLI."
@@ -81,7 +84,7 @@ wcat context telegram:"Alice Example" --json
 ```
 
 Every identity linked to her, the last message each way, chats in common, linked mail, the notes about
-her and the open tasks — each with a link to its source.
+her and the open tasks, each with a link to its source.
 
 **"Where did we discuss the Harbour budget?"**
 
@@ -99,20 +102,20 @@ wcat answers create 'What did I promise this week?' 'promised OR "by Friday"' --
 ```
 
 An evidence bundle for your agent: the matching sources with their references, what was searched, and
-the instruction to cite them. Your agent writes the answer; wcat calls a model only when you ask it to.
+the instruction to cite them. Your agent writes the answer, and wcat calls a model only when you ask it to.
 
 More: [search](https://github.com/WireCatLabs/wirecat/blob/main/docs/search.md) ·
 [ask for the context you need](https://wirecat.dev/en/docs/wcat/people#everything-about-a-person)
 
 ## Built for AI agents
 
-- **Any agent with a terminal** — Claude Code, Codex, Gemini CLI and others run `wcat` commands; `--json`
+- **Any agent with a terminal.** Claude Code, Codex, Gemini CLI and others run `wcat` commands, and `--json`
   gives them structured output.
-- **Evidence, not guesses** — `wcat answers create` hands over sources with references, and says what it could not
+- **Evidence, not guesses.** `wcat answers create` hands over sources with references, and says what it could not
   search.
-- **MCP** — `wcat mcp serve` lets MCP apps such as Claude Desktop or Cursor read your messages, mail and notes, and
+- **MCP.** `wcat mcp serve` lets MCP apps such as Claude Desktop or Cursor read your messages, mail and notes, and
   propose memories, directly recorded facts and outbound actions. Project proposals can also be decided
-  by the agent when allowed; you can require owner decisions instead. Apps on the web or phone use
+  by the agent when allowed, or you can require owner decisions instead. Apps on the web or phone use
   [authenticated HTTP MCP](docs/remote.md) through your HTTPS tunnel, with the same saved permissions.
 
 More: [connect your AI agent](https://wirecat.dev/en/docs/agents) ·
@@ -120,12 +123,12 @@ More: [connect your AI agent](https://wirecat.dev/en/docs/agents) ·
 
 ## Why wcat?
 
-1. **Local first.** Everything lives in a local store; search by meaning uses a local model.
+1. **Local first.** Everything lives in a local store, and search by meaning uses a local model.
 2. **Every answer has a source.** Hits carry a reference you or your agent can open: a note, a file
    page, an email, a message.
-3. **Links, not guesses.** Notes link to people and records; identities are never merged because a name
+3. **Links, not guesses.** Notes link to people and records. Identities are never merged because a name
    matches.
-4. **wcat leaves your sources untouched.** wcat never changes a mailbox or a notes folder; [Gmail cleanup](docs/mail.md#bring-mail-in-with-mail)
+4. **wcat leaves your sources untouched.** wcat never changes a mailbox or a notes folder. [Gmail cleanup](docs/mail.md#bring-mail-in-with-mail)
    is a command of the separate `mail` program, and notes are the files CLI's. Tags live in the store.
 5. **Review and delegation are recorded.** Memories and outbound actions an agent suggests wait for
    your confirmation. Project decisions can be delegated or left to the owner. wcat never sends anything.
@@ -164,8 +167,8 @@ More: [notes on wirecat.dev](https://wirecat.dev/en/docs/files)
 | Reminders | `wcat reminders add` / `list` / `poll` / `ack` / `update` / `cancel` |
 | Agents | `wcat memories …` · `facts …` · `actions …` · `agents list` · `wcat mcp serve` |
 
-Every command takes `--help`; most take `--json`. `wcat guide` lists scenarios — the commands for a common task, in
-order — and `wcat guide person-brief` gathers one person across every WireCat tool.
+Every command takes `--help`, and most take `--json`. `wcat guide` lists scenarios (the commands for a common task, in
+order), and `wcat guide person-brief` gathers one person across every WireCat tool.
 
 More: [technical docs](#technical-docs) · [wcat on wirecat.dev](https://wirecat.dev/en/docs/wcat)
 
@@ -173,7 +176,7 @@ More: [technical docs](#technical-docs) · [wcat on wirecat.dev](https://wirecat
 
 Notes and documents belong to the [files](https://github.com/WireCatLabs/files-cli) CLI: `files folders add`, `files sync`, `files notes add` and the
 rest. wcat reads what it stored: `wcat search notes`, `wcat context`, `wcat tags` and `wcat tasks` see those notes,
-and `wcat show note:<id>` gives a note's text, up to 10000 characters shared by the texts of one call; a longer text comes in pages, and the answer names the page,
+and `wcat show note:<id>` gives a note's text, up to 10000 characters shared by the texts of one call. A longer text comes in pages, and the answer names the page,
 the number of pages and the `--page` command for the next. `wcat sync` runs `wcat-files sync`
 when the files CLI is on PATH.
 
@@ -181,8 +184,8 @@ More: [notes on wirecat.dev](https://wirecat.dev/en/docs/files)
 
 ## Search and evidence
 
-Notes are searched by words and word stems in the query language messages use — phrases, `AND`/`OR`/`NOT`,
-`tag:`, `date:` — and by meaning once the local model is downloaded (`wcat models download embeddinggemma-gpu`); both are ranked together. `search all`
+Notes are searched by words and word stems in the query language messages use (phrases, `AND`/`OR`/`NOT`,
+`tag:`, `date:`), and by meaning once the local model is downloaded (`wcat models download embeddinggemma-gpu`). Both are ranked together. `search all`
 reads messages, imported mail, notes and the calendar events gcal stored together, and nothing else. When you know the kind, its own search
 reads every field: `search mail` takes `from:`, `to:`, `cc:`, `bcc:`, `subject:` and `mailbox:`.
 
@@ -194,7 +197,7 @@ wcat show note:NOTE_ID --json
 
 `wcat answers create` needs a scope (`--all`, or `--source`, such as `--source telegram:1,notes`) and returns evidence by default. To
 call a model instead, set `WCAT_MODELS_ANALYSIS_PROVIDER` and `WCAT_MODELS_ANALYSIS_MODEL` and pass
-`--analyze`; a remote model also needs `--allow-remote`.
+`--analyze`. A remote model also needs `--allow-remote`.
 
 More: [search](https://github.com/WireCatLabs/wirecat/blob/main/docs/search.md) ·
 [searching on wirecat.dev](https://wirecat.dev/en/docs/wcat/search)
@@ -203,20 +206,20 @@ More: [search](https://github.com/WireCatLabs/wirecat/blob/main/docs/search.md) 
 
 `wcat context` answers from the shared store: every identity linked to the person, the last message each
 way, recent messages, chats in common, linked mail, their calendar events, the notes about them and the open tasks. Who is who is
-decided in messaging — `tg personal contacts link <person> email:<address>` — and a same name is never enough.
+decided in messaging with `tg personal contacts link <person> email:<address>`, and a same name is never enough.
 
 Organizations and projects are yours, not one account's. Relationships (`member-of`, `related-to`) are
-manual statements; `relationships scan` only proposes a project's likely chats and people, or shared-domain links,
+manual statements. `relationships scan` only proposes a project's likely chats and people, or shared-domain links,
 for you to confirm. A project can hold meetings (`projects meetings link`), and `wcat vocabulary` gives projects and
 topics reviewed aliases, so one name always means one project.
 
 Before adding a new tag or topic, run `wcat vocabulary check <name> --json`. Reuse a
 canonical label or add an alias if it means the same thing. For a deliberately distinct label,
-run `wcat vocabulary create <name> --fingerprint <creation_fingerprint> --json`; select `--kind topic`
-on both commands when creating a topic. The owner accepts this review; MCP has `vocabulary_check`
+run `wcat vocabulary create <name> --fingerprint <creation_fingerprint> --json`. Select `--kind topic`
+on both commands when creating a topic. The owner accepts this review. MCP has `vocabulary_check`
 but no tool that creates a label. An intervening label or alias change requires a fresh review.
 `wcat vocabulary check --json` finds likely synonyms already in the catalog. Its `complete`
-flag reports whether the bounded comparison finished; candidates require review and are never
+flag reports whether the bounded comparison finished. Candidates require review and are never
 merged automatically. Use `--kind tag`, `--kind topic` or `--kind project` to narrow the review.
 
 ```sh
@@ -233,7 +236,7 @@ More: [people and projects](https://github.com/WireCatLabs/wirecat/blob/main/doc
 
 The separate [mail](https://github.com/WireCatLabs/mail-cli) CLI brings mail in: `mail <profile> session start
 --address me@example.com`, then `mail <profile> sync`, fill the shared store, and wcat searches and shows that mail.
-`mail` keeps text and headers, not attachments. `mail` can also file, delete and send mail in your mailbox; wcat never
+`mail` keeps text and headers, not attachments. `mail` can also file, delete and send mail in your mailbox, but wcat never
 changes it.
 
 ```sh
@@ -242,7 +245,7 @@ wcat messages show <ref>
 ```
 
 wcat never opens a mailbox. Looking at a mailbox before a sync (`mail <profile> account inspect`), a Google Takeout
-archive (`mail <profile> messages import`), rules and cleanup are commands of `mail`; `wcat sync` and its timer only
+archive (`mail <profile> messages import`), rules and cleanup are commands of `mail`. `wcat sync` and its timer only
 prepare the stored mail for search by meaning. To see how far a mailbox synced, run `mail <profile> status`.
 
 More: [mail](https://github.com/WireCatLabs/wirecat/blob/main/docs/mail.md) ·
@@ -251,10 +254,10 @@ More: [mail](https://github.com/WireCatLabs/wirecat/blob/main/docs/mail.md) ·
 ## Tags, tasks and reminders
 
 Tags are your labels on a note, an email, a message, a chat, a person, an organization, a project, a task,
-a meeting, or every note under a folder. They live in the store; files, Gmail labels and mailbox flags are
+a meeting, or every note under a folder. They live in the store, and files, Gmail labels and mailbox flags are
 never changed. A task points at the message or note it came from, or is your own in a
 project (`--project RES --title …`), and can be blocked by another until it is done. `wcat tasks agenda`
-says what needs a look today in the account you name; a notes folder is one (`--source notes`). Reminders are local:
+says what needs a look today in the account you name, and a notes folder is one (`--source notes`). Reminders are local:
 a caller you choose polls for them, and nothing is delivered to a messenger or mailbox.
 
 ```sh
@@ -278,7 +281,7 @@ It can open search references with `show` and `messages show` through `wcat_read
 ```
 
 An agent's new memories, directly recorded facts and outbound action proposals start as `proposed`.
-Permission keys limit reading, editing and decisions; writes without a saved level use `ask`, which runs over MCP
+Permission keys limit reading, editing and decisions. Writes without a saved level use `ask`, which runs over MCP
 without a terminal question. Group, digest and schedule changes need `mcp.authority`, off by default.
 Project proposals have a separate flow: by default only you decide them. Set `agent_decisions: true` to let an agent
 decide them with a recorded reason, creating accepted facts and numbered tasks or confirming a key document. Meeting decisions and annotation restore require explicit permissions. wcat never sends a message
@@ -290,7 +293,7 @@ More: [memories and facts](https://github.com/WireCatLabs/wirecat/blob/main/docs
 ## Keeping it current
 
 `wcat sync` brings notes (through the files CLI) and mail up to date and reads only what changed. `wcat jobs start --every 5m` runs
-it on a systemd user timer; `jobs status` shows the next and last run, and while timer runs fail every wcat
+it on a systemd user timer. `jobs status` shows the next and last run, and while timer runs fail every wcat
 command says so in one stderr line. A lock keeps two syncs apart: a
 timer run that finds a sync still running skips and exits 0. One failing source does not stop the others.
 
@@ -307,10 +310,10 @@ More: [configuration](https://github.com/WireCatLabs/wirecat/blob/main/docs/conf
 
 ## Security
 
-- wcat never opens a mailbox or a notes folder, sends mail or changes one; mail is the `mail` CLI's, notes the files CLI's.
-- What wcat adds — links, tags, tasks, memories — stays in the local store.
+- wcat never opens a mailbox or a notes folder, sends mail or changes one. Mail is the `mail` CLI's, and notes are the files CLI's.
+- What wcat adds (links, tags, tasks, memories) stays in the local store.
 - Evidence reaches a model only with `--analyze`, and a remote one only with `--allow-remote`.
-- Agents propose; only you confirm memories and approve actions.
+- Agents propose, and only you confirm memories and approve actions.
 
 More: [security](https://github.com/WireCatLabs/wirecat/blob/main/docs/security.md) ·
 [security on wirecat.dev](https://wirecat.dev/en/docs/wcat/security)
@@ -318,23 +321,23 @@ More: [security](https://github.com/WireCatLabs/wirecat/blob/main/docs/security.
 ## Limits
 
 - `wcat sync` embeds mail, memories, events, imported messages, records, meetings and posts for search by meaning
-  until nothing is left or 10 minutes have passed (`--timeout` sets another limit); the next run continues. Notes
+  until nothing is left or 10 minutes have passed (`--timeout` sets another limit). The next run continues. Notes
   keep the files CLI's own limit per run.
 - `wcat sync --only mail` reads 200 new messages per account a run by default (`--limit`) and keeps up to 1,000,000
   characters of a body and 200,000 of an attachment's text (`mail.max_body_chars`, `mail.max_attachment_chars`).
-- Searches return at most 100 results; `tags list` shows 100 labels unless `--limit` says more.
-- Tags are 1–32 letters a–z, digits or hyphens.
+- Searches return at most 100 results. `tags list` shows 100 labels unless `--limit` says more.
+- Tags are 1 to 32 characters: letters a to z, digits or hyphens.
 
 More: [search](https://github.com/WireCatLabs/wirecat/blob/main/docs/search.md)
 
 ## When something is missing
 
-- **Searched by words only:** the local meaning model is not downloaded. Install it through tg, max or wa;
-  they share the model folder. Without it, word search still works ([search by meaning](docs/search.md)).
+- **Searched by words only:** the local meaning model is not downloaded. Install it through tg, max or wa.
+  They share the model folder. Without it, word search still works ([search by meaning](docs/search.md)).
 - **`wcat sync --only notes` fails with `files.not-installed`:** install the files CLI, `pnpm add -g @wirecat/files-cli`.
-- **A name is refused:** two people share it; use one of the ids it lists.
+- **A name is refused:** two people share it. Use one of the ids it lists.
 - **`wcat answers create` asks for a scope:** add `--all`, or `--source`.
-- **An empty search:** the store holds nothing that matches — not proof that it never happened. Try the
+- **An empty search:** the store holds nothing that matches, which is not proof that it never happened. Try the
   kind's own search, looser words, or sync that source first.
 
 - **A command failed and you want to see why:** `wcat runs list status:failed`, then `wcat runs show <run-id>`.
@@ -390,7 +393,7 @@ pnpm install
 pnpm lint && pnpm typecheck && pnpm test
 ```
 
-Pull requests are welcome; examples and tests use invented people only.
+Pull requests are welcome. Examples and tests use invented people only.
 
 More: [installation](https://github.com/WireCatLabs/wirecat/blob/main/docs/installation.md#development)
 
