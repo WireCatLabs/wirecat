@@ -5,6 +5,8 @@ description: >-
   `wcat digest history`), every reply owed to a person, every project that moved, today's and tomorrow's calendar,
   meetings and mail worth a look, each compared with yesterday's digest. Use for the scheduled morning run; it reads
   only and never decides.
+metadata:
+  internal: true
 ---
 
 # morning-digest — what the owner needs this morning

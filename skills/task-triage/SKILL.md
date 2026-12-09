@@ -4,6 +4,8 @@ description: >-
   Read the owner's messenger chats and meetings in wcat since the last run and stage cited task proposals for him: what he
   promised, what others asked of him or promised him, with who, by when and the project. Use for the scheduled
   task-triage run; it never sends, creates a task or decides.
+metadata:
+  internal: true
 ---
 
 # task-triage — stage the tasks hidden in chats and meetings

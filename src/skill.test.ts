@@ -22,6 +22,17 @@ it("ships a skill whose frontmatter and every wcat command it names are valid", 
   expect(validateSkill(readFileSync(skill, "utf8"), { folder: "wcat", program: createProgram() })).toEqual([])
 })
 
+// A scheduled skill assumes a schedule, a mark and one wcat command per call; an interactive session that picked it
+// up would follow wrong instructions. The Claude plugin sync, skills.sh and the wirecat.dev index skip `internal`.
+it("marks only the scheduled skills internal, so skill catalogues leave them out", () => {
+  const frontmatter = (name: string) =>
+    /^---\n([\s\S]*?)\n---/.exec(readFileSync(new URL(`../skills/${name}/SKILL.md`, import.meta.url), "utf8"))?.[1]
+  for (const name of ["mail-triage", "morning-digest", "task-triage"]) {
+    expect(frontmatter(name)).toMatch(/^metadata:\n {2}internal: true$/m)
+  }
+  expect(frontmatter("wcat")).not.toMatch(/internal:/)
+})
+
 it("keeps the skill every session reads short, the rest in topics it names", async () => {
   const text = readFileSync(skill, "utf8")
   expect(text.length).toBeLessThan(4000)
