@@ -2,6 +2,7 @@ import { CliError, isCliError } from "@wirecat/cli-base"
 import { parseLucene, type QueryNode } from "@wirecat/cli-base/query"
 import {
   type AccountKey,
+  DEFAULT_PAGE_HITS,
   type DealKind,
   type MessageStore,
   meaningLane,
@@ -307,9 +308,12 @@ export const searchEverywhere = async (
     named,
     deadline,
     offset,
+    defaultPage,
   }: QueryInput & {
     /** Hits to skip: `--page` after the first. */
     offset?: number
+    /** The caller's limit is the default: the page holds `DEFAULT_PAGE_HITS`. */
+    defaultPage?: boolean
     /** The command's deadline: each word lane gets only the time left before it. */
     deadline?: { endsAt: number }
     only?: SearchedResource[]
@@ -345,6 +349,7 @@ export const searchEverywhere = async (
         limit,
         env,
         ...(from ? { offset: from } : {}),
+        ...(defaultPage ? { defaultPage } : {}),
         ...(group === undefined ? (only === undefined ? {} : { only }) : { only: group.only, scope: group.scope }),
         ...(crmKinds === undefined ? {} : { crmKinds }),
         ...(crmFiles === undefined ? {} : { crmFiles }),
@@ -366,7 +371,7 @@ export const searchEverywhere = async (
       (query) => searchStore(store, MEMO, query, messenger),
       meaningLane({ env, store: async () => store, messenger: { app: { command: "wcat" } } }),
     )
-  const searched = shows === undefined ? await ask(offset) : await allowedPage(ask, limit, shows, offset)
+  const searched = shows === undefined ? await ask(offset) : await allowedPage(ask, defaultPage ? Math.max(limit, DEFAULT_PAGE_HITS) : limit, shows, offset)
   const found = group === undefined ? searched : { ...searched, skipped: [...group.skipped, ...searched.skipped] }
   const tasks: EverywhereExtras["tasks"] = []
   let tasksIncomplete = false

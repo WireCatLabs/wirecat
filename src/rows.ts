@@ -1,7 +1,11 @@
 import { type RowShape, rowShapeOf, rowsOfEntity } from "@wirecat/cli-core"
 import type { Command } from "commander"
 
-const sender = { field: ["sender_is_me", "sender_name"], tag: "me" } as const
+/**
+ * Who wrote a hit, on every line: in a private chat `me → <them>` or `<them> → me`, since the chat's title is the
+ * other side's name and an agent read the owner's line under it as theirs (stage-2 misses H12, F13).
+ */
+const sender = { field: ["direction", "sender_is_me", "sender_name"], tag: "me", keep: true } as const
 
 const fact: RowShape = {
   columns: [
@@ -19,9 +23,10 @@ const fact: RowShape = {
 const MESSAGE_ROW: RowShape = {
   columns: [
     { field: "ref" },
+    { field: "opened", tag: "opened" },
     { field: ["timestamp", "date"], as: "time" },
     { field: "chat_title" },
-    { field: ["from", "sender_is_me", "sender_name"], tag: "me" },
+    { field: ["direction", "from", "sender_is_me", "sender_name"], tag: "me", keep: true },
     { field: "subject" },
     { field: "attachments", as: "files" },
   ],
@@ -77,6 +82,10 @@ export const ROWS: Readonly<Record<string, RowShape>> = {
         row: { columns: [{ field: "ref" }, { field: "timestamp", as: "time" }], text: ["excerpt"] },
       },
       { field: "also", row: { columns: [{ field: "ref" }, { field: "timestamp", as: "time" }, { field: "title" }] } },
+      {
+        field: "more_in_chat",
+        row: { columns: [{ field: "count", as: "count", tag: "more hits from this chat" }, { field: "line" }] },
+      },
     ],
   },
   "search notes": {

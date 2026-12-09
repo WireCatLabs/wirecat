@@ -212,6 +212,11 @@ it("reads a found message with its neighbours, and a chat page by page", async (
     "msg:telegram/1/-100/8",
   ])
 
+  const talk = await json("messages", "show", refs.message)
+  const opened = talk.items.filter(({ opened }: { opened?: boolean }) => opened)
+  expect(opened.map(({ ref }: { ref: string }) => ref)).toEqual([refs.message])
+  expect(talk.items.length).toBeGreaterThan(1)
+
   const newest = await json("messages", "list", refs.chat, "--limit", "2")
   expect(newest.items.map(({ id }: { id: string }) => id)).toEqual(["7", "8"])
   expect(newest.page).toMatchObject({ has_more: true, next_cursor: "7" })

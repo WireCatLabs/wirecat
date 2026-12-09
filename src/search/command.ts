@@ -2,6 +2,7 @@ import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate, customizeSharedCommand } from "@wirecat/cli-base/commands"
 import { parseLucene, timezoneOf } from "@wirecat/cli-base/query"
 import {
+  DEFAULT_PAGE_HITS,
   environmentOf,
   heldPeriodLines,
   LOCAL_READ,
@@ -204,6 +205,10 @@ command for the next page of the same ranked list (--page 2).`,
           owner ? [] : [...deniedCrm(command, env), ...deniedCrmText(command, env)],
         )
         const deadline = environmentOf(command).deadline?.()
+        // A limit the caller set is the page; at the default one cli-core's page holds DEFAULT_PAGE_HITS, so the
+        // next page starts after them and its command names that limit.
+        const defaultLimit = command.getOptionValueSource("limit") === "default"
+        const pageHits = defaultLimit ? Math.max(options.limit, DEFAULT_PAGE_HITS) : options.limit
         const answer = await withStore(
           env,
           async (store) => {
@@ -211,7 +216,8 @@ command for the next page of the same ranked list (--page 2).`,
               ...(deadline ? { deadline } : {}),
               text: words.join(" "),
               limit: options.limit,
-              ...(options.page > 1 ? { offset: (options.page - 1) * options.limit } : {}),
+              ...(options.page > 1 ? { offset: (options.page - 1) * pageHits } : {}),
+              ...(defaultLimit ? { defaultPage: true } : {}),
               ...(gate.only === undefined ? {} : { only: gate.only }),
               named: options.only ?? [],
               ...(gate.shows === undefined ? {} : { shows: gate.shows }),
@@ -257,7 +263,7 @@ command for the next page of the same ranked list (--page 2).`,
           options.json,
           shortenedBy(
             answer.crmNotes,
-            allAnswer(answer, options.limit, options.exact || options.quick, leftOut, options.source !== undefined, {
+            allAnswer(answer, pageHits, options.exact || options.quick, leftOut, options.source !== undefined, {
               page: options.page,
               args: {
                 query: words,

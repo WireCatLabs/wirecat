@@ -31,8 +31,10 @@ Quote the matching text, show the source of each result and tell me what you cou
 
 Your agent picks the search, reads the matching text and shows you the sources. You can check each
 one with `wcat show <ref>`, which gives the stored text of a message, email, note or document, or in the original
-app. `wcat messages show <ref> --before-n 5 --after-n 5` adds the messages around one, and `wcat messages list <chat>`
-reads a whole chat.
+app. `wcat messages show <ref>` gives a message with the conversation around it, up to a pause of three hours and
+about 6,000 characters, and says when the chat goes on later; `--before-n 5 --after-n 5` takes a fixed count instead.
+`wcat messages list <chat>` reads a whole chat. In a private chat each line says who wrote to whom: `me → Ann` or
+`Ann → me`.
 
 ## Choose where to search
 

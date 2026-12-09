@@ -1,6 +1,7 @@
 import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import { type QueryRegistry, timezoneOf } from "@wirecat/cli-base/query"
+import { type StepDefinition, stepOf } from "@wirecat/cli-base/standards"
 import {
   contextEvidenceFingerprint,
   formatLocator,
@@ -50,11 +51,68 @@ type Window = { from?: number; until?: number }
 
 interface ShowOptions {
   json?: boolean
-  beforeN: number
-  afterN: number
+  beforeN?: number
+  afterN?: number
   full?: boolean
   trimmed?: boolean
 }
+
+/**
+ * A messenger message opens with the conversation around it, not a fixed count of neighbours: the answer sat 1 and 7
+ * messages past a window of 5 in stage-2 misses 2 and N12. A pause this long ends the conversation.
+ */
+export const CONVERSATION_GAP_MS = 3 * 60 * 60 * 1000
+/** The most messages read on each side before the pause and size limits cut them. */
+export const CONVERSATION_SIDE = 40
+/** The text the conversation may hold in all, so a busy group with no pause costs about two thousand tokens. */
+export const CONVERSATION_CHARS = 6_000
+
+type Stored = Awaited<ReturnType<MessageStore["messages"]["around"]>>[number]
+
+/**
+ * The messages around `id` with no pause longer than `CONVERSATION_GAP_MS` between two in a row, taken a side at a
+ * time, nearest first, until `CONVERSATION_CHARS` of text; the opened message always.
+ */
+export const conversation = (messages: readonly Stored[], id: string): Stored[] => {
+  const at = messages.findIndex((one) => String(one.id) === id)
+  if (at < 0) return [...messages]
+  const time = (index: number) => Date.parse((messages[index] as Stored).timestamp)
+  const size = (index: number) => (messages[index] as Stored).text?.length ?? 0
+  let [first, last] = [at, at]
+  let chars = size(at)
+  const joins = (index: number, neighbour: number) =>
+    index >= 0 &&
+    index < messages.length &&
+    Math.abs(time(index) - time(neighbour)) <= CONVERSATION_GAP_MS &&
+    chars + size(index) <= CONVERSATION_CHARS
+  for (let open = true; open; ) {
+    open = false
+    if (joins(first - 1, first)) {
+      first -= 1
+      chars += size(first)
+      open = true
+    }
+    if (joins(last + 1, last)) {
+      last += 1
+      chars += size(last)
+      open = true
+    }
+  }
+  return messages.slice(first, last + 1)
+}
+
+/** A later record of the same chat may change what the conversation decided (stage-2 miss 11, three weeks on). */
+const LATER_IN_CHAT: StepDefinition = {
+  id: "chat.later",
+  kind: "command",
+  command: "messages show",
+  args: [{ name: "message", required: true }],
+  why: "this chat has later messages, the next on {next_at}, the last on {last_at}",
+}
+
+/** In a private chat each message says who wrote to whom; the chat's title is the other side's name. */
+const directionOf = (message: Stored, peer: string | null): string | undefined =>
+  peer === null ? undefined : message.outgoing ? `me → ${peer}` : `${message.senderName || peer} → me`
 
 type ChatRef = { provider: string; account: string; chat: string }
 
@@ -91,8 +149,18 @@ const storedPage = async (
     ...(cursor === undefined ? {} : { before: cursor }),
   })
   const oldest = page.items[0]?.id
+  const key = { provider: chat.provider, account: chat.account }
+  const peer =
+    (await store.chats.chatKind(key, chat.chat)) === "dialog" ? await store.chats.chatTitle(key, chat.chat) : null
   return {
-    items: page.items.map((message) => ({ ...message, ref: formatLocator({ ...chat, message: message.id }) })),
+    items: page.items.map((message) => {
+      const direction = directionOf(message, peer)
+      return {
+        ...message,
+        ref: formatLocator({ ...chat, message: message.id }),
+        ...(direction === undefined ? {} : { direction }),
+      }
+    }),
     ...(page.hasMore && oldest !== undefined ? { cursor: oldest } : {}),
   }
 }
@@ -103,8 +171,16 @@ export const messagesCommand = (program: Command, streams: Streams, env: NodeJS.
   annotate(messages.command("show"), { effects: LOCAL_READ })
     .description("one stored message or email whole, with optional stored neighbours")
     .argument("<message>", "the msg:provider/account/chat/message reference a search gives")
-    .option("--before-n <n>", "also this many earlier stored messages of its chat or emails of its thread", whole, 0)
-    .option("--after-n <n>", "also this many later stored messages of its chat or emails of its thread", whole, 0)
+    .option(
+      "--before-n <n>",
+      "this many earlier stored messages of its chat or emails of its thread, instead of the conversation around it",
+      whole,
+    )
+    .option(
+      "--after-n <n>",
+      "this many later stored messages of its chat or emails of its thread, instead of the conversation around it",
+      whole,
+    )
     .option(
       "--full",
       `whole attachment text, not the first ${ATTACHMENT_CHARS} characters of each, and the HTML and AMP versions of the body`,
@@ -117,32 +193,70 @@ export const messagesCommand = (program: Command, streams: Streams, env: NodeJS.
           param: "trimmed",
         })
       const locator = parseLocator(reference)
+      const before = options.beforeN ?? 0
+      const after = options.afterN ?? 0
       if (locator.provider !== "email") {
         const key = { provider: locator.provider, account: locator.account }
-        const messages = await withStore(env, async (store) => {
+        const talk = options.beforeN === undefined && options.afterN === undefined
+        const shown = await withStore(env, async (store) => {
           const message = await store.messages.message(key, locator.message, { chatId: locator.chat })
           if (!message) throw new CliError("not_found", `${reference} is not in the local store`)
-          return options.beforeN || options.afterN
-            ? store.messages.around(key, locator.chat, locator.message, {
-                before: options.beforeN,
-                after: options.afterN,
-              })
-            : [message]
+          const peer =
+            (await store.chats.chatKind(key, locator.chat)) === "dialog"
+              ? await store.chats.chatTitle(key, locator.chat)
+              : null
+          if (!talk)
+            return {
+              peer,
+              messages:
+                before || after
+                  ? await store.messages.around(key, locator.chat, locator.message, { before, after })
+                  : [message],
+            }
+          const read = await store.messages.around(key, locator.chat, locator.message, {
+            before: CONVERSATION_SIDE,
+            after: CONVERSATION_SIDE + 1,
+          })
+          const messages = conversation(read, locator.message)
+          const next = read[read.indexOf(messages.at(-1) as Stored) + 1]
+          const newest = next
+            ? (await store.messages.messages(key, locator.chat, { limit: 1 })).items.at(-1)
+            : undefined
+          return { peer, messages, next, newest }
         })
-        const items = messages.map((message) => ({
-          ...message,
-          ref: formatLocator({ ...locator, message: message.id }),
-        }))
-        print(
-          options.json,
-          options.beforeN || options.afterN ? wholeList("messages show", items) : itemAnswer(items[0]),
-        )
+        const refOf = (id: string) => formatLocator({ ...locator, message: id })
+        const items = shown.messages.map((message) => {
+          const direction = directionOf(message, shown.peer)
+          return {
+            ...message,
+            ref: refOf(message.id),
+            ...(talk && String(message.id) === locator.message ? { opened: true } : {}),
+            ...(direction === undefined ? {} : { direction }),
+          }
+        })
+        if (!talk) {
+          print(options.json, before || after ? wholeList("messages show", items) : itemAnswer(items[0]))
+          return
+        }
+        const body = wholeList("messages show", items)
+        if ("next" in shown && shown.next) {
+          const later = refOf(shown.next.id)
+          const last = shown.newest?.timestamp ?? shown.next.timestamp
+          body.next = [
+            stepOf(LATER_IN_CHAT, {
+              args: { message: later },
+              values: { next_at: shown.next.timestamp.slice(0, 10), last_at: last.slice(0, 10) },
+            }),
+            ...(body.next ?? []),
+          ]
+        }
+        print(options.json, body)
         return
       }
       const emails = await withStore(env, async (store) => {
         const shown = await showMail(store, reference, {
-          before: options.beforeN,
-          after: options.afterN,
+          before,
+          after,
           full: options.full === true,
         })
         return Promise.all(
@@ -156,9 +270,7 @@ export const messagesCommand = (program: Command, streams: Streams, env: NodeJS.
       })
       print(
         options.json,
-        options.beforeN || options.afterN
-          ? wholeList("messages show", atDetail(emails))
-          : itemAnswer(atDetail(emails[0])),
+        before || after ? wholeList("messages show", atDetail(emails)) : itemAnswer(atDetail(emails[0])),
         emails
           .map((email) =>
             [
