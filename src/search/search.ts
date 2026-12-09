@@ -301,7 +301,10 @@ export const searchEverywhere = async (
     quick,
     later,
     named,
+    deadline,
   }: QueryInput & {
+    /** The command's deadline: each word lane gets only the time left before it. */
+    deadline?: { endsAt: number }
     only?: SearchedResource[]
     /** The lanes `--only` named, when a permission fills `only` too: only these say a query of dates skipped them. */
     named?: SearchedResource[]
@@ -350,6 +353,7 @@ export const searchEverywhere = async (
         ...(timezone === undefined ? {} : { timezone }),
         ...(harder && harderSkipped === undefined ? { harder: { app: APP } } : {}),
         ...(later === false ? { later: false } : {}),
+        ...(deadline === undefined ? {} : { deadline }),
       },
       messenger,
       (query) => searchStore(store, MEMO, query, messenger),

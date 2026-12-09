@@ -201,10 +201,12 @@ hold your words.`,
           wanted,
           owner ? [] : [...deniedCrm(command, env), ...deniedCrmText(command, env)],
         )
+        const deadline = environmentOf(command).deadline?.()
         const answer = await withStore(
           env,
           async (store) => {
             const found = await searchEverywhere(store, env, {
+              ...(deadline ? { deadline } : {}),
               text: words.join(" "),
               limit: options.limit,
               ...(gate.only === undefined ? {} : { only: gate.only }),
