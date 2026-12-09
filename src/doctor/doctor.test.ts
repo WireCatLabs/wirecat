@@ -310,6 +310,14 @@ describe("the update notice", () => {
 })
 
 describe("wcat doctor --deep", () => {
+  it("still works but stays out of help, where store recover is the deep check", () => {
+    const doctorCommand = createProgram({ streams: captureStreams(), env }).commands.find(
+      (command) => command.name() === "doctor",
+    )
+    expect(doctorCommand?.options.some((option) => option.long === "--deep")).toBe(true)
+    expect(doctorCommand?.helpInformation()).not.toContain("--deep")
+  })
+
   it("reads every page of the store and every search index, and says the store is whole", async () => {
     const { openStore } = await import("@wirecat/cli-core")
     await (await openStore({ env })).close()
