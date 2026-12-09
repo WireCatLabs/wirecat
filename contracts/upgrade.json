@@ -20,7 +20,7 @@
     },
     {
       "id": "candidate-reads-the-person",
-      "args": ["people", "list", "--json"],
+      "args": ["people", "list", "name:wirecat-synthetic-person-canary", "--json"],
       "exit": 0,
       "stream": "stdout",
       "diagnosticPattern": "(?:the store moved to schema \\d+; every other WireCat CLI that uses it needs a version that speaks it — run `<cli> upgrade` for each\n)?",
