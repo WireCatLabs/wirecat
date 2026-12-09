@@ -4,6 +4,28 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.12.0 — 09.12.2026
+
+### Changed — may break callers
+
+- **`mcp add` installs a profile that may write without `--allow-writes`** (cli-core 3.20.0). It no longer refuses
+  such a profile: it installs the server and says on stderr how many tools may write and how to turn writes off.
+  `--allow-writes` is still accepted and does nothing. A script that counted on the refusal checks `potential_writes`
+  in the answer instead.
+
+### Fixed
+
+- **A busy computer no longer drops a word lane of a search** (cli-core 3.20.1). Each lane stopped after 2 s of clock
+  time, so under load the same query found less. A lane now runs until the search's deadline, and a search past it
+  ends with the timeout error and its hint.
+- **Embedding messages no longer reads every message on each run** to find the few without a vector (cli-core
+  3.20.1). A run reads only new messages and messages with edited text; once a day it checks every message, so a
+  renamed chat or sender is embedded again within a day.
+- **Saving vectors no longer holds the store's write lock for seconds** (cli-core 3.20.0), so another command waiting
+  for the store gets in while wcat embeds.
+- **A recording rule passes over an open deal nobody touched for three months** (cli-core 3.19.1), so a fresh open
+  lead, or the contact, gets the call's note instead.
+
 ## 3.11.0 — 09.12.2026
 
 ### Changed — may break callers
