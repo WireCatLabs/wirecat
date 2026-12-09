@@ -187,7 +187,7 @@ export const messagesCommand = (program: Command, streams: Streams, env: NodeJS.
     )
     .option("--trimmed", "each email's own text, without quoted earlier mail or the signature — for an agent's reads")
     .option("--json", "print JSON; --json=id,title keeps only those fields")
-    .action(async (reference: string, options: ShowOptions) => {
+    .action(async (reference: string, options: ShowOptions, command: Command) => {
       if (options.trimmed && options.full)
         throw new CliError("validation_error", "--trimmed shows less of an email and --full more — give one", {
           param: "trimmed",
@@ -238,6 +238,9 @@ export const messagesCommand = (program: Command, streams: Streams, env: NodeJS.
           print(options.json, before || after ? wholeList("messages show", items) : itemAnswer(items[0]))
           return
         }
+        // The conversation is already cut to CONVERSATION_CHARS; a compact line cut again hid the opened message's
+        // value past its first 400 characters, and an agent tried `--page 2` to read on (real-data round 1).
+        command.setOptionValue("full", true)
         const body = wholeList("messages show", items)
         if ("next" in shown && shown.next) {
           const later = refOf(shown.next.id)

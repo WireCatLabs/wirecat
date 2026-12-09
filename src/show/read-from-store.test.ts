@@ -50,6 +50,18 @@ const setUp = async () => {
     ],
     { via: "test" },
   )
+  await store.messages.saveMessages(
+    TELEGRAM,
+    "-200",
+    [
+      message(
+        "1",
+        `The long brief: ${"dock row ".repeat(80)}and the berth fee is 40 euros`,
+        "2026-10-02T09:00:00.000Z",
+      ),
+    ],
+    { via: "test" },
+  )
   await storeMail(store, "me@example.test", [
     {
       uid: "1",
@@ -204,7 +216,7 @@ it("opens every reference with a wcat command that reads it, never another CLI",
 })
 
 it("reads a found message with its neighbours, and a chat page by page", async () => {
-  const { json, refs } = await setUp()
+  const { json, refs, run } = await setUp()
   const around = await json("messages", "show", refs.message, "--before-n", "1", "--after-n", "1")
   expect(around.items.map(({ ref }: { ref: string }) => ref)).toEqual([
     "msg:telegram/1/-100/6",
@@ -216,6 +228,8 @@ it("reads a found message with its neighbours, and a chat page by page", async (
   const opened = talk.items.filter(({ opened }: { opened?: boolean }) => opened)
   expect(opened.map(({ ref }: { ref: string }) => ref)).toEqual([refs.message])
   expect(talk.items.length).toBeGreaterThan(1)
+  const long = await run("messages", "show", "msg:telegram/1/-200/1", "--compact")
+  expect(long.stdout).toContain("and the berth fee is 40 euros")
 
   const newest = await json("messages", "list", refs.chat, "--limit", "2")
   expect(newest.items.map(({ id }: { id: string }) => id)).toEqual(["7", "8"])
