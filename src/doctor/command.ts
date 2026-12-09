@@ -161,6 +161,7 @@ export const diagnose = async (env: NodeJS.ProcessEnv, program: Command, { deep 
 type Diagnosis = Omit<Awaited<ReturnType<typeof diagnose>>, "fixes"> & {
   config: ReturnType<typeof inspectConfig>
   online?: { version: { current: string; latest: string | null; newer: boolean } }
+  writes?: { on: boolean; all: "on" | "off"; tool: "on" | "off" }
 }
 
 const _yes = (value: boolean) => (value ? "yes" : "no")
@@ -203,6 +204,7 @@ export const doctorText = (d: Diagnosis): string =>
       d.search_model.move ? moveLine(d.search_model.move) : ""
     }`,
     `timer      ${d.timer.enabled ? `on, every ${d.timer.every}` : "off"}`,
+    ...(d.writes ? [`writes     ${d.writes.tool} for wcat, ${d.writes.all} for every tool`] : []),
     ...d.skills.map((s) => `skill      ${s.path} ${s.version === null ? "(not installed)" : `(${s.version})`}`),
     ...(d.online ? [onlineLine(d.online)] : []),
     "",

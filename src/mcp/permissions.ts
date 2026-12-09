@@ -8,6 +8,7 @@ import {
   setupPermissionCeiling,
 } from "@wirecat/cli-core"
 import type { Command } from "commander"
+import { APP } from "../app.js"
 import { inspectConfig, loadConfig } from "../config.js"
 import { memoPermissionKeys } from "../config-issues.js"
 import { readOnly } from "../read-only.js"
@@ -54,7 +55,7 @@ export const memoLevels = (
       levelFor(levels, key, defaults).level,
     ]),
   )
-  const ceiling = setupPermissionCeiling(env)
+  const ceiling = setupPermissionCeiling(env, APP.command)
   return ceiling === undefined ? effective : { ...effective, [CEILING_KEY]: ceiling }
 }
 

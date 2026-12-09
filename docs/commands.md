@@ -7313,6 +7313,27 @@ wcat config show [options]
 
 **Example:** `wcat config show`, `wcat config show --json`
 
+### `wcat config set`
+
+turn WireCat writes on or off, for wcat or for every tool
+
+This command changes the local store or your files.
+
+```sh
+wcat config set <setting> <value> [options]
+```
+
+| Argument | | What it is |
+|---|---|---|
+| `setting` | required | one of: writes, writes.all. |
+| `value` | required | on or off. |
+
+| Option | What it does |
+|---|---|
+| `--json` | print JSON; --json=id,title keeps only those fields. |
+
+**Example:** `wcat config set writes off`, `wcat config set writes.all on`
+
 ### `wcat config migrate`
 
 write each setting the file lacks at its default, keeping yours
@@ -7341,7 +7362,7 @@ wcat config unset <key> [options]
 
 | Argument | | What it is |
 |---|---|---|
-| `key` | required | the setting's dotted path, as wcat doctor names it, e.g. permissions.memories.add. |
+| `key` | required | the setting's dotted path, as wcat doctor names it, e.g. permissions.memories.add; writes or writes.all turns that switch on. |
 
 | Option | What it does |
 |---|---|
