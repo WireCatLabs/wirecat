@@ -7381,7 +7381,6 @@ wcat doctor [options]
 | Option | What it does |
 |---|---|
 | `--online` | also connect once and read the account; sends nothing. |
-| `--deep` | also read every page of the store and check every search index (about 30 s for 6 GB); without it, only the file header and schema. |
 | `--json` | print JSON; --json=id,title keeps only those fields. |
 
 **Example:** `wcat doctor`, `wcat doctor --json`

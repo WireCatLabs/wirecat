@@ -21,7 +21,7 @@ import {
   textModelsFile,
   withSqliteSidecars,
 } from "@wirecat/cli-core"
-import type { Command } from "commander"
+import { type Command, Option } from "commander"
 import { shownTime } from "../answer.js"
 import { APP } from "../app.js"
 import { inspectConfig } from "../config.js"
@@ -196,7 +196,7 @@ export const doctorText = (d: Diagnosis): string =>
     ...("health" in d.store && d.store.health
       ? [
           `health     ${d.store.health.ok ? "ok" : "DAMAGED"}, checked ${d.store.health.covers}${
-            d.store.health.checked === "quick" ? " (wcat doctor --deep reads every page)" : ""
+            d.store.health.checked === "quick" ? " (wcat store recover reads every page)" : ""
           }`,
         ]
       : []),
@@ -239,10 +239,11 @@ export const doctorCommand = (): Command =>
       },
       view: (item) => doctorText(item as unknown as Diagnosis),
     }),
-    "wcat has no global --json, so doctor takes its own, and --deep reads every page of wcat's store.",
+    "wcat has no global --json, so doctor takes its own, and a hidden --deep still reads every page of wcat's store.",
     (command) => {
       command
-        .option("--deep", DOCTOR_DEEP_OPTION)
+        // The vocabulary's --deep is a count. Kept for WireCat Desktop's `doctor --deep --json --online`.
+        .addOption(new Option("--deep", DOCTOR_DEEP_OPTION).hideHelp())
         .option("--json", "print JSON; --json=id,title keeps only those fields")
         .addHelpText(
           "after",
