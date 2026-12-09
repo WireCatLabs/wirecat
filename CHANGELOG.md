@@ -4,6 +4,14 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.12.1 — 09.12.2026
+
+### Fixed
+
+- **`wcat search all` no longer runs up to a minute past its deadline** (cli-core 3.20.2). Each word lane gets the
+  smaller of 60 s and the time left before the command's deadline, less a second to answer. A lane with no time left
+  is not read and is named in `# missing`.
+
 ## 3.12.0 — 09.12.2026
 
 ### Added
