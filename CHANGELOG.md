@@ -4,6 +4,21 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.12.3 — 09.12.2026
+
+### Fixed
+
+- **Fewer "database is locked" waits on a slow disk** (cli-core 3.20.4). Every store write now commits with SQLite
+  `synchronous = NORMAL`, so the write-ahead log is synced at the next checkpoint, outside the write lock. Before,
+  most writes synced it while holding the lock, which on a slow disk held it for seconds, and other tools sharing the
+  store waited or failed. After a power cut the last few seconds of writes may be lost. The store file stays intact.
+- **The scheduled skills are no longer offered as agent skills.** `mail-triage`, `morning-digest` and `task-triage`
+  are written for a run that `wcat schedule agent` starts: they assume a schedule, a mark and one wcat command per
+  call. An interactive agent that picked one up on "check my mail" followed the wrong instructions. Their `SKILL.md`
+  now carries `metadata.internal: true`, so the Claude Code plugin, `npx skills add` and the wirecat.dev skill index
+  leave them out. `wcat skill show <name>` still prints them for a scheduled run, and `wcat skill install` installs
+  only the `wcat` skill, as before. See [mail](docs/mail.md).
+
 ## 3.12.2 — 09.12.2026
 
 ### Fixed
