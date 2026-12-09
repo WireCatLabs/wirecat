@@ -25,6 +25,7 @@ export const EXAMPLES: Readonly<Record<string, readonly string[]>> = {
   ],
   "config show": ["wcat config show", "wcat config show --json"],
   "config migrate": ["wcat config migrate"],
+  "config set": ["wcat config set writes off", "wcat config set writes.all on"],
   "config unset": ["wcat config unset permissions.facts.add"],
   "mentions list": [
     "wcat mentions list kind:phone --source notes",

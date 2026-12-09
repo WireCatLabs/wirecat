@@ -1,10 +1,12 @@
+import { CliError } from "@wirecat/cli-base"
 import { metaOf } from "@wirecat/cli-base/commands"
 import {
   changesAuthority,
   isStoreChange,
+  isWritesSetting,
   readOnlyLockOf,
   readOnlyRefusal,
-  setupPermissionCeiling,
+  setupWritesSwitches,
 } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { APP } from "./app.js"
@@ -30,34 +32,50 @@ const refusalOf = (command: Command): string | undefined => {
   return undefined
 }
 
+/** The owner's write switches, for every tool and for wcat: off, the setting that turns them back on. */
+const switchedOff = (env: NodeJS.ProcessEnv) => {
+  const { all, tool } = setupWritesSwitches(env, APP.command)
+  if (all && tool) return undefined
+  const setting = all ? "writes" : "writes.all"
+  return {
+    setting,
+    lock:
+      `WireCat writes are off ${all ? `for ${APP.command}` : "for every tool"}; the owner turns them on with the ` +
+      `switch in WireCat Desktop, or with \`${APP.command} config set ${setting} on\` at a terminal`,
+  }
+}
+
+// A switch that is off must not stop the command that turns it back on; changeWrites judges who may.
+const switchesWrites = (command: Command): boolean =>
+  pathOf(command) === "config set" ||
+  (pathOf(command) === "config unset" && command.args[0] !== undefined && isWritesSetting(command.args[0]))
+
 /**
- * WC-PERM-12: under WCAT_READ_ONLY every change is refused with permission_error (exit 5) before the action runs.
- * A sync still receives, and a local write fails closed: nothing here marks one as harmless.
+ * WC-PERM-12: under WCAT_READ_ONLY, or a write switch that is off, every change is refused with permission_error
+ * (exit 5) before the action runs. A sync still receives, and a local write fails closed: nothing here marks one as
+ * harmless.
  */
-/**
- * WCAT_READ_ONLY, or the shared switch for every tool's writes. wcat's own config has no `writes.all`, so the line
- * names Desktop and another tool's config instead.
- */
-const lockOf = (env: NodeJS.ProcessEnv): string | undefined =>
-  readOnlyLockOf(APP, env) ??
-  (setupPermissionCeiling(env) === "readonly"
-    ? "WireCat writes are off for every tool; the owner turns them on with the switch in WireCat Desktop, or " +
-      "with `config set writes.all on` in another WireCat tool"
-    : undefined)
+const lockOf = (env: NodeJS.ProcessEnv): string | undefined => readOnlyLockOf(APP, env) ?? switchedOff(env)?.lock
 
 export const refuseWritesUnderLock = (program: Command, env: NodeJS.ProcessEnv): void => {
   program.hook("preAction", (_root, command) => {
-    const lock = lockOf(env)
-    if (lock === undefined) return
+    const lock = readOnlyLockOf(APP, env)
+    const off = lock === undefined && !switchesWrites(command) ? switchedOff(env) : undefined
+    if (lock === undefined && off === undefined) return
     const refusal = refusalOf(command)
-    if (refusal !== undefined) throw readOnlyRefusal(lock, refusal)
+    if (refusal === undefined) return
+    if (lock !== undefined) throw readOnlyRefusal(lock, refusal)
+    throw new CliError("permission_error", `${off?.lock}; it cannot ${refusal}`, {
+      reason: "permission.ceiling",
+      setting: off?.setting,
+    })
   })
 }
 
 export const readOnly = (env: NodeJS.ProcessEnv): boolean => lockOf(env) !== undefined
 
 export const readOnlyAvailability = (command: Command, env: NodeJS.ProcessEnv) => {
-  const lock = lockOf(env)
+  const lock = readOnlyLockOf(APP, env) ?? (pathOf(command) === "config set" ? undefined : switchedOff(env)?.lock)
   const refusal = lock === undefined ? undefined : refusalOf(command)
   return refusal === undefined ? { available: true } : { available: false, reason: `${lock}: cannot ${refusal}` }
 }

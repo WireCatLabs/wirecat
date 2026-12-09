@@ -4106,6 +4106,18 @@
     {
       "path": [
         "config",
+        "set"
+      ],
+      "summary": "turn WireCat writes on or off, for wcat or for every tool",
+      "effects": {
+        "remote": "none",
+        "local": "write"
+      },
+      "permission": "config.set"
+    },
+    {
+      "path": [
+        "config",
         "migrate"
       ],
       "summary": "write each setting the file lacks at its default, keeping yours",

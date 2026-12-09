@@ -143,7 +143,17 @@ without a saved level use `ask`, so over MCP they run too.
 `mcp.authority` defaults to `deny` for source-folder changes. `meetings.actions.confirm`,
 `meetings.actions.reject`, `messages.reset` and `projects.annotations.restore` default to `deny` too; explicitly set the relevant
 key to `ask` or `allow` to delegate one of these owner operations. Unless `agent_decisions` is `true`, project
-proposal decisions stay refused. The shared WireCat read ceiling and `WCAT_READ_ONLY` cap every permission.
+proposal decisions stay refused. The write switches and `WCAT_READ_ONLY` cap every permission.
+
+### Write switches
+
+`wcat config set writes off` stops every change wcat makes, for you, scripts and agents alike.
+`wcat config set writes.all off` does the same for every WireCat tool on this computer. Both live in WireCat's shared
+config, beside the store, and WireCat Desktop shows them as "Allow changes". Off is always allowed. Only the owner
+turns a switch back on (`wcat config set writes on`, or `wcat config unset writes`): at a terminal or with the switch in
+WireCat Desktop. An agent's run, or a script without a terminal, is refused with the reason `permission.owner-only`. A
+change refused by a switch names the switch and the command that turns it on, with the reason `permission.ceiling`.
+`wcat config show` lists both under `store_settings`, and `wcat doctor` shows them in its `writes` field.
 
 `search all` shows an agent business data only as far as its lists are allowed: with `"invoices": "deny"` (or
 `invoices.list`, `payments.list`, `orders.list`) it leaves those hits out and says so in its issues.
