@@ -255,6 +255,10 @@ there is none. The download is 334 MB, plus llama.cpp, 46-89 MB by system. After
 for it. Each result says whether it was found by words, by meaning or both. Without the model,
 wcat says "Searched by words only" and searches stored notes by words.
 
+After a search, the model stays loaded in a background process, so the next search skips the 2-3 s load. It holds
+about 330 MB of GPU memory and 820 MB of RAM, and exits after 10 minutes without a search. To load the model in each
+command instead, set `WIRECAT_EMBED_WORKER=0`.
+
 ### Choosing another model
 
 There are four search models. `wcat models list` shows them, their size on disk and which one is in use:
