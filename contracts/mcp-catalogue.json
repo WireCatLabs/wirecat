@@ -226,6 +226,7 @@
   "groups delete": "write",
   "jobs status": "read",
   "config show": "read",
+  "config set": "write",
   "config migrate": "write",
   "digest brief show": "read",
   "digest brief edit": "write",
