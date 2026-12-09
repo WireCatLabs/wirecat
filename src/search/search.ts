@@ -309,11 +309,14 @@ export const searchEverywhere = async (
     deadline,
     offset,
     defaultPage,
+    own,
   }: QueryInput & {
     /** Hits to skip: `--page` after the first. */
     offset?: number
     /** The caller's limit is the default: the page holds `DEFAULT_PAGE_HITS`. */
     defaultPage?: boolean
+    /** False gives the owner's own messages no slots under the page. */
+    own?: false
     /** The command's deadline: each word lane gets only the time left before it. */
     deadline?: { endsAt: number }
     only?: SearchedResource[]
@@ -350,6 +353,7 @@ export const searchEverywhere = async (
         env,
         ...(from ? { offset: from } : {}),
         ...(defaultPage ? { defaultPage } : {}),
+        ...(own === undefined ? {} : { own }),
         ...(group === undefined ? (only === undefined ? {} : { only }) : { only: group.only, scope: group.scope }),
         ...(crmKinds === undefined ? {} : { crmKinds }),
         ...(crmFiles === undefined ? {} : { crmFiles }),

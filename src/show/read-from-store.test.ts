@@ -62,6 +62,14 @@ const setUp = async () => {
     ],
     { via: "test" },
   )
+  await store.messages.saveMessages(
+    TELEGRAM,
+    "-300",
+    Array.from({ length: 45 }, (_, n) =>
+      message(String(n + 1), `ok ${n + 1}`, new Date(Date.UTC(2026, 9, 3, 9, n)).toISOString()),
+    ),
+    { via: "test" },
+  )
   await storeMail(store, "me@example.test", [
     {
       uid: "1",
@@ -230,6 +238,9 @@ it("reads a found message with its neighbours, and a chat page by page", async (
   expect(talk.items.length).toBeGreaterThan(1)
   const long = await run("messages", "show", "msg:telegram/1/-200/1", "--compact")
   expect(long.stdout).toContain("and the berth fee is 40 euros")
+  const busy = await json("messages", "show", "msg:telegram/1/-300/1")
+  expect(busy.items).toHaveLength(41)
+  expect(JSON.stringify(busy.next)).toContain("msg:telegram/1/-300/42")
 
   const newest = await json("messages", "list", refs.chat, "--limit", "2")
   expect(newest.items.map(({ id }: { id: string }) => id)).toEqual(["7", "8"])

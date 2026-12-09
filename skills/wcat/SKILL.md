@@ -45,8 +45,8 @@ wcat reads its own store and never sends: to send, sync or change something, use
 5. Cite each record by its reference exactly as printed.
 
 One person: `wcat search people '<name>' --json` gives `person:<id>`, then `wcat context person:<id> --limit 10`
-their records; `joined by name only` there: tell the owner, never unmerge. A project: `wcat projects context
-<key>`, then `wcat projects status <key> --compact`. Open a meeting hit with its `meetings passage` step first.
+their records; `joined by name only` there, or records of two people: tell the owner, never unmerge. A
+project: `wcat projects context <key>`, then `wcat projects status <key> --compact`. Open a meeting hit with its `meetings passage` step first.
 
 A `# missing: coverage:` line (nothing found, or a `date:` outside what a hit's account holds) gives the period
 it holds: read it before you answer "not found". Run a sync it names only after the owner agrees, then search
@@ -58,7 +58,8 @@ again; `<profile>` means the owner chooses.
 - Reads name accounts with `--source`. Reuse the owner's choice; when wcat lists candidates, ask which one.
 - Never write message, mail or note text to a file: quote it with its reference.
 - A `wcat:` line on stderr about sync or mail settings: tell the owner, quoted.
-- Writing for the owner: read `wcat owner show` first. Writing into wcat: topic `proposals`.
+- Writing for the owner: read `wcat owner show` first. Writing into wcat: topic `proposals`; it waits for the
+  owner, and some commands are his alone.
 
 ## More, when the task needs it
 

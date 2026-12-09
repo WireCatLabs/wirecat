@@ -217,7 +217,9 @@ export const messagesCommand = (program: Command, streams: Streams, env: NodeJS.
             before: CONVERSATION_SIDE,
             after: CONVERSATION_SIDE + 1,
           })
-          const messages = conversation(read, locator.message)
+          // The one past the side's end stays out, so a conversation that takes the whole side still points on.
+          const at = read.findIndex((one) => String(one.id) === locator.message)
+          const messages = conversation(at < 0 ? read : read.slice(0, at + CONVERSATION_SIDE + 1), locator.message)
           const next = read[read.indexOf(messages.at(-1) as Stored) + 1]
           const newest = next
             ? (await store.messages.messages(key, locator.chat, { limit: 1 })).items.at(-1)
@@ -239,8 +241,10 @@ export const messagesCommand = (program: Command, streams: Streams, env: NodeJS.
           return
         }
         // The conversation is already cut to CONVERSATION_CHARS; a compact line cut again hid the opened message's
-        // value past its first 400 characters, and an agent tried `--page 2` to read on (real-data round 1).
-        command.setOptionValue("full", true)
+        // value past its first 400 characters, and an agent tried `--page 2` to read on (real-data round 1). An opened
+        // message longer than that budget keeps the compact cut and its next page.
+        const opened = shown.messages.find((message) => String(message.id) === locator.message)
+        if ((opened?.text?.length ?? 0) <= CONVERSATION_CHARS) command.setOptionValue("full", true)
         const body = wholeList("messages show", items)
         if ("next" in shown && shown.next) {
           const later = refOf(shown.next.id)
