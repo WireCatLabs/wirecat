@@ -22,24 +22,26 @@ wcat reads its own store and never sends: to send, sync or change something, use
 
 ## Answer a question
 
-1. Search, even when the question names a channel: `wcat search all '<the question in the owner's words>' --compact`.
+1. Search: `wcat search all '<the question in the owner's words>' --compact`.
    Pass the whole phrase, typos and names kept: wcat matches text, chat title, sender, date and meaning. An
    indented `later:` line is a newer record that may change a hit; `me` is the owner.
 2. Check hits against each detail of the question: person, thing, event, day or year, "now". Same topic with
    another person, thing, event or year is a near miss, not the answer; still open a hit that matches its
-   person, time or topic before setting it aside. Open the record you answer from (`wcat messages show <msg:ref>`
-   for a message, else `wcat show <ref>`) and find the line that states the asked value for the asked thing.
+   person, time or topic before setting it aside. Open the record you answer from (a message with
+   `wcat messages show <msg:ref> --compact`, else `wcat show <ref>`) and find
+   the line that states the asked value for the asked thing.
    A long text names its next page (`--page 2`): read on to the value.
    A value you work out, a plan for what happened, or events for a reason is no such line.
    A `later:` line names no sender: open it before naming who wrote it. A suggestion is not a decision. The latest
    record about the same thing wins, not a newer one about another; answer it, name the older. Never read with
    another CLI.
 3. Search again when no hit is about the question or the lines answer only part of it, or only nearly fit:
-   `wcat search all` with the names or the missing part alone, other words, `from:me` for his own words,
-   the other language, a window (`date:[2026-08-01 TO 2026-08-31]`, none if he may misremember),
-   `--source email`. One or two more searches usually do.
+   `wcat search all` with the names or the missing part alone, other words, `from:me <a word or two>` for his
+   own words, the other language, a window (`date:[2026-08-01 TO 2026-08-31]`; none if unsure of it),
+   `--source email`. One or two more usually do.
 4. Nothing states it: first say "There is no record of …", what you searched;
-   never answer from a near record. Close ones only after, under "Similar, but not the answer", with how each differs.
+   never answer from a near record. Close ones only after, under "Similar, but not the answer" in
+   the answer's language, with how each differs.
 5. Cite each record by its reference exactly as printed (`msg:…`, `note:…`, `document:…`, `meeting:…`).
 
 One person: `wcat search people '<name>' --json` gives `person:<id>`, then `wcat context person:<id> --limit 10`
