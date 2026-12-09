@@ -38,8 +38,7 @@ wcat reads its own store and never sends: to send, sync or change something, use
 3. Search again when no hit is about the question or the lines answer only part of it, or only nearly fit:
    `wcat search all` with the names or the missing part alone, other words, `from:me <a word or two>` for his
    own words, the other language, a window (`date:[2026-08-01 TO 2026-08-31]`; none if unsure of it),
-   `--source email`. Two more usually do. Before "no record", run each `more hits from this chat` command
-   under an on-topic hit.
+   `--source email`. Two more usually do.
 4. No such line: your answer starts "There is no record of …", what you searched;
    never answer from a near record. Close ones only after, under "Similar, but not the answer" in
    the answer's language, with how each differs.
