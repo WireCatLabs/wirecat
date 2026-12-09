@@ -66,10 +66,13 @@ export const memoEntry = (io?: CliEntry["io"]): CliEntry => {
       // A static import would load the store's SQLite before startCli could swap it.
       const { createProgram, liftGroup, refuseJoinedPath } = await import("../program.js")
       const { autoNotice, followInstall } = await import("./auto.js")
-      const lifting = createProgram({ signal: entry.signal })
+      // startCli's own timer cancels the run; the search needs the same moment to share it among its lanes.
+      const ms = deadlineOf(entry.args, entry.env)
+      const deadline = ms === undefined ? {} : { deadline: { endsAt: Date.now() + ms, ms } }
+      const lifting = createProgram({ signal: entry.signal, ...deadline })
       programs.set(entry, lifting)
       const { group, rest: args } = await liftGroup(lifting, entry.args, entry.env)
-      const program = group === undefined ? lifting : createProgram({ signal: entry.signal, group })
+      const program = group === undefined ? lifting : createProgram({ signal: entry.signal, group, ...deadline })
       programs.set(entry, program)
       // `wcat jobs status` says it in full; everywhere else one line, until a timer run passes again.
       if (args[0] !== "jobs") {

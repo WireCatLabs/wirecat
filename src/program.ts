@@ -735,7 +735,10 @@ export const createProgram = ({
   group,
   stdin,
   system,
+  deadline,
 }: {
+  /** When startCli stops this run: a search gives each of its lanes only the time left. */
+  deadline?: { endsAt: number; ms: number }
   streams?: Streams
   env?: NodeJS.ProcessEnv
   /** Where enrichment looks for its provider key; the system keyring unless a test hands in memoryKeyring(). */
@@ -931,6 +934,7 @@ export const createProgram = ({
     app: APP,
     ...environmentOf(program),
     ...(system ? { system } : {}),
+    ...(deadline ? { deadline: () => deadline } : {}),
     env,
     discoveryAvailability: (info) => {
       let command: Command | undefined = program

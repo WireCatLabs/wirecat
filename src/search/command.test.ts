@@ -805,3 +805,17 @@ it("search all puts a newer record that may correct the first hit under it, --co
     /^ {2}later: msg:telegram\/1\/8\/1 · 2025-06-0[34] \d\d:\d\d (?:[+-]\d\d:\d\d|Z) · Cancelled Wenheyou, booked the rooftop at Huayuan Hotel instead$/mu,
   )
 })
+
+it("**reads no lane past the run's deadline**, and names each one it left unread", async () => {
+  const root = mkdtempSync(join(tmpdir(), "wcat-deadline-"))
+  const env = { ...process.env, MESSAGING_STORE: join(root, "m.db"), WCAT_CONFIG_DIR: join(root, "config") }
+  const store = await openStore({ env })
+  await store.notes.addNote({ text: "Lanedeadline synthetic" })
+  await store.close()
+  const streams = captureStreams()
+  const program = createProgram({ streams, env, deadline: { endsAt: Date.now(), ms: 60_000 } })
+  await program.parseAsync(["search", "all", "Lanedeadline", "--exact", "--json"], { from: "user" })
+  const answer = answerOf(streams.stdout.join(""))
+  expect(answer.items).toEqual([])
+  expect(JSON.stringify(answer)).toContain("query.time-limit")
+})
