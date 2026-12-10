@@ -309,24 +309,34 @@ describe("the update notice", () => {
   })
 })
 
-describe("wcat doctor --deep", () => {
-  it("still works but stays out of help, where store recover is the deep check", () => {
+describe("wcat doctor --full-check", () => {
+  it("is in help, and the old --deep still works but stays out of it", () => {
     const doctorCommand = createProgram({ streams: captureStreams(), env }).commands.find(
       (command) => command.name() === "doctor",
     )
     expect(doctorCommand?.options.some((option) => option.long === "--deep")).toBe(true)
+    expect(doctorCommand?.helpInformation()).toContain("--full-check")
     expect(doctorCommand?.helpInformation()).not.toContain("--deep")
   })
 
-  it("reads every page of the store and every search index, and says the store is whole", async () => {
+  it("names --full-check when it checked only the file header and schema", async () => {
     const { openStore } = await import("@wirecat/cli-core")
     await (await openStore({ env })).close()
-    const report = JSON.parse(await doctor("--deep", "--json"))
-    expect(report.item.store.health).toMatchObject({ checked: "deep", ok: true })
-    expect(report.item.store.damage).toBeUndefined()
-    const recover = JSON.parse(await wcat("store", "recover", "--json"))
-    expect(recover.item).toMatchObject({ exists: true, ok: true, next: [] })
+    expect(await doctorAtTerminal()).toContain("(wcat doctor --full-check reads every page)")
   })
+
+  it.each(["--full-check", "--deep"])(
+    "%s reads every page and every search index, and says the store is whole",
+    async (flag) => {
+      const { openStore } = await import("@wirecat/cli-core")
+      await (await openStore({ env })).close()
+      const report = JSON.parse(await doctor(flag, "--json"))
+      expect(report.item.store.health).toMatchObject({ checked: "deep", ok: true })
+      expect(report.item.store.damage).toBeUndefined()
+      const recover = JSON.parse(await wcat("store", "recover", "--json"))
+      expect(recover.item).toMatchObject({ exists: true, ok: true, next: [] })
+    },
+  )
 
   it("answers store recover run in JSON, and keeps the old file beside the rebuilt store", async () => {
     const { openStore } = await import("@wirecat/cli-core")

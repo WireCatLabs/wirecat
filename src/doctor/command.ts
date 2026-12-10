@@ -196,7 +196,7 @@ export const doctorText = (d: Diagnosis): string =>
     ...("health" in d.store && d.store.health
       ? [
           `health     ${d.store.health.ok ? "ok" : "DAMAGED"}, checked ${d.store.health.covers}${
-            d.store.health.checked === "quick" ? " (wcat store recover reads every page)" : ""
+            d.store.health.checked === "quick" ? " (wcat doctor --full-check reads every page)" : ""
           }`,
         ]
       : []),
@@ -228,8 +228,9 @@ export const doctorCommand = (): Command =>
       packageName: PACKAGE,
       config: configOf,
       local: async (env, command) => {
+        const { fullCheck, deep } = command.opts<{ fullCheck?: boolean; deep?: boolean }>()
         const { fixes, ...diagnosis } = await diagnose(env, rootOf(command), {
-          deep: command.opts<{ deep?: boolean }>().deep === true,
+          deep: fullCheck === true || deep === true,
         })
         return {
           fields: diagnosis,
@@ -239,10 +240,11 @@ export const doctorCommand = (): Command =>
       },
       view: (item) => doctorText(item as unknown as Diagnosis),
     }),
-    "wcat has no global --json, so doctor takes its own, and a hidden --deep still reads every page of wcat's store.",
+    "wcat has no global --json, so doctor takes its own, and --full-check reads every page of wcat's store.",
     (command) => {
       command
-        // The vocabulary's --deep is a count. Kept for WireCat Desktop's `doctor --deep --json --online`.
+        .option("--full-check", DOCTOR_DEEP_OPTION)
+        // The vocabulary's --deep is a count. Kept hidden so scripts written for the old name keep working.
         .addOption(new Option("--deep", DOCTOR_DEEP_OPTION).hideHelp())
         .option("--json", "print JSON; --json=id,title keeps only those fields")
         .addHelpText(
