@@ -4,6 +4,31 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.12.6 — 10.12.2026
+
+### Added
+
+- **Tracker users, code actors and WordPress authors are people, with their issues, pull requests and posts on their
+  timelines** (cli-core 3.20.11 and 3.20.12). They stay off the default `people list` and out of the person results
+  of `search all`.
+
+### Fixed
+
+- **A CRM sync links the user it signs in as to you** (cli-core 3.20.10), so the contacts of your own deals and leads
+  stop being strangers.
+
+- **`people scan` no longer merges by one full name a person known only from a tracker, code, WordPress or a documents
+  account** (cli-core 3.20.12). It proposes the pair in `people review` instead, since these sources list people you
+  may never have met. An email address or the source's own account still joins them, and two contacts with one name
+  still merge.
+- `search all` finds a tracker user you marked with an alias or a note, even one with no name (cli-core 3.20.12).
+- You are never your own contact, and a Telegram person you only wrote to is no longer a stranger (cli-core 3.20.8).
+- Built on @wirecat/cli-core 3.20.12 (was 3.20.6). Store version 94.
+- **`wcat doctor --deep` is no longer in help. `wcat store recover` is now the deep check of the store.** Across WireCat
+  tools `--deep` takes a number, and only wcat's doctor used it as a switch. `wcat store recover` reads every page of
+  the store and every search index, changes nothing, and records the check. `wcat doctor` now names it when it checked
+  only the file header and schema. `wcat doctor --deep` still works for scripts and older WireCat Desktop versions.
+
 ## 3.12.5 — 09.12.2026
 
 ### Fixed
