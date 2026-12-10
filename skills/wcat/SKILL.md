@@ -33,12 +33,12 @@ wcat reads its own store and never sends: to send, sync or change something, use
    A long text names its next page (`--page 2`): read on to the value.
    A value you work out, a plan for what happened, or events for a reason is no such line.
    A `later:` line names no sender: open it before naming who wrote it. A suggestion is not a decision. The latest
-   record about the same thing wins, not a newer one about another; answer it, name the older. Never read with
-   another CLI.
+   record about the same thing wins, not a newer one about another; answer it, name the older. No other CLI but
+   the lookup below.
 3. Search again when no hit is about the question or the lines answer only part of it, or only nearly fit:
    `wcat search all` with the names or the missing part alone, other words, `from:me <a word or two>` for his
    own words, the other language, a window (`date:[2026-08-01 TO 2026-08-31]`; none if unsure of it),
-   `--source email`. Two more usually do.
+   `--source email`, a named chat with `chat:"<title>"`. Two more usually do.
 4. No such line: your answer starts "There is no record of …", what you searched;
    never answer from a near record. Close ones only after, under "Similar, but not the answer" in
    the answer's language, with how each differs.
@@ -48,9 +48,9 @@ One person: `wcat search people '<name>' --json` gives `person:<id>`, then `wcat
 their records; `joined by name only` there, or records of two people: tell the owner, never unmerge. A
 project: `wcat projects context <key>`, then `wcat projects status <key> --compact`. Open a meeting hit with its `meetings passage` step first.
 
-A `# missing: coverage:` line (nothing found, or a `date:` outside what a hit's account holds) gives the period
-it holds: read it before you answer "not found". Run a sync it names only after the owner agrees, then search
-again; `<profile>` means the owner chooses.
+Before "not found", read `# missing: coverage:` or `no chat titled …`: run the one sync or lookup it names if
+the owner agrees (`<profile>`: he picks), then search again. Still none: not in the records as of its date.
+Never dump chat lists or message pages.
 
 ## Rules
 

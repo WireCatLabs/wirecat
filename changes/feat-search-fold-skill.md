@@ -11,13 +11,16 @@
 
 - **`wcat search all` without `--limit` lists more than 10 hits while they score close to the first ones,** up to 25
   and about 8,000 characters of text, and shows at most three hits of one chat, with a line under the last one:
-  how many more that chat holds and the `wcat search messages` command that lists them. It also gives the owner's
-  own messages two slots under the page when they score near it. See cli-core's changelog for the thresholds.
+  how many more that chat holds and the command that lists them: `wcat search all` again in that chat alone, with
+  the same lanes, so its pages hold every hit the count names. It also gives the owner's own messages two slots
+  under the page when they score near it. See cli-core's changelog for the thresholds.
 - **The wcat skill:** a message is opened with `wcat messages show`; `from:me` finds what the owner himself wrote; a
   hit that matches the question's person, time or topic is opened before it is set aside as a near miss; and when no
   record states the asked value, the answer starts by saying so, with records that come close only after it, under
   "Similar, but not the answer", each saying how it differs. The line that blended near records into the answer is
-  gone.
+  gone. A chat the owner names is searched again with `chat:"<its title>"`; when the store holds no such chat or record,
+  the agent makes at most one title lookup in the source tool, or suggests a sync, then answers that it is not in
+  the records with the date the chat list was last read, instead of reading whole chat lists by hand.
 
 ### Fixed
 
