@@ -1,12 +1,13 @@
-### Changed
+### Added
 
 - **Tracker users, code actors and WordPress authors are people, with their issues, pull requests and posts on their
   timelines** (cli-core 3.20.11 and 3.20.12). They stay off the default `people list` and out of the person results
   of `search all`.
-- **A CRM sync links the user it signs in as to you** (cli-core 3.20.10), so the contacts of your own deals and leads
-  stop being strangers.
 
 ### Fixed
+
+- **A CRM sync links the user it signs in as to you** (cli-core 3.20.10), so the contacts of your own deals and leads
+  stop being strangers.
 
 - **`people scan` no longer merges by one full name a person known only from a tracker, code, WordPress or a documents
   account** (cli-core 3.20.12). It proposes the pair in `people review` instead, since these sources list people you
