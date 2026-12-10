@@ -1,6 +1,6 @@
 {
   "name": "@wirecat/wirecat",
-  "version": "3.12.5",
+  "version": "3.12.6",
   "description": "Local context for AI agents across messengers, mail and notes, from a local store",
   "mcpName": "dev.wirecat/wirecat",
   "license": "Apache-2.0",
