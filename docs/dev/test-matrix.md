@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**1715 ✅ · 22 ⛔ · 0 ❌** — 373 commands, 1364 options.
+**1716 ✅ · 22 ⛔ · 0 ❌** — 373 commands, 1365 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -1454,6 +1454,7 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `search all` | `--harder` | ✅ |  |
 | `search all` | `--project` | ✅ |  |
 | `search all` | `--no-later` | ✅ |  |
+| `search all` | `--page` | ✅ |  |
 | `search all` | `--timeout` | ✅ |  |
 | `search messages` |  | ✅ |  |
 | `search messages` | `--limit` | ✅ |  |
