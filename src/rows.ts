@@ -6,6 +6,8 @@ import type { Command } from "commander"
  * other side's name and an agent read the owner's line under it as theirs (stage-2 misses H12, F13).
  */
 const sender = { field: ["direction", "sender_is_me", "sender_name"], tag: "me", keep: true } as const
+/** A bot's digest that named a person was read as that person's message (benchmark miss U9). */
+const bot = { field: "sender_is_bot", tag: "bot" } as const
 
 const fact: RowShape = {
   columns: [
@@ -27,6 +29,7 @@ const MESSAGE_ROW: RowShape = {
     { field: ["timestamp", "date"], as: "time" },
     { field: "chat_title" },
     { field: ["direction", "from", "sender_is_me", "sender_name"], tag: "me", keep: true },
+    bot,
     { field: "subject" },
     { field: "attachments", as: "files" },
   ],
@@ -71,6 +74,7 @@ export const ROWS: Readonly<Record<string, RowShape>> = {
       { field: "timestamp", as: "time" },
       { field: "title" },
       sender,
+      bot,
       { field: "recipients", prefix: "to" },
     ],
     text: ["excerpt"],

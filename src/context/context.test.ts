@@ -119,6 +119,30 @@ describe("wcat context", () => {
     expect(answer.messages.recent.direct.map(({ id }: { id: string }) => id)).toEqual(["2", "1"])
   })
 
+  // Four namesakes' empty histories, as JSON only, and the agent took a stranger from a big group (benchmark U4).
+  it("says first when the store holds no direct chat with them, and where they wrote instead", async () => {
+    const store = await openStore({ env })
+    await store.sync.applyDelta(tg, {
+      chats: [{ ...chat("-500", "Synthetic group"), kind: "group", participantsCount: 40 }],
+      people: [{ id: "202", name: "Leo Sample" }],
+    })
+    await store.messages.saveMessages(
+      tg,
+      "-500",
+      [{ ...message("5", "-500", "202", false, "A doc for all", "2026-09-12T08:00:00Z"), senderName: "Leo Sample" }],
+      { via: "test" },
+    )
+    await store.close()
+
+    const leo = answerOf(await run("context", "telegram:202", "--json"))
+    expect(Object.keys(leo)[0]).toBe("summary")
+    expect(leo.summary).toBe(
+      "No direct chat with Leo Sample in the store: they wrote only in groups, last in Synthetic group on 2026-09-12",
+    )
+    expect(await run("context", "telegram:202")).toContain("No direct chat with Leo Sample in the store")
+    expect(answerOf(await run("context", "telegram:101", "--json")).summary).toBeUndefined()
+  })
+
   it("joins messages, linked mail and notes about one person", async () => {
     const store = await openStore({ env })
     await store.people.linkIdentities(

@@ -43,6 +43,11 @@ const UNTRUSTED_EVENT_FIELDS = [
 ]
 
 export interface MemoContext {
+  /**
+   * Said first when no message passed between the owner and them: an agent took a namesake from a big group for the
+   * person asked about (benchmark U4).
+   */
+  summary?: string
   /** What happened with them lately across every source read, newest first; `beforeTime` pages back (`--before-time`). */
   history: Omit<PersonHistory, "next"> & { beforeTime: string | null }
   /** Messages and mail, from the store: every identity linked to the person, by id. */
@@ -320,7 +325,9 @@ const withNotesAndTasks = async (
     ...window,
     limit: Math.min(limit, HISTORY_MAX),
   })
+  const summary = noDirectChat(messages)
   return {
+    ...(summary === undefined ? {} : { summary }),
     history: { ...history, beforeTime },
     messages,
     events: { ...events, accounts: calendars.map(({ provider, account }) => `${provider}:${account}`) },
@@ -335,6 +342,15 @@ const withNotesAndTasks = async (
     files,
     untrusted: UNTRUSTED_EVENT_FIELDS,
   }
+}
+
+const noDirectChat = ({ person, last, recent }: MemoContext["messages"]): string | undefined => {
+  if (last.fromThem || last.fromMe || recent.direct.length > 0) return undefined
+  const name = person.name ?? `person:${person.uid}`
+  const elsewhere = last.fromThemAnywhere
+  return elsewhere
+    ? `No direct chat with ${name} in the store: they wrote only in groups, last in ${elsewhere.chatTitle ?? elsewhere.chatId} on ${elsewhere.timestamp.slice(0, 10)}`
+    : `No message from or to ${name} in the store`
 }
 
 /** The context with each email's own text (`mailOwnText`): no earlier mail quoted in it, no signature. */

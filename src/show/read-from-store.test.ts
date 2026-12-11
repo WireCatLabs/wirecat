@@ -128,6 +128,40 @@ const setUp = async () => {
     [{ externalId: "i1", title: "Harbour budget sheet", description: "The dock row is missing" }],
     Date.now(),
   )
+  const dialog = (id: string, title: string) => ({
+    id,
+    title,
+    kind: "dialog" as const,
+    unreadCount: 0,
+    lastMessageAt: null,
+    participantsCount: null,
+  })
+  await store.chats.saveChats(TELEGRAM, [dialog("77", "Valery Sample"), dialog("88", "Digest Bot")])
+  await store.messages.saveMessages(
+    TELEGRAM,
+    "77",
+    ["Any news on the report?", "Ping"].map((text, n) => ({
+      ...message(String(n + 1), text, `2026-10-0${n + 4}T09:00:00.000Z`),
+      chatId: "77",
+      senderId: "1",
+      senderName: "Owner Sample",
+      outgoing: true,
+    })),
+    { via: "test" },
+  )
+  await store.messages.saveMessages(
+    TELEGRAM,
+    "88",
+    [
+      {
+        ...message("1", "Valery Sample · reports moved to a new folder", "2026-10-06T09:00:00.000Z"),
+        chatId: "88",
+        senderId: "88",
+        senderName: "Digest Bot",
+      },
+    ],
+    { via: "test" },
+  )
   await store.close()
   const note = await addNote(env, "Harbour plan draft", { title: "Harbour plan" })
   const { notes } = await addFolderNotes(env, { "Shared/brief.md": "Dock budget brief.\n" })
@@ -252,4 +286,19 @@ it("reads a found message with its neighbours, and a chat page by page", async (
   const since = await json("messages", "list", refs.chat, 'date>="2026-10-01T10:30:00Z"')
   expect(since.items.map(({ id }: { id: string }) => id)).toEqual(["8"])
   await expect(json("messages", "list", refs.message)).rejects.toMatchObject({ code: "validation_error" })
+})
+
+// A private chat holding only the owner's asks, then a bot's digest naming that person, were read as the person's
+// latest message (benchmark miss U9, 2026-12-11).
+it("says when a private chat holds none of the other side's messages, and marks a bot's message", async () => {
+  const { run } = await setUp()
+
+  const mine = await run("messages", "list", "chat:telegram/1/77", "--compact")
+  expect(mine.stdout).toContain("Valery Sample wrote none of the 2 messages shown: all are the owner's")
+  const talk = await run("messages", "show", "msg:telegram/1/77/1", "--after-n", "1", "--compact")
+  expect(talk.stdout).toContain("Valery Sample wrote none of the 2 messages shown")
+  const digest = await run("messages", "show", "msg:telegram/1/88/1", "--compact")
+  expect(digest.stdout).toMatch(/Digest Bot → me · bot · /)
+  const other = await run("messages", "list", "chat:telegram/1/-100", "--compact")
+  expect(other.stdout).not.toContain("wrote none")
 })

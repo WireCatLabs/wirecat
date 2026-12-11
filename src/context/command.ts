@@ -87,6 +87,7 @@ type Waiting = {
 }
 
 export const contextText = ({
+  summary,
   history,
   messages,
   events,
@@ -104,6 +105,7 @@ export const contextText = ({
   const { person, last, recent, shared } = messages
   return [
     `${person.name ?? person.uid}  person:${person.uid}`,
+    ...(summary === undefined ? [] : [`  ${summary}`]),
     ...person.identities.map(({ provider, id, name }) => `  ${provider}:${id}  ${name ?? ""}`),
     ...nameMerges.map(nameMergeLine),
     `  times in ${timezone()}`,

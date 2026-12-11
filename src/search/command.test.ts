@@ -846,3 +846,53 @@ it("search all pages through the same ranked list, and # more gives the exact co
   expect(new Set(pages.flat()).size).toBe(5)
   expect(await output("Pagesignal", "--exact", "--page", "3", "--limit", "2", "--compact")).not.toMatch(/^# more/mu)
 })
+
+// The first build printed `--beforeN 10`, which messages show rejects: a step the agent cannot run is worse than none.
+it("search all's conversation and period steps print commands that run", async () => {
+  const root = mkdtempSync(join(tmpdir(), "wcat-steps-"))
+  const env = { ...process.env, MESSAGING_STORE: join(root, "m.db"), WCAT_CONFIG_DIR: join(root, "config") }
+  const store = await openStore({ env })
+  const line = (id: number, at: string, text: string) => ({
+    id: String(id),
+    chatId: "7",
+    senderId: "9",
+    senderName: "Kai Sample",
+    timestamp: at,
+    editedAt: null,
+    text,
+    outgoing: false,
+    attachments: [],
+    replyTo: null,
+    forwardedFrom: null,
+    reactions: null,
+  })
+  await store.messages.saveMessages(
+    { provider: "telegram", account: "1" },
+    "7",
+    [
+      line(1, "2026-05-04T10:00:00Z", "Threadsignal plan for May"),
+      line(2, "2026-05-04T10:20:00Z", "an answer between them"),
+      line(3, "2026-05-04T11:00:00Z", "Threadsignal May plan, take two"),
+      line(4, "2026-05-04T12:00:00Z", "Threadsignal May plan, take three"),
+    ],
+    { via: "test" },
+  )
+  await store.close()
+  const output = async (...args: string[]) => {
+    const streams = captureStreams()
+    await createProgram({ streams, env }).exitOverride().parseAsync(args, { from: "user" })
+    return streams.stdout.join("")
+  }
+  const page = await output("search", "all", "Threadsignal May 2026", "--compact")
+  const steps = [...page.matchAll(/^# next: .*?: wcat ((?:messages show|search all) .+)$/gmu)].map(([, step]) => step)
+  expect(steps.map((step) => step.split(" ").slice(0, 2).join(" ")).sort(), page).toEqual([
+    "messages show",
+    "search all",
+  ])
+  for (const step of steps) {
+    const words = [...(step as string).matchAll(/"((?:[^"\\]|\\.)*)"|(\S+)/gu)].map(([, quoted, bare]) =>
+      quoted === undefined ? (bare as string) : quoted.replaceAll('\\"', '"'),
+    )
+    expect(await output(...words)).toContain(step.startsWith("messages") ? "an answer between them" : "Threadsignal")
+  }
+})

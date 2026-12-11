@@ -12,6 +12,7 @@ import {
   nativeTerms,
   parseLocator,
   parseReference,
+  senderIsBot,
   typedQuery,
   withQuery,
 } from "@wirecat/cli-core"
@@ -114,6 +115,28 @@ const LATER_IN_CHAT: StepDefinition = {
 const directionOf = (message: Stored, peer: string | null): string | undefined =>
   peer === null ? undefined : message.outgoing ? `me → ${peer}` : `${message.senderName || peer} → me`
 
+/** Who wrote it, beside the message: the direction in a private chat, and whether a bot did. */
+const whose = (message: Stored, peer: string | null, account: string) => {
+  const direction = directionOf(message, peer)
+  return {
+    ...(direction === undefined ? {} : { direction }),
+    ...(senderIsBot(message, account) ? { senderIsBot: true } : {}),
+  }
+}
+
+/**
+ * A private chat's messages all the owner's: an agent read his asks as the other side's latest word (benchmark U9).
+ */
+const noneFromPeer = (messages: readonly Stored[], peer: string | null) =>
+  peer !== null && messages.length > 0 && messages.every((message) => message.outgoing)
+    ? [
+        {
+          field: "items",
+          why: `${peer} wrote none of the ${messages.length} message${messages.length === 1 ? "" : "s"} shown: all are the owner's`,
+        },
+      ]
+    : []
+
 type ChatRef = { provider: string; account: string; chat: string }
 
 /**
@@ -125,7 +148,7 @@ const storedPage = async (
   chat: ChatRef,
   { from, until }: Window,
   { limit, cursor }: ListOptions,
-): Promise<{ items: unknown[]; cursor?: string }> => {
+): Promise<{ items: unknown[]; cursor?: string; missing?: { field: string; why: string }[] }> => {
   if (chat.provider === "email") {
     const account = await store.accounts.storedAccount({ provider: "email", account: chat.account })
     if (!account) throw new CliError("not_found", `no mail account ${chat.account} in the local store`)
@@ -153,14 +176,12 @@ const storedPage = async (
   const peer =
     (await store.chats.chatKind(key, chat.chat)) === "dialog" ? await store.chats.chatTitle(key, chat.chat) : null
   return {
-    items: page.items.map((message) => {
-      const direction = directionOf(message, peer)
-      return {
-        ...message,
-        ref: formatLocator({ ...chat, message: message.id }),
-        ...(direction === undefined ? {} : { direction }),
-      }
-    }),
+    items: page.items.map((message) => ({
+      ...message,
+      ref: formatLocator({ ...chat, message: message.id }),
+      ...whose(message, peer, chat.account),
+    })),
+    missing: noneFromPeer(page.items, peer),
     ...(page.hasMore && oldest !== undefined ? { cursor: oldest } : {}),
   }
 }
@@ -227,17 +248,20 @@ export const messagesCommand = (program: Command, streams: Streams, env: NodeJS.
           return { peer, messages, next, newest }
         })
         const refOf = (id: string) => formatLocator({ ...locator, message: id })
-        const items = shown.messages.map((message) => {
-          const direction = directionOf(message, shown.peer)
-          return {
-            ...message,
-            ref: refOf(message.id),
-            ...(talk && String(message.id) === locator.message ? { opened: true } : {}),
-            ...(direction === undefined ? {} : { direction }),
-          }
-        })
+        const items = shown.messages.map((message) => ({
+          ...message,
+          ref: refOf(message.id),
+          ...(talk && String(message.id) === locator.message ? { opened: true } : {}),
+          ...whose(message, shown.peer, locator.account),
+        }))
+        const mine = noneFromPeer(shown.messages, shown.peer)
+        const listed = () => {
+          const body = wholeList("messages show", items)
+          if (mine.length) body.missing = [...(body.missing ?? []), ...mine]
+          return body
+        }
         if (!talk) {
-          print(options.json, before || after ? wholeList("messages show", items) : itemAnswer(items[0]))
+          print(options.json, before || after ? listed() : itemAnswer(items[0]))
           return
         }
         // The conversation is already cut to CONVERSATION_CHARS; a compact line cut again hid the opened message's
@@ -245,7 +269,7 @@ export const messagesCommand = (program: Command, streams: Streams, env: NodeJS.
         // message longer than that budget keeps the compact cut and its next page.
         const opened = shown.messages.find((message) => String(message.id) === locator.message)
         if ((opened?.text?.length ?? 0) <= CONVERSATION_CHARS) command.setOptionValue("full", true)
-        const body = wholeList("messages show", items)
+        const body = listed()
         if ("next" in shown && shown.next) {
           const later = refOf(shown.next.id)
           const last = shown.newest?.timestamp ?? shown.next.timestamp
@@ -322,6 +346,7 @@ export const messagesCommand = (program: Command, streams: Streams, env: NodeJS.
           has_more: page.cursor !== undefined,
           paging: "cursor",
           ...(page.cursor === undefined ? {} : { cursor: page.cursor }),
+          ...(page.missing?.length ? { missing: page.missing } : {}),
           args: { chat: reference, ...(query ? { query } : {}) },
         }),
       )
