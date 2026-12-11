@@ -375,7 +375,10 @@ export const searchEverywhere = async (
       (query) => searchStore(store, MEMO, query, messenger),
       meaningLane({ env, store: async () => store, messenger: { app: { command: "wcat" } } }),
     )
-  const searched = shows === undefined ? await ask(offset) : await allowedPage(ask, defaultPage ? Math.max(limit, DEFAULT_PAGE_HITS) : limit, shows, offset)
+  const searched =
+    shows === undefined
+      ? await ask(offset)
+      : await allowedPage(ask, defaultPage ? Math.max(limit, DEFAULT_PAGE_HITS) : limit, shows, offset)
   const found = group === undefined ? searched : { ...searched, skipped: [...group.skipped, ...searched.skipped] }
   const tasks: EverywhereExtras["tasks"] = []
   let tasksIncomplete = false
