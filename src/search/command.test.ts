@@ -819,3 +819,30 @@ it("**reads no lane past the run's deadline**, and names each one it left unread
   expect(answer.items).toEqual([])
   expect(JSON.stringify(answer)).toContain("query.time-limit")
 })
+
+it("search all pages through the same ranked list, and # more gives the exact command for the next page", async () => {
+  const root = mkdtempSync(join(tmpdir(), "wcat-pages-"))
+  const env = { ...process.env, MESSAGING_STORE: join(root, "m.db"), WCAT_CONFIG_DIR: join(root, "config") }
+  const store = await openStore({ env })
+  for (const n of [1, 2, 3, 4, 5]) await store.notes.addNote({ text: `Pagesignal synthetic note ${n}` })
+  await store.close()
+  const output = async (...args: string[]) => {
+    const streams = captureStreams()
+    await createProgram({ streams, env }).parseAsync(["search", "all", ...args], { from: "user" })
+    return streams.stdout.join("")
+  }
+  const refs = async (...args: string[]) =>
+    answerOf(await output(...args, "--json")).items.map(({ ref }: { ref: string }) => ref)
+
+  const first = await output("Pagesignal date>=2020-01-01", "--exact", "--limit", "2", "--compact")
+  const more = /^# more: wcat (search all .+)$/mu.exec(first)?.[1]
+  expect(more).toBe('search all "Pagesignal date>=2020-01-01" --exact --page 2 --limit 2 --compact')
+  const pages = [
+    await refs("Pagesignal date>=2020-01-01", "--exact", "--limit", "2"),
+    await refs("Pagesignal", "date>=2020-01-01", "--exact", "--page", "2", "--limit", "2"),
+    await refs("Pagesignal date>=2020-01-01", "--exact", "--page", "3", "--limit", "2"),
+  ]
+  expect(pages.map((page) => page.length)).toEqual([2, 2, 1])
+  expect(new Set(pages.flat()).size).toBe(5)
+  expect(await output("Pagesignal", "--exact", "--page", "3", "--limit", "2", "--compact")).not.toMatch(/^# more/mu)
+})

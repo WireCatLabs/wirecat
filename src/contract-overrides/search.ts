@@ -220,6 +220,13 @@ export const search: readonly SharedContractOverride[] = [
         takes_value: false,
         mandatory: false,
       },
+      {
+        flags: "--page <n>",
+        description: "which page, starting at 1",
+        takes_value: true,
+        mandatory: false,
+        default: 1,
+      },
       TIMEOUT,
     ],
     reason:

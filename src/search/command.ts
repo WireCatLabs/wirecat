@@ -151,6 +151,7 @@ const searchCommandDefinition = (program: Command, streams: Streams, env: NodeJS
     )
     .option("--project <project>", PROJECT_ORDER_HELP)
     .option("--no-later", "leave out the newer records under the first hits")
+    .option("--page <n>", "which page, starting at 1", positive, 1)
     .addHelpText(
       "after",
       `
@@ -164,8 +165,8 @@ tracker finds issues, projects and comments a tracker CLI such as linear synced;
 people are found by their names, aliases, company and position, organizations by their names, domains and tax ids, tags and projects by their names and aliases, memories and posts by their words; --source leaves them out.
 --quick: words and word starts only, for typing as you go — wcat search all ana --quick.
 --json: the list is items, each a hit as in tg search all: ref, kind, title, timestamp, excerpt.
-For an agent: read with --compact, one line per hit: reference, kind, time, title, sender, text. # more says more hits
-hold your words.`,
+For an agent: read with --compact, one line per hit: reference, kind, time, title, sender, text. # more gives the
+command for the next page of the same ranked list (--page 2).`,
     )
     .action(
       async (
@@ -182,6 +183,7 @@ hold your words.`,
           harder?: boolean
           quick?: boolean
           later: boolean
+          page: number
         },
         command: Command,
       ) => {
@@ -209,6 +211,7 @@ hold your words.`,
               ...(deadline ? { deadline } : {}),
               text: words.join(" "),
               limit: options.limit,
+              ...(options.page > 1 ? { offset: (options.page - 1) * options.limit } : {}),
               ...(gate.only === undefined ? {} : { only: gate.only }),
               named: options.only ?? [],
               ...(gate.shows === undefined ? {} : { shows: gate.shows }),
@@ -254,7 +257,21 @@ hold your words.`,
           options.json,
           shortenedBy(
             answer.crmNotes,
-            allAnswer(answer, options.limit, options.exact || options.quick, leftOut, options.source !== undefined),
+            allAnswer(answer, options.limit, options.exact || options.quick, leftOut, options.source !== undefined, {
+              page: options.page,
+              args: {
+                query: words,
+                ...(options.only === undefined ? {} : { only: options.only.join(",") }),
+                ...(options.source === undefined ? {} : { source: options.source }),
+                ...(options.project === undefined ? {} : { project: options.project }),
+                ...(options.timezone === undefined ? {} : { timezone: options.timezone }),
+                exact: options.exact,
+                plain_order: options.plainOrder,
+                quick: options.quick,
+                harder: options.harder,
+                no_later: !options.later,
+              },
+            }),
           ),
           [
             ...answer.items.map((item) => `${"key" in item ? "key  " : ""}${item.kind}  ${item.ref}\n  ${item.text}`),

@@ -45,9 +45,9 @@ people: tell the owner; never unmerge. A project: `wcat projects context <key>`,
 `wcat projects status <key> --compact`. Open a meeting hit with the `meetings passage` step it gives before citing
 it. A client, deal or events: topic `search`.
 
-A `# missing: coverage:` line (nothing found, or a `date:` outside what an account holds) gives the period each
-account holds: read it before you answer "not found". When it names a sync, run it only after the owner agrees,
-then search again. A `<profile>` in it means the owner chooses one.
+A `# missing: coverage:` line (nothing found, or a `date:` outside what a hit's account holds) gives the period
+it holds: read it before you answer "not found". Run a sync it names only after the owner agrees, then search
+again; `<profile>` means the owner chooses.
 
 ## Rules
 

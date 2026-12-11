@@ -232,17 +232,21 @@ const allowedPage = async (
   ask: (offset?: number) => Promise<SearchAllFound>,
   limit: number,
   shows: (item: SearchAllItem) => boolean,
+  /** Shown hits to skip: a later page counts only what the permissions let through, so it reads from the start. */
+  offset = 0,
 ): Promise<SearchAllFound> => {
   const first = await ask()
+  const wanted = offset + limit
   let items = first.items.filter(shows)
   let page = first
-  for (let read = 1; items.length < limit && page.hasMore && page.nextOffset !== undefined; read++) {
-    if (read > PAGES_PAST_HIDDEN) break
+  for (let read = 1; items.length < wanted && page.hasMore && page.nextOffset !== undefined; read++) {
+    if (read > PAGES_PAST_HIDDEN + offset / limit) break
     page = await ask(page.nextOffset)
     items = items.concat(page.items.filter(shows))
   }
   const { nextOffset: _, ...rest } = first
-  return { ...rest, items: items.slice(0, limit), hasMore: items.length > limit || page.hasMore }
+  const hasMore = items.length > wanted || (page.hasMore && page.nextOffset !== undefined)
+  return { ...rest, items: items.slice(offset, wanted), hasMore, ...(hasMore ? { nextOffset: wanted } : {}) }
 }
 
 /**
@@ -302,7 +306,10 @@ export const searchEverywhere = async (
     later,
     named,
     deadline,
+    offset,
   }: QueryInput & {
+    /** Hits to skip: `--page` after the first. */
+    offset?: number
     /** The command's deadline: each word lane gets only the time left before it. */
     deadline?: { endsAt: number }
     only?: SearchedResource[]
@@ -329,7 +336,7 @@ export const searchEverywhere = async (
   // Hits a permission hides are dropped after the search, so they would already have gone to the model.
   const harderSkipped =
     harder && shows !== undefined ? "a permission hides some kinds here, so no hit was sent to the model" : undefined
-  const ask = (offset?: number) =>
+  const ask = (from?: number) =>
     searchAll(
       store,
       MEMO,
@@ -337,7 +344,7 @@ export const searchEverywhere = async (
         text,
         limit,
         env,
-        ...(offset === undefined ? {} : { offset }),
+        ...(from ? { offset: from } : {}),
         ...(group === undefined ? (only === undefined ? {} : { only }) : { only: group.only, scope: group.scope }),
         ...(crmKinds === undefined ? {} : { crmKinds }),
         ...(crmFiles === undefined ? {} : { crmFiles }),
@@ -359,7 +366,7 @@ export const searchEverywhere = async (
       (query) => searchStore(store, MEMO, query, messenger),
       meaningLane({ env, store: async () => store, messenger: { app: { command: "wcat" } } }),
     )
-  const searched = shows === undefined ? await ask() : await allowedPage(ask, limit, shows)
+  const searched = shows === undefined ? await ask(offset) : await allowedPage(ask, limit, shows, offset)
   const found = group === undefined ? searched : { ...searched, skipped: [...group.skipped, ...searched.skipped] }
   const tasks: EverywhereExtras["tasks"] = []
   let tasksIncomplete = false

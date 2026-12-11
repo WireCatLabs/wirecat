@@ -158,6 +158,8 @@ export const allAnswer = (
   leftOut: readonly { why: string }[] = [],
   /** `--source` chose the accounts. */
   narrowed = false,
+  /** The page shown and the options `page.next` repeats, so the next page is the same ranked list. */
+  { page = 1, args }: { page?: number; args?: Record<string, unknown> } = {},
 ) => {
   const archive = periodGaps(found)
   const next = found.items.flatMap((item) => {
@@ -195,7 +197,9 @@ export const allAnswer = (
   return listAnswer("search all", {
     items: allHitItems(found),
     limit,
-    has_more: found.hasMore,
+    has_more: found.hasMore === true && found.nextOffset !== undefined,
+    page,
+    ...(args ? { args } : {}),
     ...(steps.length ? { next: steps } : {}),
     missing: [
       ...waiting.missing,
