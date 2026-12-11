@@ -82,10 +82,6 @@ export const ROWS: Readonly<Record<string, RowShape>> = {
         row: { columns: [{ field: "ref" }, { field: "timestamp", as: "time" }], text: ["excerpt"] },
       },
       { field: "also", row: { columns: [{ field: "ref" }, { field: "timestamp", as: "time" }, { field: "title" }] } },
-      {
-        field: "more_in_chat",
-        row: { columns: [{ field: "count", as: "count", tag: "more hits from this chat" }, { field: "line" }] },
-      },
     ],
   },
   "search notes": {

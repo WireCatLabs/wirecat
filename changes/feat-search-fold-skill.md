@@ -9,11 +9,11 @@
 
 ### Added
 
-- **`wcat search all` without `--limit` lists more than 10 hits while they score close to the first ones,** up to 25
-  and about 8,000 characters of text, and shows at most three hits of one chat, with a line under the last one:
-  how many more that chat holds and the command that lists them: `wcat search all` again in that chat alone, with
-  the same lanes, so its pages hold every hit the count names. It also gives the owner's own messages two slots
-  under the page when they score near it. See cli-core's changelog for the thresholds.
+- **`wcat search all` without `--limit` lists 20 hits in rank order,** whatever chat they come from, and gives the
+  owner's own messages two slots under the page when they score near it. On the owner's real-data set (65 questions)
+  the answer was on such a page for 53, against 28 on the old page of 10. `--page 2` at the default limit starts
+  after those 20, and `# more:` names `--limit 20`. A `--limit` the caller sets is the page, with no own slots. See
+  cli-core's changelog for the thresholds.
 - **The wcat skill:** a message is opened with `wcat messages show`; `from:me` finds what the owner himself wrote; a
   hit that matches the question's person, time or topic is opened before it is set aside as a near miss; and when no
   record states the asked value, the answer starts by saying so, with records that come close only after it, under
