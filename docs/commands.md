@@ -6763,6 +6763,7 @@ wcat search all <query> [options]
 | `--harder` | a hosted model reorders the first 30 hits; sends the question and those hits to the provider you chose with wcat models search-consents set <provider> --yes, only after that. |
 | `--project <project>` | rank the key documents of this project (id, project:<id>, key, exact name or alias) first; nothing is left out. |
 | `--no-later` | leave out the newer records under the first hits. |
+| `--page <n>` | which page, starting at 1. Default: `1`. |
 | `--timeout <duration>` | give up on the search after this — 90s, 2m; 0 for no limit (default: WCAT_SEARCH_TIMEOUT, else 60s). |
 
 **Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 24 more; every field: wcat commands info search all
