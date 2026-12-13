@@ -54,6 +54,9 @@ release may change the API.
 - **Who wrote a message is on every line of `wcat search all`, `messages show` and `messages list`:** in a private
   chat `me → <the other side>` or `<the other side> → me`, and `me` never only in a `# sender_is_me: me` header. The
   chat's title is the other side's name, so an agent read the owner's line under it as theirs.
+- **`wcat search notes` names `wcat models download <model>` when the model for search by meaning is missing.** It
+  said to download it "with a WireCat CLI that has `models download` (tg, max or wa)", although wcat has the command
+  itself, as `wcat search all` and `wcat sync` already say.
 
 ## 3.13.2 — 13.12.2026
 
