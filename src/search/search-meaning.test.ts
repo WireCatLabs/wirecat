@@ -6,7 +6,7 @@ import { embeddingsService, type MessageStore, openStore, storedDeps } from "@wi
 import { placeEngines } from "@wirecat/cli-core/testing"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { allAnswer } from "./answers.js"
-import { searchEverywhere } from "./search.js"
+import { searchEverywhere, searchNotes } from "./search.js"
 
 const fixture = join(import.meta.dirname, "../../test/fixtures/tiny-model")
 const pinned = (name: string) => {
@@ -121,4 +121,13 @@ it("search all reads messages by words and names wcat's download while the model
     field: "found_by",
     why: expect.stringContaining("`wcat models download embeddinggemma-gpu`"),
   })
+})
+
+it("search notes names wcat's own download while the model is missing", async () => {
+  const store = await setUp()
+
+  const found = await searchNotes(store, process.env, "cat", { limit: 10, page: 1 })
+
+  expect(found.meaning_skipped).toContain("`wcat models download embeddinggemma-gpu`")
+  expect(found.meaning_skipped).not.toContain("tg, max or wa")
 })
