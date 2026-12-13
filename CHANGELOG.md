@@ -4,6 +4,21 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.15.0 — 13.12.2026
+
+### Changed — may break callers
+
+- **A locked or unreachable keyring is its own error, never "not signed in"** (cli-core 3.22.0, cli-base 3.8.0). The
+  command fails with `provider_unavailable` and reason `credentials.unreachable` (exit 12) and asks to unlock the
+  keyring. It was `configuration_error` with `keyring.unreachable` (exit 3). Watch for: a script that matched the old
+  reason or exit 3 must match the new ones.
+
+### Fixed
+
+- **A schedule keeps the credential storage it was made with.** `schedule command` saves
+  `WIRECAT_CREDENTIAL_STORAGE` (from the variable or `--credential-storage`), so the timer's run uses the same store
+  as the command that made it.
+
 ## 3.14.3 — 13.12.2026
 
 ### Fixed
