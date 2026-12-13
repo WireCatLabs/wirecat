@@ -6,6 +6,10 @@
   and the last message's dates, and the command that opens the next). In the owner's real-data benchmark the answer
   sat 1 and 7 messages past a window of five. A caller that wants the one message alone passes `--before-n 0`; an
   email opens as before.
+- **For `--json` readers of `messages show` on a chat message:** the answer is now a list, `items`, where it was one
+  `item`. The message you opened is the item with `opened: true`. `next` may start with a `chat.later` step that
+  opens the chat's next message. In a private chat each item has `direction`, and a bot's message has
+  `sender_is_bot: true`. To keep the old single `item`, pass `--before-n 0`.
 
 ### Added
 

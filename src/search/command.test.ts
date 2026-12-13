@@ -884,13 +884,15 @@ it("search all's conversation and period steps print commands that run", async (
     return streams.stdout.join("")
   }
   const page = await output("search", "all", "Threadsignal May 2026", "--compact")
-  const steps = [...page.matchAll(/^# next: .*?: wcat ((?:messages show|search all) .+)$/gmu)].map(([, step]) => step)
+  const steps = [...page.matchAll(/^# next: .*?: wcat ((?:messages show|search all) .+)$/gmu)].map(
+    ([, step]) => step as string,
+  )
   expect(steps.map((step) => step.split(" ").slice(0, 2).join(" ")).sort(), page).toEqual([
     "messages show",
     "search all",
   ])
   for (const step of steps) {
-    const words = [...(step as string).matchAll(/"((?:[^"\\]|\\.)*)"|(\S+)/gu)].map(([, quoted, bare]) =>
+    const words = [...step.matchAll(/"((?:[^"\\]|\\.)*)"|(\S+)/gu)].map(([, quoted, bare]) =>
       quoted === undefined ? (bare as string) : quoted.replaceAll('\\"', '"'),
     )
     expect(await output(...words)).toContain(step.startsWith("messages") ? "an answer between them" : "Threadsignal")
