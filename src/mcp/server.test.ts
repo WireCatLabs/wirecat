@@ -515,7 +515,7 @@ it("opens the exact stored messenger reference returned by search in one call", 
     }
     const ref = found.items[0]?.ref
     expect(ref).toBe("msg:telegram/synthetic/7/42")
-    expect(await answer("messages show", { message: ref })).toMatchObject({ ref, text })
+    expect(await answer("messages show", { message: ref })).toMatchObject({ items: [{ ref, text, opened: true }] })
     expect((await call("messages show", { message: "msg:telegram/other/7/42" })).structuredContent).toMatchObject({
       error: { code: "not_found" },
     })

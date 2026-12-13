@@ -54,14 +54,14 @@ const setUp = async () => {
 
 it("shows a person each time on their own clock with its offset, the next day after local midnight", async () => {
   const wcat = await setUp()
-  expect(await wcat("messages", "show", REF)).toContain("timestamp: 2026-01-15 00:30 +01:00\n")
+  expect(await wcat("messages", "show", REF, "--before-n", "0")).toContain("timestamp: 2026-01-15 00:30 +01:00\n")
   expect(await wcat("search", "messages", "Lanternfold")).toContain("\n  2026-01-15 00:30 +01:00  Kai Sample\n")
   expect(await wcat("show", REF)).toContain("message · available · 2026-01-15 00:30 +01:00\n")
 })
 
 it("keeps each UTC time in JSON and adds the local time with its offset beside it, naming the zone", async () => {
   const wcat = await setUp()
-  const shown = envelopeOf(await wcat("messages", "show", REF, "--json"))
+  const shown = envelopeOf(await wcat("messages", "show", REF, "--before-n", "0", "--json"))
   expect(shown.item).toMatchObject({
     timestamp: "2026-01-14T23:30:00.000Z",
     timestamp_local: "2026-01-15T00:30:00.000+01:00",

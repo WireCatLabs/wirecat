@@ -52,10 +52,90 @@ const metaOf = (accounts: readonly Account[], skipped: readonly Skip[] = [], hel
 const notSearched = (
   skipped: readonly { code: ErrorCode; reason: string; source?: string; resource?: string }[],
   narrowed = false,
-): Missing[] =>
-  skipped
-    .filter(({ resource, code }) => !(narrowed && resource !== undefined && code === "not_found"))
-    .map((one) => ({ field: "items", why: `${one.resource ?? one.source ?? ""} not searched: ${one.reason}` }))
+): Missing[] => {
+  const byReason = new Map<string, string[]>()
+  for (const one of skipped.filter(
+    ({ resource, code }) => !(narrowed && resource !== undefined && code === "not_found"),
+  ))
+    byReason.set(one.reason, [...(byReason.get(one.reason) ?? []), one.resource ?? one.source ?? ""])
+  return [...byReason].map(([reason, kinds]) => ({
+    field: "items",
+    why: `${kinds.join(", ")} not searched: ${reason}`,
+  }))
+}
+
+const PERIOD_WINDOW: StepDefinition = {
+  id: "search.period",
+  kind: "command",
+  command: "search all",
+  args: [
+    { name: "query", required: true },
+    { name: "source", required: false },
+  ],
+  why: "{named} was read as {from}…{to} and only moved hits inside it up; for that period alone",
+}
+
+/** The `date:` window of the period the question's words name, which ranks only (owners misremember months). */
+const periodStep = (found: SearchAllFound, args: Record<string, unknown> | undefined) => {
+  const { period } = found
+  if (!period || !Array.isArray(args?.query)) return []
+  return [
+    stepOf(PERIOD_WINDOW, {
+      args: {
+        query: [...(args.query as string[]), `date:[${period.from} TO ${period.to}]`],
+        ...(typeof args.source === "string" ? { source: args.source } : {}),
+      },
+      values: { named: period.named.map((words) => `"${words}"`).join(", "), from: period.from, to: period.to },
+    }),
+  ]
+}
+
+const THREAD: StepDefinition = {
+  id: "search.thread",
+  kind: "command",
+  command: "messages show",
+  args: [
+    { name: "message", required: true },
+    { name: "before_n", required: true },
+    { name: "after_n", required: true },
+  ],
+  why: "{count} hits from {title} on {day} lie within {hours} h: read them as one conversation",
+}
+
+const THREAD_HITS = 3
+const THREAD_HOURS = 6
+const HOUR = 3_600_000
+
+/**
+ * The first chat on the page, by its best hit, with THREAD_HITS hits within THREAD_HOURS of each other: shown as lines
+ * apart, an agent never opened the conversation they come from. It opens around that best hit.
+ */
+const threadStep = (items: SearchAllFound["items"]) => {
+  const messages = items.filter((item) => item.kind === "message" && item.timestamp !== null)
+  const chatOf = (ref: string) => ref.slice(0, ref.lastIndexOf("/"))
+  for (const best of messages) {
+    const at = Date.parse(best.timestamp as string)
+    const near = messages.filter(
+      (one) =>
+        chatOf(one.ref) === chatOf(best.ref) &&
+        Math.abs(Date.parse(one.timestamp as string) - at) <= THREAD_HOURS * HOUR,
+    )
+    if (near.length < THREAD_HITS) continue
+    const times = near.map((one) => Date.parse(one.timestamp as string)).sort((a, b) => a - b)
+    return [
+      stepOf(THREAD, {
+        args: { message: best.ref, before_n: 10, after_n: 10 },
+        values: {
+          count: near.length,
+          title: best.title ?? "one chat",
+          day: (best.timestamp as string).slice(0, 10),
+          hours: Math.max(1, Math.ceil(((times.at(-1) ?? at) - (times[0] ?? at)) / HOUR)),
+        },
+      }),
+    ]
+  }
+  return []
+}
 
 /** Meaning not searched because the model is missing is a gap; `--exact` leaving it out is not. */
 const meaningMissed = (why: string | undefined, exact = false): Missing[] =>
@@ -193,7 +273,11 @@ export const allAnswer = (
         }),
       ]
     : []
-  const steps = [...waiting.next, ...archive.next, ...indexing, ...next, ...holding].slice(0, MAX_NEXT_STEPS)
+  const reading = [...periodStep(found, args), ...threadStep(found.items)]
+  const steps = [...waiting.next, ...archive.next, ...indexing, ...next, ...reading, ...holding].slice(
+    0,
+    MAX_NEXT_STEPS,
+  )
   return listAnswer("search all", {
     items: allHitItems(found),
     limit,
