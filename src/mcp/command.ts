@@ -64,6 +64,9 @@ const mcpCommandDefinition = (
         throw new CliError("validation_error", "--port and --public-url require --http")
       const { createMemoServer } = await import("./server.js")
       const build = () => createMemoServer(env, createProgram, options.permission)
+      const { keepModelsWarm } = await import("@wirecat/cli-core/mcp")
+      // One per process, not per session: an HTTP server builds a server for each.
+      const models = keepModelsWarm()
       if (options.http) {
         const { httpLockFile, mcpUrlOf, portOf, publicUrlOf, serveOverHttp } = await import("@wirecat/cli-core/mcp")
         const publicUrl = publicUrlOf(options.publicUrl, {
@@ -112,6 +115,7 @@ const mcpCommandDefinition = (
         } finally {
           process.off("SIGINT", stop)
           process.off("SIGTERM", stop)
+          await models.close()
         }
         return
       }
@@ -123,6 +127,8 @@ const mcpCommandDefinition = (
         process.once("SIGINT", resolve)
         process.once("SIGTERM", resolve)
       })
+      // An open model's child process would keep this one alive.
+      await models.close()
     })
   annotate(mcp.command("revoke"), { effects: LOCAL_WRITE, mcp: false, examples: ["wcat mcp revoke --json"] })
     .summary("forget every login given to a browser app")
