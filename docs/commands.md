@@ -137,8 +137,8 @@ wcat messages show <message> [options]
 
 | Option | What it does |
 |---|---|
-| `--before-n <n>` | also this many earlier stored messages of its chat or emails of its thread. Default: `0`. |
-| `--after-n <n>` | also this many later stored messages of its chat or emails of its thread. Default: `0`. |
+| `--before-n <n>` | this many earlier stored messages of its chat or emails of its thread, instead of the conversation around it. |
+| `--after-n <n>` | this many later stored messages of its chat or emails of its thread, instead of the conversation around it. |
 | `--full` | whole attachment text, not the first 4000 characters of each, and the HTML and AMP versions of the body. |
 | `--trimmed` | each email's own text, without quoted earlier mail or the signature — for an agent's reads. |
 | `--json` | print JSON; --json=id,title keeps only those fields. |
@@ -164,7 +164,7 @@ wcat messages list <chat> [query] [options]
 | `--cursor <cursor>` | the next_cursor of the last page: reads the messages before it. |
 | `--json` | print JSON; --json=ref,text keeps only those fields. |
 
-**Returns:** message — ref, id, chat_id, sender_id, sender_name, sender_is_me, timestamp, edited_at, and 34 more; every field: wcat commands info messages list
+**Returns:** message — ref, id, chat_id, sender_id, sender_name, sender_is_me, timestamp, edited_at, and 35 more; every field: wcat commands info messages list
 
 **Next usually:** `wcat messages show <message>`
 
@@ -6766,7 +6766,7 @@ wcat search all <query> [options]
 | `--page <n>` | which page, starting at 1. Default: `1`. |
 | `--timeout <duration>` | give up on the search after this — 90s, 2m; 0 for no limit (default: WCAT_SEARCH_TIMEOUT, else 60s). |
 
-**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 24 more; every field: wcat commands info search all
+**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 26 more; every field: wcat commands info search all
 
 **Example:** `wcat search all 'budget harbour'`, `wcat search all 'Rental agreement' --only business`, `wcat search all 'release date' --source zoom:work,notes --json`
 
