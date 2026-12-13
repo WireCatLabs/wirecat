@@ -501,6 +501,7 @@ export const searchNotes = async (store: MessageStore, env: NodeJS.ProcessEnv, t
     offset: (options.page - 1) * options.limit,
     env,
     app: APP,
+    command: APP.command,
     ...(options.filter === undefined ? {} : { filter: options.filter }),
     ...(options.source === undefined ? {} : { accounts: options.source }),
     ...(options.exact ? { exact: true } : {}),
