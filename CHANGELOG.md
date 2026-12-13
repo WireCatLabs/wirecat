@@ -4,6 +4,20 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.14.1 — 13.12.2026
+
+### Fixed
+
+- **3.14.0's number for the `search all` page of 20 hits is recounted.** The page scorer missed pages where every hit
+  came from one chat ([cli-testing#556](https://github.com/WireCatLabs/cli-testing/pull/556)). On the owner's
+  real-data set (65 questions) the answer is on such a page for 55, against 37 on the old page of 10, not 53 against
+  28. No code changed.
+- **`wcat mcp serve` keeps the meaning model, and the reranker when a search uses it, loaded between calls.** Where
+  the warm embedding worker does not run (no `XDG_RUNTIME_DIR`, as on macOS and Windows, or
+  `WIRECAT_EMBED_WORKER=0`), each `search all` loaded EmbeddingGemma again: 470–620 ms a call on a small synthetic
+  store, against 100–160 ms now after the first. The model runs in a child process that closes after 10 idle
+  minutes and when the server stops. The command server Desktop keeps does the same (cli-core 3.21.5).
+
 ## 3.14.0 — 13.12.2026
 
 ### Added
