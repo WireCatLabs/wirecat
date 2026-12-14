@@ -294,6 +294,28 @@ describe("wcat auto", () => {
     expect(calls()).toBe("")
   })
 
+  it("names Node by mise's major link, which `mise upgrade` moves, and moves a unit off the versioned folder", async () => {
+    const nodes = join(dir, ".local", "share", "mise", "installs", "node")
+    mkdirSync(join(nodes, "24.24.0", "bin"), { recursive: true })
+    symlinkSync(process.execPath, join(nodes, "24.24.0", "bin", "node"))
+    symlinkSync("24.24.0", join(nodes, "24"))
+    const execPath = process.execPath
+    process.execPath = join(nodes, "24.24.0", "bin", "node")
+    try {
+      await run("jobs", "start")
+      const service = join(units(), "wcat-import.service")
+      const major = `ExecStart="${join(nodes, "24", "bin", "node")}" `
+      expect(readFileSync(service, "utf8")).toContain(major)
+
+      writeFileSync(service, readFileSync(service, "utf8").replace(major, `ExecStart="${process.execPath}" `))
+      await followInstall(env, GLOBAL_WCAT)
+
+      expect(readFileSync(service, "utf8")).toContain(major)
+    } finally {
+      process.execPath = execPath
+    }
+  })
+
   it("shows whether the timer is on and when it runs next", async () => {
     await run("jobs", "start")
 

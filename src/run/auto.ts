@@ -145,9 +145,7 @@ export const keptExecStart = (unit: string, wanted: string, home?: string): stri
   if (current.some((word) => stablePackagePath(word) !== word || stable(word) !== word)) return undefined
   if (current.length === next.length && current.every((word, at) => sameFile(word, next[at] ?? ""))) return line
   const [script, wantedProgram, currentProgram] = [wcatBin(), next.slice(0, -1), current.slice(0, -1)]
-  return current.at(-1) === next.at(-1) &&
-    startsScript(currentProgram, script) &&
-    startsScript(wantedProgram, script)
+  return current.at(-1) === next.at(-1) && startsScript(currentProgram, script) && startsScript(wantedProgram, script)
     ? line
     : undefined
 }
@@ -155,7 +153,9 @@ export const keptExecStart = (unit: string, wanted: string, home?: string): stri
 const unitStarts = (servicePath: string, script: string): boolean => {
   if (script === "" || !existsSync(servicePath)) return false
   const line = /^ExecStart=.*$/m.exec(readFileSync(servicePath, "utf8"))?.[0]
-  return line !== undefined && startsScript(programOf(line), script)
+  if (line === undefined) return false
+  const words = programOf(line)
+  return words.includes(script) || startsScript(words, script)
 }
 
 const withKeptExecStart = (current: string, wanted: string, home?: string): string => {
@@ -265,7 +265,9 @@ export const applyAuto = async (
   }
   const service = serviceUnit({ ...env, PATH: path }, state.places)
   const wanted = {
-    [servicePath]: existsSync(servicePath) ? withKeptExecStart(readFileSync(servicePath, "utf8"), service, env.HOME) : service,
+    [servicePath]: existsSync(servicePath)
+      ? withKeptExecStart(readFileSync(servicePath, "utf8"), service, env.HOME)
+      : service,
     [timerPath]: timerUnit(state.every),
   }
   const stale = Object.entries(wanted).filter(
