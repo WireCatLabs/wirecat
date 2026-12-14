@@ -4,6 +4,28 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.15.1 — 14.12.2026
+
+### Added
+
+- **`wcat store info` shows when the shared store was last compacted, as `compact`.** cli-core 3.22.2 adds
+  `store compact` to tg and max and lets their `serve` compact the store weekly at night; wcat only reports it. No
+  store migration.
+
+### Fixed
+
+- **A wcat schedule survives a Node or package-manager upgrade.** Its systemd unit named the versioned Node and package
+  folders, which the next upgrade removes, so the unit failed before wcat ran. It now starts the installer's program
+  link on PATH where one leads to the Node running now (cli-core 3.22.2).
+- **The `wcat jobs start` timer survives a Node or package-manager upgrade** (cli-core 3.22.2). Its unit named the
+  versioned Node and package folders (`mise/installs/node/24.24.0/…`), which the next upgrade removes. It now starts
+  the installer's own `wcat-wirecat` link on PATH where that link finds the Node running now, else Node and the script
+  through mise's major-version link (`installs/node/24`). A unit already naming a versioned folder is rewritten at the
+  next command. Under mise, global npm packages live inside each Node version, so after a Node upgrade reinstall the
+  WireCat CLIs; the timer then follows without a further command.
+- **The timer keeps `WIRECAT_CREDENTIAL_STORAGE`.** Set at `wcat jobs start`, it is saved with the timer and written
+  into the unit, so a keyring-only computer's timer does not fall back to the file.
+
 ## 3.15.0 — 13.12.2026
 
 ### Changed — may break callers
