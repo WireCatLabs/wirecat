@@ -67,6 +67,15 @@ describe("wcat auto", () => {
     expect(loadConfig(env).auto).toMatchObject({ enabled: true, every: "2m" })
   })
 
+  it("carries WIRECAT_CREDENTIAL_STORAGE into the unit: a keyring-only computer's timer must not fall back to the file", async () => {
+    env.WIRECAT_CREDENTIAL_STORAGE = "keyring"
+
+    await run("jobs", "start")
+
+    expect(readFileSync(join(units(), "wcat-import.service"), "utf8")).toContain('"WIRECAT_CREDENTIAL_STORAGE=keyring"')
+    expect(loadConfig(env).auto?.places).toMatchObject({ WIRECAT_CREDENTIAL_STORAGE: "keyring" })
+  })
+
   it("leaves a timer that already matches the config alone", async () => {
     await run("jobs", "start")
     writeFileSync(join(dir, "systemctl.log"), "")
@@ -283,6 +292,28 @@ describe("wcat auto", () => {
 
     expect(readFileSync(service, "utf8")).toBe(byHand)
     expect(calls()).toBe("")
+  })
+
+  it("names Node by mise's major link, which `mise upgrade` moves, and moves a unit off the versioned folder", async () => {
+    const nodes = join(dir, ".local", "share", "mise", "installs", "node")
+    mkdirSync(join(nodes, "24.24.0", "bin"), { recursive: true })
+    symlinkSync(process.execPath, join(nodes, "24.24.0", "bin", "node"))
+    symlinkSync("24.24.0", join(nodes, "24"))
+    const execPath = process.execPath
+    process.execPath = join(nodes, "24.24.0", "bin", "node")
+    try {
+      await run("jobs", "start")
+      const service = join(units(), "wcat-import.service")
+      const major = `ExecStart="${join(nodes, "24", "bin", "node")}" `
+      expect(readFileSync(service, "utf8")).toContain(major)
+
+      writeFileSync(service, readFileSync(service, "utf8").replace(major, `ExecStart="${process.execPath}" `))
+      await followInstall(env, GLOBAL_WCAT)
+
+      expect(readFileSync(service, "utf8")).toContain(major)
+    } finally {
+      process.execPath = execPath
+    }
   })
 
   it("shows whether the timer is on and when it runs next", async () => {
