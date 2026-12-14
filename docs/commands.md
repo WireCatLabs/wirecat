@@ -7048,7 +7048,7 @@ wcat store info [options]
 |---|---|
 | `--json` | print JSON; --json=id,title keeps only those fields. |
 
-**Returns:** store info — path, exists, schema, opens, error, bytes, journal_mode, pages, and 12 more; every field: wcat commands info store info
+**Returns:** store info — path, exists, schema, opens, error, bytes, journal_mode, pages, and 13 more; every field: wcat commands info store info
 
 **Example:** `wcat store info`, `wcat store info --json`
 
