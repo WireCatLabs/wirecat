@@ -4,6 +4,15 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.15.2 — 14.12.2026
+
+### Fixed
+
+- **Every search by meaning asks the int8 vector index first, then rescores by the full vectors.** Memories, calendar
+  events, records, document pictures, meeting transcripts, and notes and messages under a filter that keeps more than
+  4,096 vectors now use the index that messages, mail and notes already used, instead of reading every full vector.
+  Until a model's index is full, each search scans as before. No store migration (cli-core 3.22.3).
+
 ## 3.15.1 — 14.12.2026
 
 ### Added
