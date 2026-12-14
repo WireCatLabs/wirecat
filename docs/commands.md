@@ -5588,7 +5588,7 @@ wcat models list [query] [options]
 
 ### `wcat models download`
 
-download and verify one speech or embedding model
+download and verify one speech, embedding or reranker model
 
 This command changes the local store or your files.
 
@@ -6763,6 +6763,7 @@ wcat search all <query> [options]
 | `--harder` | a hosted model reorders the first 30 hits; sends the question and those hits to the provider you chose with wcat models search-consents set <provider> --yes, only after that. |
 | `--project <project>` | rank the key documents of this project (id, project:<id>, key, exact name or alias) first; nothing is left out. |
 | `--no-later` | leave out the newer records under the first hits. |
+| `--no-rerank` | keep the messages in the order words and meaning found them: no reranker model reads the first 50. |
 | `--page <n>` | which page, starting at 1. Default: `1`. |
 | `--timeout <duration>` | give up on the search after this — 90s, 2m; 0 for no limit (default: WCAT_SEARCH_TIMEOUT, else 60s). |
 

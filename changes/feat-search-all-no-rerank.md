@@ -9,4 +9,4 @@
   `wcat models download embeddinggemma-gpu` (or any search model) now also fetches it (`mmarco`, 136 MB);
   `wcat models download mmarco` fetches it alone. While it is missing, the order stays as before and stderr says
   `messages not reranked: … — wcat models download mmarco`. `--no-rerank` keeps the old order for one search. The MCP
-  server keeps the model loaded between searches.
+  server keeps the model loaded between searches (cli-core 3.22.4, cli-base 3.8.2).

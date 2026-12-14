@@ -21,6 +21,7 @@
     "Maildir",
     "Quora",
     "RDAP",
+    "reranker",
     "mbox",
     "notmuch",
     "ollama",
