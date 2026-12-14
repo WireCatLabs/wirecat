@@ -3055,7 +3055,7 @@
         "models",
         "download"
       ],
-      "summary": "download and verify one speech or embedding model",
+      "summary": "download and verify one speech, embedding or reranker model",
       "effects": {
         "remote": "read",
         "local": "write"

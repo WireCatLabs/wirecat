@@ -304,6 +304,7 @@ export const searchEverywhere = async (
     shows,
     harder,
     quick,
+    rerank,
     later,
     named,
     deadline,
@@ -331,6 +332,8 @@ export const searchEverywhere = async (
     harder?: boolean
     /** Words and word starts only, for typing as you go: no meaning, no typo fixes. */
     quick?: boolean
+    /** False keeps the messages in the order words and meaning gave them: the reranker does not read them. */
+    rerank?: false
     /** False leaves out the newer records cli-core puts under the first hits. */
     later?: false
   },
@@ -366,6 +369,7 @@ export const searchEverywhere = async (
         ...(named === undefined ? {} : { named }),
         ...(exact ? { exact: true } : {}),
         ...(quick ? { quick: true } : {}),
+        ...(rerank === false ? { rerank: false } : {}),
         ...(timezone === undefined ? {} : { timezone }),
         ...(harder && harderSkipped === undefined ? { harder: { app: APP } } : {}),
         ...(later === false ? { later: false } : {}),

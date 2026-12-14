@@ -221,6 +221,13 @@ export const search: readonly SharedContractOverride[] = [
         mandatory: false,
       },
       {
+        flags: "--no-rerank",
+        description:
+          "keep the messages in the order words and meaning found them: no reranker model reads the first 50",
+        takes_value: false,
+        mandatory: false,
+      },
+      {
         flags: "--page <n>",
         description: "which page, starting at 1",
         takes_value: true,

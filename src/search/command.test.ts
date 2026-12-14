@@ -898,3 +898,49 @@ it("search all's conversation and period steps print commands that run", async (
     expect(await output(...words)).toContain(step.startsWith("messages") ? "an answer between them" : "Threadsignal")
   }
 })
+
+it("search all says its messages were not reranked while the model is missing, and --no-rerank does not ask", async () => {
+  const root = mkdtempSync(join(tmpdir(), "wcat-rerank-"))
+  const env = {
+    ...process.env,
+    MESSAGING_STORE: join(root, "m.db"),
+    WCAT_CONFIG_DIR: join(root, "config"),
+    WIRECAT_STATE_DIR: join(root, "state"),
+  }
+  const store = await openStore({ env })
+  const message = (id: string, text: string) => ({
+    id,
+    chatId: "7",
+    senderId: "9",
+    senderName: null,
+    timestamp: `2026-10-0${id}T00:00:00Z`,
+    editedAt: null,
+    text,
+    outgoing: false,
+    attachments: [],
+    replyTo: null,
+    forwardedFrom: null,
+    reactions: null,
+  })
+  await store.messages.saveMessages(
+    { provider: "telegram", account: "1" },
+    "7",
+    [message("1", "Rerankmark harbour deposit"), message("2", "Rerankmark harbour keys")],
+    { via: "test" },
+  )
+  await store.close()
+  const search = async (...args: string[]) => {
+    const streams = captureStreams()
+    await createProgram({ streams, env }).parseAsync(["search", "all", "Rerankmark harbour", ...args], { from: "user" })
+    return streams
+  }
+
+  const found = await search()
+  const off = await search("--no-rerank")
+
+  expect(found.stderr.join("")).toContain(
+    "messages not reranked: mmarco is not downloaded — wcat models download mmarco",
+  )
+  expect(off.stderr.join("")).not.toContain("not reranked")
+  expect(off.stdout.join("")).toBe(found.stdout.join(""))
+})

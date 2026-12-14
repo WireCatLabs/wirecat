@@ -253,7 +253,8 @@ wcat models download embeddinggemma-gpu
 ```
 
 The model runs on your computer: on the GPU through llama.cpp (Vulkan or Metal), and on the CPU where
-there is none. The download is 334 MB, plus llama.cpp, 46-89 MB by system. After the download, run `wcat sync` so your notes are prepared
+there is none. The download is 334 MB, plus llama.cpp, 46-89 MB by system. It also fetches `mmarco` (136 MB), which reads
+the question with each of `search all`'s first 50 messages and puts the best answers first. After the download, run `wcat sync` so your notes are prepared
 for it. Each result says whether it was found by words, by meaning or both. Without the model,
 wcat says "Searched by words only" and searches stored notes by words.
 
