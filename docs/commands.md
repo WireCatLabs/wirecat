@@ -6167,6 +6167,24 @@ wcat models picture-reading set <mode> [options]
 
 **Example:** `wcat models picture-reading set request --agent claude`, `wcat models picture-reading set request --agent codex --model gpt-5`, `wcat models picture-reading set never`
 
+## `wcat setup`
+
+download the search models and connect your agent
+
+This command changes the local store or your files.
+
+```sh
+wcat setup [options]
+```
+
+| Option | What it does |
+|---|---|
+| `--model <model>` | the search model to download with the reranker; asks at a terminal, otherwise embeddinggemma-gpu; none downloads nothing. |
+| `--agent <agent>` | install the skill for this agent; asks at a terminal, otherwise none. One of: `none`, `codex`, `cursor`, `claude`, `gemini`, `all`. |
+| `--json` | print JSON. |
+
+**Example:** `wcat setup`, `wcat setup --agent claude`, `wcat setup --model none --agent codex`
+
 ## `wcat domain-lists`
 
 lists of bank, shop, news and spam domains that give organizations their sector, matched on this computer

@@ -37,7 +37,7 @@ Each source needs one more thing, and only when you use it:
 |---|---|
 | Notes and documents | Nothing: [files wcat can read](https://wirecat.dev/en/docs/files) |
 | Telegram or MAX messages | [tg](https://github.com/WireCatLabs/tg-cli) or [max](https://github.com/WireCatLabs/max-cli). They save your chats in the local store; wcat does not log in to a messenger |
-| Search by meaning | A search model on your computer, 334 MB plus 46-89 MB of llama.cpp, and the 136 MB model that reorders `search all`'s first messages. Download them once: `wcat models download embeddinggemma-gpu`. Without them, wcat searches by words |
+| Search by meaning | A search model on your computer, 334 MB plus 46-89 MB of llama.cpp, and the 136 MB model that reorders `search all`'s first messages. Download them once: `wcat setup`, or `wcat models download embeddinggemma-gpu`. Without them, wcat searches by words |
 | Mail | The [mail](https://github.com/WireCatLabs/mail-cli) CLI. It copies your mailbox into the local store, and wcat searches it ([mail](mail.md#bring-mail-in-with-mail)). |
 | Syncing on a timer (`wcat jobs`) | Linux with systemd. On macOS and Windows, run `wcat sync` yourself or from your own scheduler ([keep your notes current](archive.md)) |
 
@@ -97,7 +97,17 @@ folder (on Linux and macOS the command is in its `bin` folder); add it to the PA
 
 ## First run
 
-wcat has no login and no setup step. Add a folder of notes, read it, and search it:
+wcat has no login. `wcat setup` downloads the search models (about 470 MB) and installs your agent's skill. At a
+terminal it asks before each step. Without a terminal, as when an agent runs it, it downloads the models and prints
+the progress, and installs a skill only when `--agent` names the agent:
+
+```sh
+wcat setup                                     # asks before each step
+wcat setup --agent claude                      # for an agent: the models and Claude Code's skill, no questions
+wcat setup --model none --agent codex          # the skill only
+```
+
+Then add a folder of notes, read it, and search it:
 
 ```sh
 files folders add ~/Documents/Notes   # your notes folder; Obsidian format when it is a vault

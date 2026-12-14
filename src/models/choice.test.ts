@@ -103,7 +103,7 @@ describe("the search model wcat uses", () => {
 
     expect(await embedMailChunks(store, { env })).toMatchObject({
       chunks: 0,
-      notEmbedded: "the embeddinggemma model is not downloaded — wcat models download embeddinggemma",
+      notEmbedded: "the embeddinggemma model is not downloaded — wcat setup or wcat models download embeddinggemma",
     })
   })
 

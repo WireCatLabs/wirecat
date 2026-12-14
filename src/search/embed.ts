@@ -59,7 +59,7 @@ const bounds = ({ deadline, signal }: EmbedOptions) => ({
 const missingModel = (error: unknown, env: NodeJS.ProcessEnv | undefined): string => {
   const named = isCliError(error) ? error.details.model : undefined
   const id = typeof named === "string" ? named : chosenTextModel(env).id
-  return `the ${id} model is not downloaded — wcat models download ${id}`
+  return `the ${id} model is not downloaded — wcat setup or wcat models download ${id}`
 }
 
 /** Whether the chosen text model is downloaded; an unreadable model choice counts as missing, and doctor names it. */

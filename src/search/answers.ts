@@ -147,7 +147,7 @@ type MessagesMeaning = NonNullable<NonNullable<SearchAllFound["messages"]>["mean
 export const messagesMeaningNote = ({ reason, step, model }: MessagesMeaning) =>
   `Messages by words only: ${reason}${
     step === "models.download"
-      ? ` — \`wcat models download ${model}\`, then \`wcat sync\` gives messages their vectors`
+      ? ` — \`wcat setup\` or \`wcat models download ${model}\`, then \`wcat sync\` gives messages their vectors`
       : step === "conversations.rebuild" || step === "wcat.sync"
         ? " — `wcat sync` gives messages their vectors"
         : ""

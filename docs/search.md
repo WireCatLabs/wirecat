@@ -246,7 +246,8 @@ meeting-to-project links. Gathering itself creates neither kind of proposal.
 ## Search by meaning
 
 With the search model on your computer, wcat also searches by meaning, so `holiday` can find a note
-about a vacation. Download the model once. tg, max and the other WireCat tools share it:
+about a vacation. Download the model once, with `wcat setup` or on its own. tg, max and the other WireCat tools share
+it:
 
 ```sh
 wcat models download embeddinggemma-gpu

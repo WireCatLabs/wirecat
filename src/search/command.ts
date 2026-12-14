@@ -266,7 +266,7 @@ command for the next page of the same ranked list (--page 2).`,
           const reranked = answer.messagesRerank
           if (reranked && "skipped" in reranked)
             streams.diagnostic(
-              `messages not reranked: ${reranked.skipped.reason}${reranked.skipped.step === "models.download" ? ` — wcat models download ${reranked.skipped.model}` : ""}\n`,
+              `messages not reranked: ${reranked.skipped.reason}${reranked.skipped.step === "models.download" ? ` — wcat setup or wcat models download ${reranked.skipped.model}` : ""}\n`,
             )
           const harder = harderNote(answer)
           if (harder) streams.diagnostic(`${harder}\n`)

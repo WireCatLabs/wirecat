@@ -7,12 +7,6 @@ import { type Author, type Decider, environmentOf } from "@wirecat/cli-core"
 import { type Command, Option } from "commander"
 import { terminalOf } from "./terminal.js"
 
-/**
- * The bot a run is recorded as when nothing names who runs it: no agent variable, and no person at a terminal. A
- * missing variable proves nothing; such a run proposes, and never decides.
- */
-export const UNATTENDED = "unattended"
-
 /** Read from the terminal itself, not stdin, which may hold the command's input. */
 const fromTerminal = async (question: string): Promise<string | null> => {
   if (!process.stdin.isTTY || !process.stderr.isTTY) return null
@@ -36,6 +30,16 @@ const fromTerminal = async (question: string): Promise<string | null> => {
   }
 }
 
+/** The person's answer, or `null` when nobody at a terminal can give one. */
+export const askPerson = (command: Command, question: string): Promise<string | null> | string | null =>
+  (terminalOf(command).answer ?? environmentOf(command).answer ?? fromTerminal)(question)
+
+/**
+ * The bot a run is recorded as when nothing names who runs it: no agent variable, and no person at a terminal. A
+ * missing variable proves nothing; such a run proposes, and never decides.
+ */
+export const UNATTENDED = "unattended"
+
 /**
  * The agent named by the variables cli-base's skill hint reads. `AI_AGENT` carries a version
  * (`claude-code_2-1-296_agent`); one bot per release would split the agent's history, so only the name before it is
@@ -57,10 +61,7 @@ export const authorOf = (env: NodeJS.ProcessEnv): Author => {
 const ownerSays = async (command: Command, question: string): Promise<void> => {
   const machine = command.opts<{ json?: unknown }>().json !== undefined
   // A harness that gives an agent a terminal would wait for ever on a question under --json.
-  const answer =
-    terminalOf(command).present && !machine
-      ? await (terminalOf(command).answer ?? environmentOf(command).answer ?? fromTerminal)(`${question} [y/N] `)
-      : null
+  const answer = terminalOf(command).present && !machine ? await askPerson(command, `${question} [y/N] `) : null
   if (answer === null)
     throw new CliError(
       "confirmation_required",

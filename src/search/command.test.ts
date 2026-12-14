@@ -939,7 +939,7 @@ it("search all says its messages were not reranked while the model is missing, a
   const off = await search("--no-rerank")
 
   expect(found.stderr.join("")).toContain(
-    "messages not reranked: mmarco is not downloaded — wcat models download mmarco",
+    "messages not reranked: mmarco is not downloaded — wcat setup or wcat models download mmarco",
   )
   expect(off.stderr.join("")).not.toContain("not reranked")
   expect(off.stdout.join("")).toBe(found.stdout.join(""))

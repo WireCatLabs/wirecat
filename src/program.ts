@@ -74,6 +74,7 @@ import { autoCommand } from "./run/auto.js"
 import { syncCommand } from "./run/import.js"
 import { scheduleCommand } from "./schedule/command.js"
 import { searchCommand } from "./search/command.js"
+import { setupCommand } from "./setup/command.js"
 import { addSharedUpkeep } from "./shared-mounts.js"
 import { showCommand } from "./show/command.js"
 import { MAIL_TRIAGE_PARTS, MORNING_DIGEST_PARTS } from "./skill-parts.js"
@@ -723,7 +724,7 @@ const FIRST_SCREEN = {
     { command: "mcp", does: "search, people, memories and facts for any MCP agent" },
   ],
   profile: false,
-  start: "wcat sync",
+  start: "wcat setup",
 }
 
 export const createProgram = ({
@@ -797,6 +798,7 @@ export const createProgram = ({
   agentsCommand(program, streams, env)
   mcpCommand(program, streams, env, createProgram)
   modelsCommand(program, streams, env, keyring, stdin)
+  setupCommand(program, streams, env)
   domainListsCommands(program, streams, env)
   templatesCommand(program, streams, env)
   recordingsCommand(program, streams, env)
