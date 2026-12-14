@@ -4,6 +4,15 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.15.4 — 14.12.2026
+
+### Fixed
+
+- **A cold `wcat search all` reads far less to rank your own messages.** The lane of your own messages finds them
+  through the chat and `outgoing` index instead of every message row, and ranks them through the int8 index among
+  their own chunks, reading only the best candidates' full vectors instead of every own message's. No store migration
+  (cli-core 3.22.5).
+
 ## 3.15.3 — 14.12.2026
 
 ### Added
