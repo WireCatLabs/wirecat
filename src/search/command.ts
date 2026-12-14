@@ -152,6 +152,10 @@ const searchCommandDefinition = (program: Command, streams: Streams, env: NodeJS
     )
     .option("--project <project>", PROJECT_ORDER_HELP)
     .option("--no-later", "leave out the newer records under the first hits")
+    .option(
+      "--no-rerank",
+      "keep the messages in the order words and meaning found them: no reranker model reads the first 50",
+    )
     .option("--page <n>", "which page, starting at 1", positive, 1)
     .addHelpText(
       "after",
@@ -184,6 +188,7 @@ command for the next page of the same ranked list (--page 2).`,
           harder?: boolean
           quick?: boolean
           later: boolean
+          rerank: boolean
           page: number
         },
         command: Command,
@@ -231,6 +236,7 @@ command for the next page of the same ranked list (--page 2).`,
               ...(options.harder ? { harder: true } : {}),
               ...(options.quick ? { quick: true } : {}),
               ...(options.later ? {} : { later: false }),
+              ...(options.rerank ? {} : { rerank: false }),
               ...(options.timezone === undefined ? {} : { timezone: options.timezone }),
             })
             return {
@@ -257,6 +263,11 @@ command for the next page of the same ranked list (--page 2).`,
             streams.diagnostic(`Memories by words only: ${answer.memories.meaningSkipped}\n`)
           if (answer.messages?.meaningSkipped)
             streams.diagnostic(`${messagesMeaningNote(answer.messages.meaningSkipped)}\n`)
+          const reranked = answer.messagesRerank
+          if (reranked && "skipped" in reranked)
+            streams.diagnostic(
+              `messages not reranked: ${reranked.skipped.reason}${reranked.skipped.step === "models.download" ? ` — wcat models download ${reranked.skipped.model}` : ""}\n`,
+            )
           const harder = harderNote(answer)
           if (harder) streams.diagnostic(`${harder}\n`)
         }
@@ -277,6 +288,7 @@ command for the next page of the same ranked list (--page 2).`,
                 quick: options.quick,
                 harder: options.harder,
                 no_later: !options.later,
+                no_rerank: !options.rerank,
               },
             }),
           ),
