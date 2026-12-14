@@ -13,10 +13,13 @@ import {
   type LastRun,
   LOCAL_READ,
   LOCAL_WRITE,
+  programEntry,
   recordRun,
   stablePackagePath,
   stablePaths,
   stableSearchPath,
+  startsScript,
+  unitCredentialStorage,
 } from "@wirecat/cli-core"
 import { type Command, InvalidArgumentError } from "commander"
 import { answers, itemAnswer, shownTime } from "../answer.js"
@@ -94,22 +97,27 @@ const quote = (arg: string): string => `"${arg.replace(/(["\\])/g, "\\$1")}"`
 
 const wcatBin = (): string => resolve(dirname(fileURLToPath(import.meta.url)), "../bin/wcat-wirecat.js")
 
-/** The variables that move wcat's folders and the store; the timer runs with the ones set at `wcat jobs start`. */
+/**
+ * The variables that move wcat's folders and the store, and where sign-ins are kept; the timer runs with the ones set
+ * at `wcat jobs start`. A keyring-only computer's timer would otherwise fall back to the file.
+ */
 export const PLACE_VARIABLES = [
   "WCAT_CONFIG_DIR",
   "WCAT_STATE_DIR",
   "WCAT_CACHE_DIR",
   "MESSAGING_STORE",
   "WIRECAT_STATE_DIR",
+  "WIRECAT_CREDENTIAL_STORAGE",
 ] as const
 
-export const placesOf = (env: NodeJS.ProcessEnv): Record<string, string> =>
-  Object.fromEntries(PLACE_VARIABLES.flatMap((name) => (env[name] ? [[name, env[name]]] : [])))
+export const placesOf = (env: NodeJS.ProcessEnv): Record<string, string> => ({
+  ...Object.fromEntries(PLACE_VARIABLES.flatMap((name) => (env[name] ? [[name, env[name]]] : []))),
+  ...unitCredentialStorage(env),
+})
 
-const execStart = (env: NodeJS.ProcessEnv): string => {
-  const stable = stablePaths(env.HOME)
-  return `ExecStart=${[stable(process.execPath), stable(stablePackagePath(wcatBin())), "sync"].map(quote).join(" ")}`
-}
+// The installer's link survives a Node or package upgrade; Node and the script are the fallback.
+const execStart = (env: NodeJS.ProcessEnv): string =>
+  `ExecStart=${[...programEntry(wcatBin(), env), "sync"].map(quote).join(" ")}`
 
 const programOf = (line: string): string[] =>
   [...line.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(([, word]) => word?.replace(/\\(["\\])/g, "$1") ?? "")
@@ -125,15 +133,21 @@ const sameFile = (one: string, other: string): boolean => {
 
 /**
  * The unit's ExecStart line when it already runs the same files as `wanted`: a stable link and the versioned folder
- * it leads to are one program, and rewriting one into the other on every command undid the owner's own unit. A line
- * that names a versioned package folder is not kept: the next upgrade deletes that folder.
+ * it leads to are one program, and rewriting one into the other on every command undid the owner's own unit. So are an
+ * installer's link and the Node and script it starts: callers with and without that link on PATH would otherwise
+ * rewrite the unit back and forth. A line that names a versioned folder is not kept: the next upgrade deletes it.
  */
-export const keptExecStart = (unit: string, wanted: string): string | undefined => {
+export const keptExecStart = (unit: string, wanted: string, home?: string): string | undefined => {
   const line = /^ExecStart=.*$/m.exec(unit)?.[0]
   if (line === undefined) return undefined
   const [current, next] = [programOf(line), programOf(wanted)]
-  return current.length === next.length &&
-    current.every((word, at) => stablePackagePath(word) === word && sameFile(word, next[at] ?? ""))
+  const stable = stablePaths(home)
+  if (current.some((word) => stablePackagePath(word) !== word || stable(word) !== word)) return undefined
+  if (current.length === next.length && current.every((word, at) => sameFile(word, next[at] ?? ""))) return line
+  const [script, wantedProgram, currentProgram] = [wcatBin(), next.slice(0, -1), current.slice(0, -1)]
+  return current.at(-1) === next.at(-1) &&
+    startsScript(currentProgram, script) &&
+    startsScript(wantedProgram, script)
     ? line
     : undefined
 }
@@ -141,12 +155,12 @@ export const keptExecStart = (unit: string, wanted: string): string | undefined 
 const unitStarts = (servicePath: string, script: string): boolean => {
   if (script === "" || !existsSync(servicePath)) return false
   const line = /^ExecStart=.*$/m.exec(readFileSync(servicePath, "utf8"))?.[0]
-  return line !== undefined && sameFile(programOf(line)[1] ?? "", script)
+  return line !== undefined && startsScript(programOf(line), script)
 }
 
-const withKeptExecStart = (current: string, wanted: string): string => {
+const withKeptExecStart = (current: string, wanted: string, home?: string): string => {
   const line = /^ExecStart=.*$/m.exec(wanted)?.[0] ?? ""
-  const kept = keptExecStart(current, line)
+  const kept = keptExecStart(current, line, home)
   return kept === undefined ? wanted : wanted.replace(line, () => kept)
 }
 
@@ -251,7 +265,7 @@ export const applyAuto = async (
   }
   const service = serviceUnit({ ...env, PATH: path }, state.places)
   const wanted = {
-    [servicePath]: existsSync(servicePath) ? withKeptExecStart(readFileSync(servicePath, "utf8"), service) : service,
+    [servicePath]: existsSync(servicePath) ? withKeptExecStart(readFileSync(servicePath, "utf8"), service, env.HOME) : service,
     [timerPath]: timerUnit(state.every),
   }
   const stale = Object.entries(wanted).filter(
@@ -296,7 +310,7 @@ export const followInstall = async (
   if (!existsSync(servicePath)) return
   const current = readFileSync(servicePath, "utf8")
   const wanted = execStart(env)
-  if (keptExecStart(current, wanted) !== undefined) return
+  if (keptExecStart(current, wanted, env.HOME) !== undefined) return
   const moved = current.replace(/^ExecStart=.*$/m, () => wanted)
   if (moved === current) return
   writeFileSync(servicePath, moved)

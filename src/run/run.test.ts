@@ -67,6 +67,15 @@ describe("wcat auto", () => {
     expect(loadConfig(env).auto).toMatchObject({ enabled: true, every: "2m" })
   })
 
+  it("carries WIRECAT_CREDENTIAL_STORAGE into the unit: a keyring-only computer's timer must not fall back to the file", async () => {
+    env.WIRECAT_CREDENTIAL_STORAGE = "keyring"
+
+    await run("jobs", "start")
+
+    expect(readFileSync(join(units(), "wcat-import.service"), "utf8")).toContain('"WIRECAT_CREDENTIAL_STORAGE=keyring"')
+    expect(loadConfig(env).auto?.places).toMatchObject({ WIRECAT_CREDENTIAL_STORAGE: "keyring" })
+  })
+
   it("leaves a timer that already matches the config alone", async () => {
     await run("jobs", "start")
     writeFileSync(join(dir, "systemctl.log"), "")
