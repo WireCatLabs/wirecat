@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**1717 ✅ · 22 ⛔ · 0 ❌** — 373 commands, 1366 options.
+**1721 ✅ · 22 ⛔ · 0 ❌** — 374 commands, 1369 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -1341,6 +1341,10 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `models picture-reading set` | `--model` | ✅ |  |
 | `models picture-reading set` | `--from-app` | ✅ |  |
 | `models picture-reading set` | `--json` | ✅ |  |
+| `setup` |  | ✅ |  |
+| `setup` | `--model` | ✅ |  |
+| `setup` | `--agent` | ✅ |  |
+| `setup` | `--json` | ✅ |  |
 | `domain-lists list` |  | ✅ |  |
 | `domain-lists list` | `--json` | ✅ |  |
 | `domain-lists update` |  | ✅ |  |

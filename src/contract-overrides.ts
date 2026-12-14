@@ -2,6 +2,7 @@ import { commands } from "./contract-overrides/commands.js"
 import { mcp } from "./contract-overrides/mcp.js"
 import { meetings } from "./contract-overrides/meetings.js"
 import { search } from "./contract-overrides/search.js"
+import { setup } from "./contract-overrides/setup.js"
 import { skill } from "./contract-overrides/skill.js"
 
-export const SHELL_OVERRIDES = { search, skill, mcp, commands, meetings }
+export const SHELL_OVERRIDES = { search, skill, mcp, commands, meetings, setup }

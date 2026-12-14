@@ -61,7 +61,7 @@ That is all notes need. wcat runs `wcat-files sync` itself when the files CLI is
 
 - **Messages:** install [tg-cli](https://github.com/WireCatLabs/tg-cli) or
   [max-cli](https://github.com/WireCatLabs/max-cli). wcat reads the same local store.
-- **Search by meaning:** needs a local model of 334 MB plus 46-89 MB of llama.cpp, downloaded once with: `wcat models download embeddinggemma-gpu`. Without it, wcat searches
+- **Search by meaning:** needs a local model of 334 MB plus 46-89 MB of llama.cpp, downloaded once with `wcat setup` (it also installs your agent's skill) or `wcat models download embeddinggemma-gpu`. Without it, wcat searches
   by words.
 - **Mail:** install [mail](https://github.com/WireCatLabs/mail-cli), run `mail <profile> session start --address <address>`
   and `mail <profile> sync`. wcat then searches that mail (`wcat search mail 'invoice'`).

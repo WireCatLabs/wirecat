@@ -3437,6 +3437,17 @@
     },
     {
       "path": [
+        "setup"
+      ],
+      "summary": "download the search models and connect your agent",
+      "effects": {
+        "remote": "read",
+        "local": "write"
+      },
+      "permission": "setup"
+    },
+    {
+      "path": [
         "domain-lists",
         "list"
       ],
@@ -5224,7 +5235,9 @@
       ]
     },
     "search": null,
-    "setup": null,
+    "setup": [
+      "setup"
+    ],
     "signIn": null,
     "skill": {
       "status": [
