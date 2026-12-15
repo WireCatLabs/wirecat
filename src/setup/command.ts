@@ -1,6 +1,7 @@
 import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate, customizeSharedCommand } from "@wirecat/cli-base/commands"
 import { installSkill, type SkillTarget } from "@wirecat/cli-base/skill"
+import { findOnPath } from "@wirecat/cli-base/wcat"
 import {
   AGENTS,
   type Agent,
@@ -16,9 +17,11 @@ import { APP } from "../app.js"
 import { askPerson } from "../author.js"
 import { SHELL_OVERRIDES } from "../contract-overrides.js"
 import { removeMemoSkills } from "../migrate/skill.js"
+import { FILES_PROGRAM } from "../run/files.js"
 import { terminalOf } from "../terminal.js"
 
 const SKILL = new URL("../../skills/wcat/SKILL.md", import.meta.url)
+const FILES_INSTALL = "npm install -g @wirecat/files-cli"
 const RERANKER = { id: "mmarco", megabytes: 136 }
 const NONE = "none"
 
@@ -107,20 +110,25 @@ const setupDefinition = (program: Command, streams: Streams, env: NodeJS.Process
       if (agent !== NONE) removeMemoSkills(env)
       say(agent === NONE ? "      skipped — `wcat skill install` adds it later" : `      ✓ ${agent}`)
 
+      // Notes folders belong to the files CLI, a package of its own: name its install when it is not there.
+      const files =
+        findOnPath(FILES_PROGRAM, { env, platform: process.platform })[0] === undefined ? { files: FILES_INSTALL } : {}
       const answer = {
         models: chosen === undefined ? null : { model: chosen, reranker: RERANKER.id },
         agent: { name: agent, written },
         next: {
+          ...files,
           folder: "files folders add <notes folder>",
           notes: "wcat sync --only notes",
           search: 'wcat search all "<question>"',
         },
       }
+      const steps = [...Object.values(files), answer.next.folder, answer.next.notes].map((step) => `\`${step}\``)
       answers(program, streams, env).print(
         options.json,
         itemAnswer(answer),
         `✓ wcat is ready${chosen === undefined ? "" : ` — ${chosen} searches by meaning`}\n` +
-          `Next: \`${answer.next.folder}\`, \`${answer.next.notes}\`, then \`${answer.next.search}\``,
+          `Next: ${steps.join(", ")}, then \`${answer.next.search}\``,
       )
     })
 

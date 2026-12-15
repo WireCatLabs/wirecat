@@ -1,4 +1,4 @@
-import { mkdtempSync } from "node:fs"
+import { mkdtempSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { captureStreams } from "@wirecat/cli-base"
@@ -24,10 +24,11 @@ beforeEach(() => {
 
 const NOBODY: Terminal = { present: false }
 
-const setUp = () => {
+const setUp = (path?: string) => {
   const home = mkdtempSync(join(tmpdir(), "wcat-setup-"))
   const env: NodeJS.ProcessEnv = {
     ...process.env,
+    ...(path === undefined ? {} : { PATH: path }),
     HOME: home,
     MESSAGING_STORE: join(home, "s.db"),
     WCAT_CONFIG_DIR: join(home, "config"),
@@ -36,7 +37,8 @@ const setUp = () => {
     const streams = captureStreams()
     try {
       await createProgram({ streams, env, terminal }).exitOverride().parseAsync(args, { from: "user" })
-      return { answer: answerOf(streams.stdout.join("")), stderr: streams.stderr.join("") }
+      const stdout = streams.stdout.join("")
+      return { answer: args.includes("--json") ? answerOf(stdout) : undefined, stdout, stderr: streams.stderr.join("") }
     } catch (error) {
       return { error, stderr: streams.stderr.join("") }
     }
@@ -99,4 +101,21 @@ it("takes the steps from flags without asking, and refuses a model it does not k
   const refused = await run(NOBODY, "setup", "--model", "no-such-model", "--json")
   expect(refused.error).toMatchObject({ code: "validation_error" })
   expect(downloads.ids).toEqual(["e5-small"])
+})
+
+it("names the files CLI's install first when it is not installed, since notes folders belong to it", async () => {
+  const empty = mkdtempSync(join(tmpdir(), "wcat-setup-path-"))
+  const without = await setUp(empty).run(NOBODY, "setup", "--model", "none", "--json")
+  expect(without.answer).toMatchObject({ next: { files: "npm install -g @wirecat/files-cli" } })
+  const person: Terminal = { present: true, answer: () => null }
+  const prose = await setUp(empty).run(person, "setup", "--model", "none", "--agent", "none")
+  expect(prose.stdout).toContain(
+    "Next: `npm install -g @wirecat/files-cli`, `files folders add <notes folder>`, `wcat sync --only notes`, then",
+  )
+
+  const bin = mkdtempSync(join(tmpdir(), "wcat-setup-bin-"))
+  writeFileSync(join(bin, "wcat-files"), "#!/bin/sh\n", { mode: 0o755 })
+  const withFiles = await setUp(bin).run(NOBODY, "setup", "--model", "none", "--json")
+  expect(withFiles.answer).toMatchObject({ next: { folder: "files folders add <notes folder>" } })
+  expect((withFiles.answer as { next: object }).next).not.toHaveProperty("files")
 })
