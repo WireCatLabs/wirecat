@@ -107,9 +107,11 @@ wcat setup --agent claude                      # for an agent: the models and Cl
 wcat setup --model none --agent codex          # the skill only
 ```
 
-Then add a folder of notes, read it, and search it:
+Then add a folder of notes, read it, and search it. Notes folders belong to the files CLI, a package of its own;
+`wcat setup` names its install when it is missing:
 
 ```sh
+npm install -g @wirecat/files-cli     # once, when only wcat is installed
 files folders add ~/Documents/Notes   # your notes folder; Obsidian format when it is a vault
 wcat sync --only notes                    # reads the notes, their links and tags
 wcat search notes "budget"
