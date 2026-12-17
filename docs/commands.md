@@ -6785,7 +6785,7 @@ wcat search all <query> [options]
 | `--page <n>` | which page, starting at 1. Default: `1`. |
 | `--timeout <duration>` | give up on the search after this — 90s, 2m; 0 for no limit (default: WCAT_SEARCH_TIMEOUT, else 60s). |
 
-**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 26 more; every field: wcat commands info search all
+**Returns:** hit — kind, ref, provider, account, title, timestamp, excerpt, url, and 29 more; every field: wcat commands info search all
 
 **Example:** `wcat search all 'budget harbour'`, `wcat search all 'Rental agreement' --only business`, `wcat search all 'release date' --source zoom:work,notes --json`
 
@@ -6871,7 +6871,7 @@ wcat search notes <query> [options]
 | `--project <project>` | rank the key documents of this project (id, project:<id>, key, exact name or alias) first, labelled key; nothing is left out. |
 | `--timeout <duration>` | give up on the search after this — 90s, 2m; 0 for no limit (default: WCAT_SEARCH_TIMEOUT, else 60s). |
 
-**Returns:** note hit — ref, source, folder_id, path, title, updated_at, kind, provider, and 7 more; every field: wcat commands info search notes
+**Returns:** note hit — ref, source, folder_id, path, title, updated_at, kind, provider, and 9 more; every field: wcat commands info search notes
 
 **Example:** `wcat search notes budget notes:2`, `wcat search notes kickoff --project HRB --json`
 

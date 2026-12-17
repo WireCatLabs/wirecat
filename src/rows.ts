@@ -86,6 +86,8 @@ export const ROWS: Readonly<Record<string, RowShape>> = {
         row: { columns: [{ field: "ref" }, { field: "timestamp", as: "time" }], text: ["excerpt"] },
       },
       { field: "also", row: { columns: [{ field: "ref" }, { field: "timestamp", as: "time" }, { field: "title" }] } },
+      // A long note's or document's command that reads the rest of it: one record, one line.
+      { field: "read", row: { columns: [{ field: "command" }], text: ["why"] } },
     ],
   },
   "search notes": {
