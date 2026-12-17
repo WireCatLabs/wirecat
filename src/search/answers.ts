@@ -14,6 +14,7 @@ import {
   type SearchFound,
 } from "@wirecat/cli-core"
 import { listAnswer } from "../answer.js"
+import { SHOWN_CHARS } from "../show/command.js"
 import { briefHit } from "./hits.js"
 
 interface Account {
@@ -135,6 +136,35 @@ const threadStep = (items: SearchAllFound["items"]) => {
     ]
   }
   return []
+}
+
+type Hit = ReturnType<typeof allHitItems>[number]
+
+const grouped = (count: number) => count.toLocaleString("en-US")
+
+const READ_LINES = 5
+
+/**
+ * A note or document hit whose excerpt is a part of its text says how to read the rest, on its own line under it. A
+ * Drive pilot page showed 6 of a Sheet's 46 rows and never offered a read (2026-12-17). Under the hit, not as a
+ * `# next:` step: a page keeps two of those, and the period and thread steps often take both. The first
+ * `READ_LINES` such hits only: past them the agent has seen that `wcat show <ref>` reads one.
+ */
+export const withRead = (items: readonly Hit[]): Hit[] => {
+  let left = READ_LINES
+  return items.map((item) => {
+    if ((item.kind !== "document" && item.kind !== "note") || item.text_length === undefined || left === 0) return item
+    left--
+    const pages = Math.ceil(item.text_length / SHOWN_CHARS)
+    const dated = item.dated_inside === undefined ? "" : `; ${grouped(item.dated_inside)} lines dated in the period`
+    return {
+      ...item,
+      read: {
+        command: `wcat show ${item.ref}`,
+        why: `the excerpt is a part of ${grouped(item.text_length)} characters${pages > 1 ? `, ${pages} pages` : ""}${dated}`,
+      },
+    }
+  })
 }
 
 /** Meaning not searched because the model is missing is a gap; `--exact` leaving it out is not. */
@@ -279,7 +309,7 @@ export const allAnswer = (
     MAX_NEXT_STEPS,
   )
   return listAnswer("search all", {
-    items: allHitItems(found),
+    items: withRead(allHitItems(found)),
     limit,
     has_more: found.hasMore === true && found.nextOffset !== undefined,
     page,
