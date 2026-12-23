@@ -7,7 +7,7 @@ ran it · ⛔ not tested offline, with the reason and where it is checked instea
 Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 [TESTING.md](TESTING.md) for how, and for the states and failures that cut across commands.
 
-**1722 ✅ · 22 ⛔ · 0 ❌** — 374 commands, 1370 options.
+**1721 ✅ · 22 ⛔ · 0 ❌** — 374 commands, 1369 options.
 
 | Command | Option | | Note |
 |---|---|---|---|
@@ -219,7 +219,6 @@ Measured from the test run (`coverage/argv.jsonl`), not searched for — see
 | `tasks close` | `--json` | ✅ |  |
 | `tasks close` | `--as` | ✅ |  |
 | `tasks close` | `--reason` | ✅ |  |
-| `tasks close` | `--certainty` | ✅ |  |
 | `tasks close` | `--revision` | ✅ |  |
 | `tasks assign` |  | ✅ |  |
 | `tasks assign` | `--role` | ✅ |  |
