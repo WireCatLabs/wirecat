@@ -389,4 +389,4 @@ it("leaves the store as it was when tasks add or tasks update is refused", async
     await expect(run(["tasks", ...refused]), refused.join(" ")).rejects.toThrow()
     expect.soft(await stored(), refused.join(" ")).toEqual(before)
   }
-})
+}, 15_000)

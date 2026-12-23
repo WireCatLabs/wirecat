@@ -39,7 +39,10 @@ it("**links a meeting to a project as whoever ran it**, and the list names who",
   let meeting: string
   try {
     const sample = sampleMeeting()
-    sample.meeting.accountId = await store.accounts.saveAccount({ provider: "example", account: "synthetic" }, {})
+    sample.meeting.accountId = await store.accounts.saveAccount(
+      { provider: "example", account: "synthetic" },
+      { name: null },
+    )
     meeting = String((await store.meetings.saveMeeting(sample)).meeting.id)
     await store.knowledge.addProject({ name: "Harbour Observatory", key: "HOB" })
   } finally {
