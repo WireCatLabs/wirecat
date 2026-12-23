@@ -1,9 +1,10 @@
 import { readFile } from "node:fs/promises"
-import { text as streamText } from "node:stream/consumers"
+import { buffer } from "node:stream/consumers"
 import { CliError } from "@wirecat/cli-base"
 import {
   ADDED_ACCOUNT,
   ADDED_PROVIDER,
+  fileTextOf,
   isFolderProvider,
   type MessageStore,
   PROFILE_ROLE,
@@ -111,9 +112,10 @@ export const textOf = async (
       param: "--text-file",
     })
   if (options.textFile === undefined) return options.text
-  if (options.textFile === "-") return streamText(stdin)
+  if (options.textFile === "-") return fileTextOf(await buffer(stdin), "stdin")
+  let bytes: Uint8Array
   try {
-    return await readFile(options.textFile, "utf8")
+    bytes = await readFile(options.textFile)
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error
     throw new CliError("not_found", `no file ${options.textFile}: give a file that exists, or - for stdin`, {
@@ -121,6 +123,7 @@ export const textOf = async (
       param: "--text-file",
     })
   }
+  return fileTextOf(bytes, options.textFile)
 }
 
 /** Refuses an edit made from an older read: `--revision` must be the text's current one. */

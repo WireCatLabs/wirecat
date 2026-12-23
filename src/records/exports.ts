@@ -9,6 +9,7 @@ import {
   envelopeOfCallLog,
   envelopeOfStatements,
   envelopeOfWhatsapp,
+  fileTextOf,
   type ImportIssue,
   type IngestError,
   type IngestReceipt,
@@ -93,7 +94,7 @@ const reading = async <T>(path: string, work: () => Promise<T>) => {
 export const exportFileOf = async (path: string, name: string, anyText = false): Promise<ExportFile> => {
   if (!anyText && !ZIP.test(name) && !TEXT.test(name)) return { name }
   const bytes: Uint8Array = await reading(path, () => readFile(path))
-  return isZipBytes(bytes) ? { name: name.replace(ZIP, ""), bytes } : { name, text: new TextDecoder().decode(bytes) }
+  return isZipBytes(bytes) ? { name: name.replace(ZIP, ""), bytes } : { name, text: fileTextOf(bytes, name) }
 }
 
 /** A link to a folder is no file of the export. */
@@ -151,12 +152,10 @@ export const stdinFileOf = async (stdin: NodeJS.ReadableStream, kind: RecordsKin
       param: "path",
     })
   const bytes: Uint8Array = await buffer(stdin)
-  return isZipBytes(bytes)
-    ? { name: "stdin", bytes }
-    : { name: STDIN_NAMES[kind], text: new TextDecoder().decode(bytes) }
+  return isZipBytes(bytes) ? { name: "stdin", bytes } : { name: STDIN_NAMES[kind], text: fileTextOf(bytes, "stdin") }
 }
 
-export const textOf = (file: ExportFile) => file.text ?? new TextDecoder().decode(file.bytes ?? new Uint8Array())
+export const textOf = (file: ExportFile) => file.text ?? fileTextOf(file.bytes ?? new Uint8Array(), file.name)
 
 /** A kind read from one file's text: a folder or zip of several is refused by name, never guessed between. */
 export const oneTextOf = (files: ExportFile[], what: string): ExportFile & { text: string } => {

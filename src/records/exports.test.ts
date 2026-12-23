@@ -433,3 +433,42 @@ it("imports an OFX statement as its wallet and transactions, and takes each opti
     details: { param: "--currency" },
   })
 })
+
+const latin = (text: string) => Uint8Array.from(text, (one) => one.charCodeAt(0))
+const unnamed = { code: "validation_error", details: { reason: "file.encoding-unknown" } }
+
+it("**reads a statement in the encoding its OFX header names**, from a file and inside a zip", async () => {
+  const f = await businessStore("export-ofx-1252")
+  const ofx = latin(
+    OFX.replace("OFXHEADER:100", "OFXHEADER:100\nCHARSET:1252").replace(/<NAME>[^<\n]*/, "<NAME>José Muñoz"),
+  )
+  writeFileSync(join(f.dir, "statement.ofx"), ofx)
+  writeFileSync(join(f.dir, "statements.zip"), zipSync({ "one.ofx": ofx }))
+  for (const [file, account] of [
+    ["statement.ofx", "import:plain"],
+    ["statements.zip", "import:zipped"],
+  ] as const) {
+    await f.run(OWNER, "records", "import", join(f.dir, file), "--account", account)
+    const stored = JSON.stringify(await f.items(OWNER, "records", "list", "--account", account))
+    expect(stored).toContain("José Muñoz")
+    expect(stored).not.toContain("\uFFFD")
+  }
+})
+
+it("**refuses a file in an encoding it does not name**, a sheet, an export or lines, and saves nothing", async () => {
+  const f = await businessStore("export-unnamed-encoding")
+  const imported = (name: string, bytes: Uint8Array, ...args: string[]) => {
+    writeFileSync(join(f.dir, name), bytes)
+    return f.run(OWNER, "records", "import", join(f.dir, name), ...args)
+  }
+  const sheet = latin("external_id,name\np1,José Muñoz\n")
+  await expect(imported("people.csv", sheet, "--type", "person", "--account", "sheet:a")).rejects.toMatchObject(unnamed)
+  await expect(
+    imported("card.vcf", latin("BEGIN:VCARD\nFN:José\nEND:VCARD\n"), "--account", "phone:a"),
+  ).rejects.toMatchObject(unnamed)
+  const header = '{"schema_version":1,"source":{"provider":"sheet","account":"a","batch_id":"b"}}\n'
+  await expect(
+    imported("rows.jsonl", latin(`${header}{"name":"José"}\n`), "--account", "sheet:a"),
+  ).rejects.toMatchObject(unnamed)
+  expect(JSON.stringify(await f.items(OWNER, "people", "list"))).not.toContain("Jos")
+})

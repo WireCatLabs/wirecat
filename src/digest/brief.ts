@@ -6,6 +6,7 @@ import { CliError } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import {
   type Body,
+  fileTextOf,
   grantsAuthority,
   LOCAL_READ,
   LOCAL_WRITE,
@@ -213,7 +214,7 @@ export const briefCommand = (digest: Command, print: Print, env: NodeJS.ProcessE
           })
         body = previous
       } else if (given.file !== undefined) {
-        body = readFileSync(given.file === "-" ? 0 : given.file, "utf8")
+        body = fileTextOf(readFileSync(given.file === "-" ? 0 : given.file), given.file === "-" ? "stdin" : given.file)
       } else {
         draft = join(mkdtempSync(join(tmpdir(), "wcat-brief-")), "brief.md")
         writeFileSync(draft, current ?? "", { mode: 0o600 })

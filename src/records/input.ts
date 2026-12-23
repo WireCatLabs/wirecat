@@ -1,6 +1,6 @@
 import { open, readFile, stat } from "node:fs/promises"
 import { basename, resolve } from "node:path"
-import { text as streamText } from "node:stream/consumers"
+import { buffer } from "node:stream/consumers"
 import { CliError } from "@wirecat/cli-base"
 import {
   type DateOrder,
@@ -12,6 +12,7 @@ import {
   envelopeOfFolder,
   envelopeOfJsonRows,
   envelopeOfText,
+  fileTextOf,
   type ImportIssue,
   type IngestError,
   type IngestReceipt,
@@ -91,7 +92,7 @@ const linesOf = async (file: string, stdin: NodeJS.ReadableStream): Promise<Asyn
       await handle.close()
       throw Object.assign(new Error(`${file} is a folder`), { code: "EISDIR" })
     }
-    return jsonlLines(handle.createReadStream({ encoding: "utf8" }))
+    return jsonlLines(handle.createReadStream())
   } catch (error) {
     if (errnoOf(error) === "ENOENT")
       throw new CliError("not_found", `no records file ${file}: give a file that exists, or - for stdin`, {
@@ -512,9 +513,10 @@ const placed = <T extends Placed>(items: T[], placeOf: (pointer: string) => Tabl
   })
 
 const sheetText = async (file: string, stdin: NodeJS.ReadableStream) => {
-  if (file === "-") return streamText(stdin)
+  if (file === "-") return fileTextOf(await buffer(stdin), "stdin")
+  let bytes: Uint8Array
   try {
-    return await readFile(file, "utf8")
+    bytes = await readFile(file)
   } catch (error) {
     if (errnoOf(error) === "ENOENT")
       throw new CliError("not_found", `no records file ${file}: give a file that exists, or - for stdin`, {
@@ -526,6 +528,7 @@ const sheetText = async (file: string, stdin: NodeJS.ReadableStream) => {
       path: file,
     })
   }
+  return fileTextOf(bytes, file)
 }
 
 /**

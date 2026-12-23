@@ -20,6 +20,14 @@
       "linter": {
         "rules": {
           "style": {
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "TextDecoder": "read a person's file with cli-core's fileTextOf: it refuses what it cannot read, never replaces a letter"
+                }
+              }
+            },
             "noRestrictedImports": {
               "level": "error",
               "options": {
