@@ -1,4 +1,4 @@
-import type { Streams } from "@wirecat/cli-base"
+import { CliError, type Streams } from "@wirecat/cli-base"
 import { annotate } from "@wirecat/cli-base/commands"
 import type { QueryRegistry } from "@wirecat/cli-base/query"
 import {
@@ -45,6 +45,14 @@ import {
 const revisionOf = (value: string): number => {
   const number = Number(value)
   if (!Number.isSafeInteger(number) || number < 1) throw new InvalidArgumentError("the revision a read gave")
+  return number
+}
+const certaintyOption = (value: string): number => {
+  const number = Number(value)
+  if (value.trim() === "" || !(number >= 0 && number <= 1))
+    throw new CliError("validation_error", `--certainty takes a number from 0 to 1, not "${value}"`, {
+      param: "certainty",
+    })
   return number
 }
 const REVISION_HELP = "refuse the write unless the task is still at this revision (conflict, task.stale, exit 15)"
@@ -158,18 +166,32 @@ export const tasksCommand = (program: Command, streams: Streams, env: NodeJS.Pro
     })
   writeScope(
     annotate(group.command("close"), { effects: LOCAL_WRITE })
-      .description("close a task as done or dismissed")
+      .summary("close a task as done or dismissed")
+      .description(
+        "close a task as done or dismissed. An agent closes a task from a message with --certainty: below the " +
+          "owner's threshold, or with agent closes off, the task stays open and the close waits in wcat review",
+      )
       .argument("<id>", "the task's id"),
   )
-    .option("--as <state>", "done or dismissed", closedStateOf, "done")
+    .option(
+      "--as <state>",
+      "done (the default) or dismissed; yours without it confirms an agent's close",
+      closedStateOf,
+    )
     .option("--reason <text>", "why it is closed")
+    .option(
+      "--certainty <n>",
+      "an agent's, for a task from a message: how sure it is, 0 to 1, that the task needs nothing more",
+      certaintyOption,
+    )
     .option("--revision <n>", REVISION_HELP, revisionOf)
     .action(
       async (
         id: string,
         options: WriteOptions & {
-          as: ReturnType<typeof closedStateOf>
+          as?: ReturnType<typeof closedStateOf>
           reason?: string
+          certainty?: number
           revision?: number
           json?: boolean
         },

@@ -141,7 +141,7 @@ const addFromSource = async (store: MessageStore, env: NodeJS.ProcessEnv, source
   )
   const fields = fieldsOf(options)
   if (Object.keys(fields).length === 0 && !options.assignee?.length) return answer
-  await store.tasks.edit(answer.task.id, fields, "owner")
+  await store.tasks.edit(answer.task.id, fields, author)
   await assignAll(store, env, answer.task.id, options.assignee)
   return { ...answer, details: await store.tasks.details(answer.task.id) }
 }
@@ -164,19 +164,30 @@ export const closeTask = async (
   store: MessageStore,
   env: NodeJS.ProcessEnv,
   id: string,
-  options: AccountScope & { as: ReturnType<typeof closedStateOf>; reason?: string; revision?: number },
+  options: AccountScope & {
+    as?: ReturnType<typeof closedStateOf>
+    reason?: string
+    certainty?: number
+    revision?: number
+  },
 ): Promise<Closed> => {
+  const author = authorOf(env)
   if ((await store.tasks.get(id)) === undefined) {
+    if (options.certainty !== undefined)
+      throw new CliError("validation_error", "--certainty is for a task from a message; a project task takes none")
     const reason = options.reason === undefined ? {} : { reason: options.reason }
-    return store.tasks.edit(id, { status: options.as, ...reason }, authorOf(env), checkOf(options.revision))
+    return store.tasks.edit(id, { status: options.as ?? "done", ...reason }, author, checkOf(options.revision))
   }
   if (options.revision !== undefined)
     throw new CliError("validation_error", "--revision checks a project task; a task from a message has none")
   const key = await selectAccount(store, env, options)
+  // The owner's bare close confirms what an agent suggested, dismissed too.
+  const suggested = author === "owner" ? (await store.tasks.closeSuggestion(id))?.as : undefined
   return tasksService(storeOnlyDeps(store, key, { app: APP, env })).close(id, {
-    as: options.as,
-    by: "owner",
+    as: options.as ?? suggested ?? "done",
+    ...(author === "owner" ? { by: "owner" } : { by: "agent", agent: author.bot }),
     ...(options.reason === undefined ? {} : { reason: options.reason }),
+    ...(options.certainty === undefined ? {} : { certainty: options.certainty }),
   })
 }
 
@@ -241,6 +252,12 @@ export const updateTask = async (store: MessageStore, env: NodeJS.ProcessEnv, id
     )
   }
   const author = authorOf(env)
+  if (author !== "owner" && (options.status === "done" || options.status === "dismissed"))
+    throw new CliError(
+      "validation_error",
+      `an agent closes a task from a message with wcat tasks close ${id} --as ${options.status} --certainty <0..1>`,
+      { reason: "task.certainty-required" },
+    )
   // A found task becomes a bug or a chore only in a project, so a kind given with --project goes with the move.
   const kind = options.type === undefined ? {} : { type: options.type }
   const board = {

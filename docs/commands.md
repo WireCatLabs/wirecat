@@ -904,7 +904,7 @@ wcat tasks history <id> [options]
 
 ### `wcat tasks close`
 
-close a task as done or dismissed
+close a task as done or dismissed. An agent closes a task from a message with --certainty: below the owner's threshold, or with agent closes off, the task stays open and the close waits in wcat review
 
 This command changes the local store or your files.
 
@@ -920,11 +920,12 @@ wcat tasks close <id> [options]
 |---|---|
 | `--account <account>` | the account it acts as: provider:account, such as telegram:1 or email:personal. |
 | `--json` | print JSON; --json=id,title keeps only those fields. |
-| `--as <state>` | done or dismissed. Default: `done`. |
+| `--as <state>` | done (the default) or dismissed; yours without it confirms an agent's close. |
 | `--reason <text>` | why it is closed. |
+| `--certainty <n>` | an agent's, for a task from a message: how sure it is, 0 to 1, that the task needs nothing more. |
 | `--revision <n>` | refuse the write unless the task is still at this revision (conflict, task.stale, exit 15). |
 
-**Example:** `wcat tasks close 7 --account telegram:1 --as dismissed --reason 'answered by phone'`
+**Example:** `wcat tasks close 7 --account telegram:1 --as dismissed --reason 'answered by phone'`, `wcat tasks close 7 --account telegram:1 --certainty 0.9 --reason 'answered in the chat'`
 
 ### `wcat tasks assign`
 
