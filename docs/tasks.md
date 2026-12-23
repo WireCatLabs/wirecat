@@ -227,7 +227,21 @@ wcat tasks close HRB-1 --reason booked
 wcat tasks close 7 --account telegram:1 --as dismissed
 ```
 
-Close a task with `--as done` (the default) or `--as dismissed`. `wcat tasks list state:done` shows
+Close a task with `--as done` (the default) or `--as dismissed`.
+
+An agent closes a task from a message or note with `--certainty`, from 0 to 1: how sure it is that nothing more is
+needed. At 0.8 or more the task closes, recorded as the agent's. Below that it stays open and the close waits for you:
+
+```sh
+wcat tasks close 7 --account telegram:1 --certainty 0.6 --reason 'answered by phone'   # an agent's
+wcat review confirm close:Q-15                    # close it as the agent suggested
+wcat review reject close:Q-15 --reason 'still open'
+```
+
+`tg config set task_agent_close off` makes every agent's close wait for you, and `task_agent_close_min` changes the
+0.8; max and wa have the same settings, and they apply to wcat too.
+
+`wcat tasks list state:done` shows
 closed tasks; with `project:`, `kind:bug` narrows by kind. `source:"note:12"` keeps an account's tasks
 from one message, note or document — the step `wcat search all` suggests for a result tasks point at.
 Every change of status, priority or assignee is recorded with the task.
@@ -243,6 +257,8 @@ wcat tasks status HRB-2                           # why HRB-2 can or cannot star
 wcat tasks links HRB-2
 wcat tasks unlink HRB-2 HRB-1 --kind blocked-by
 ```
+
+An agent may link and unlink tasks itself; the task's history names the agent.
 
 `tasks link` takes the other task as `task:HRB-1` too. A target that is not a task — a message, a chat, a person,
 a URL — links a messenger account's task to what it concerns, and needs `--account`:

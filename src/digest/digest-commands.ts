@@ -385,8 +385,8 @@ export const digestCommands = (digest: Command, print: Print, env: NodeJS.Proces
       sources: given.source === ALL || given.source === undefined ? [] : given.source,
       createdAt: new Date().toISOString(),
     })
-    await writeSchedule(site, schedule)
     await saveBrief(digestName, given.text)
+    await writeSchedule(site, schedule)
     await say(given.json, digestName, `Added ${digestName}${given.paused ? ", paused" : ""}.`)
   })
 

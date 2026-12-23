@@ -198,7 +198,10 @@ export const EXAMPLES: Readonly<Record<string, readonly string[]>> = {
     "wcat stats tasks show --source telegram:1",
     "wcat stats tasks show --type question --source telegram:1 --json",
   ],
-  "tasks close": ["wcat tasks close 7 --account telegram:1 --as dismissed --reason 'answered by phone'"],
+  "tasks close": [
+    "wcat tasks close 7 --account telegram:1 --as dismissed --reason 'answered by phone'",
+    "wcat tasks close 7 --account telegram:1 --certainty 0.9 --reason 'answered in the chat'",
+  ],
   "tasks update": [
     "wcat tasks update HRB-1 --title 'Send the budget' --priority high --account telegram:1",
     "wcat tasks update 1a2b3c4d --due 2d --title 'Send the revised budget' --account telegram:1",

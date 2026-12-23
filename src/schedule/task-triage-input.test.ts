@@ -1,10 +1,11 @@
-import { mkdtempSync } from "node:fs"
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { captureStreams } from "@wirecat/cli-base"
 import { applyTaskRulesToStored, type Message, openStore } from "@wirecat/cli-core"
 import { expect, it } from "vitest"
 import { answerOf } from "../../test/answer.js"
+import { digestSchedule } from "../digest/tasks.js"
 import { createProgram } from "../program.js"
 import { taskTriageInput } from "./task-triage-input.js"
 
@@ -172,4 +173,58 @@ it("stages a chat task under the read-only lock and leaves out the same task sta
     duplicates: [{ finding: "t1", duplicate_of: `proposal:${staged.id}`, reason: "findings.duplicate" }],
   })
   await expect(run(agent, "projects", "actions", "confirm", "1", "--fingerprint", "x")).rejects.toThrow()
+})
+
+/** As the scheduler leaves it after a good run at `at`. */
+const ranAt = async (env: NodeJS.ProcessEnv, at: string) => {
+  const folder = join(digestSchedule(env).state, "schedules", "task-triage")
+  mkdirSync(folder, { recursive: true })
+  const schedule = { name: "task-triage", kind: "agent", argv: ["claude"], when: { every: "1h" }, createdAt: ago(100) }
+  writeFileSync(join(folder, "schedule.json"), JSON.stringify(schedule))
+  writeFileSync(join(folder, "last.json"), JSON.stringify({ at, exitCode: 0 }))
+}
+
+it("gives a message written before the last run and synced after it, and not one it already gave", async () => {
+  const { env, run } = await setUp()
+  await run(env, "relationships", "add", "chat:telegram/1/10", "project:1")
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  await ranAt(env, new Date().toISOString())
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  const store = await openStore({ env })
+  const late = [message("20", "10", 2, "Please sign the lease"), message("21", "10", 24 * 30, "An old request")]
+  await store.messages.saveMessages(tg, "10", late, { via: "test" })
+  await store.close()
+
+  expect(chatLines(await input(env), "chat:telegram/1/10").map((one) => one.ref)).toEqual(["msg:telegram/1/10/20"])
+})
+
+it("says how many messages of a chat it left out, how to read them, and which text it cut", async () => {
+  const { env, run } = await setUp()
+  await run(env, "relationships", "add", "chat:telegram/1/10", "project:1")
+  const store = await openStore({ env })
+  const many = Array.from({ length: 60 }, (_, n) => message(String(100 + n), "10", 2 - n / 100, `Request ${n}`))
+  many[59] = message("159", "10", 1, "x".repeat(1_001))
+  await store.messages.saveMessages(tg, "10", many, { via: "test" })
+  await store.close()
+
+  const text = await input(env)
+  const header = text.split("\n").find((line) => line.startsWith('## {"chat":"chat:telegram/1/10"')) ?? ""
+  // 60 and the one from the set-up.
+  expect(JSON.parse(header.slice(3))).toMatchObject({
+    left_out: 21,
+    read: "wcat messages list chat:telegram/1/10 --cursor 120",
+  })
+  const lines = chatLines(text, "chat:telegram/1/10")
+  expect(lines).toHaveLength(40)
+  expect(lines.filter((one) => one.text_cut).map((one) => one.ref)).toEqual(["msg:telegram/1/10/159"])
+  const earlier = await run(env, "messages", "list", "chat:telegram/1/10", "--cursor", "120")
+  expect(earlier.items.map((one: { ref: string }) => one.ref)).toContain("msg:telegram/1/10/119")
+  const shown = await run(env, "messages", "show", lines[0].ref, "--before-n", "0")
+  expect(shown.item?.fingerprint ?? shown.fingerprint).toBe(lines[0].fingerprint)
+})
+
+it("says when the last good run is further back than it reads", async () => {
+  const { env } = await setUp()
+  await ranAt(env, ago(24 * 5))
+  expect(await input(env)).toContain("The last good run was at ")
 })

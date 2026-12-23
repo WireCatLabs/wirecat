@@ -9,6 +9,7 @@ import {
 } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer, wholeList } from "../answer.js"
+import { authorOf } from "../author.js"
 import { oneOf } from "../options.js"
 
 export const taskRelationsCommand = (tasks: Command, streams: Streams, env: NodeJS.ProcessEnv) => {
@@ -23,7 +24,7 @@ export const taskRelationsCommand = (tasks: Command, streams: Streams, env: Node
       .requiredOption("--kind <kind>", TASK_RELATION_KINDS.join(", "), oneOf(TASK_RELATION_KINDS))
       .option("--json", "print JSON; --json=id,title keeps only those fields")
       .action((task: string, other: string, options: { kind: TaskRelationKind; json?: boolean }) =>
-        execute(options, (store) => store.tasks.unlinkTask(task, other, options.kind, "owner")),
+        execute(options, (store) => store.tasks.unlinkTask(task, other, options.kind, authorOf(env))),
       )
   }
   annotate(tasks.command("links"), { effects: LOCAL_READ })

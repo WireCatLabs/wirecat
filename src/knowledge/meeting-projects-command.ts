@@ -13,6 +13,7 @@ import {
 } from "@wirecat/cli-core"
 import type { Command } from "commander"
 import { answers, itemAnswer, listAnswer } from "../answer.js"
+import { authorOf } from "../author.js"
 import { positive } from "../options.js"
 import {
   accountName,
@@ -106,7 +107,7 @@ export const meetingProjectsCommand = (projects: Command, streams: Streams, env:
         async (store, projectId, key) =>
           itemAnswer(
             await store.knowledge.linkMeetingProject(key, meeting, projectId, {
-              by: "owner",
+              by: authorOf(env),
               ...(given.fingerprint === undefined ? {} : { expectedFingerprint: given.fingerprint }),
               ...(given.reason === undefined ? {} : { provenance: given.reason }),
             }),

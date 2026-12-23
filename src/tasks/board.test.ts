@@ -360,3 +360,33 @@ it("reverses the sort with --desc, and closes only at the --revision a read gave
     status: "done",
   })
 })
+
+it("leaves the store as it was when tasks add or tasks update is refused", async () => {
+  const { run, env } = await setUp()
+  const acts = ["--account", "telegram:1"]
+  const nobody = ["--assignee", "person:999"]
+  const first = await addNote(env, "Call the harbour office")
+  const second = await addNote(env, "Paint the pier")
+  const found = (await run(["tasks", "add", `note:${first.id}`, ...acts])).task
+  await run(["tasks", "add", "--project", "OPS", "--title", "Order paint"])
+  const stored = async () => [
+    (await run(["tasks", "list"])).items,
+    (await run(["tasks", "list", "project:*"])).items,
+    await run(["tasks", "show", found.key, "--source", "telegram:1"]),
+  ]
+
+  for (const refused of [
+    ["add", "--project", "OPS", "--title", "Fix the pier", ...nobody],
+    ["add", `note:${second.id}`, ...nobody, ...acts],
+    ["update", found.key, "--priority", "high", ...nobody, ...acts],
+    ["update", found.key, "--priority", "high", "--category", "nonsense", ...acts],
+    ["update", found.key, "--priority", "high", "--project", "NOPE", ...acts],
+    ["update", found.key, "--status", "done", "--due", "2027-01-15", ...acts],
+    ["add", `note:${second.id}`, "--parent", "OPS-1", ...acts],
+    ["add", `note:${second.id}`, "--parent", "999", ...acts],
+  ]) {
+    const before = await stored()
+    await expect(run(["tasks", ...refused]), refused.join(" ")).rejects.toThrow()
+    expect.soft(await stored(), refused.join(" ")).toEqual(before)
+  }
+}, 15_000)

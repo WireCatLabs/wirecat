@@ -231,6 +231,38 @@ export const autoState = (config: Config): AutoState => ({
   places: config.auto?.places ?? {},
 })
 
+/** Writes the units that differ from the state; answers the paths it wrote. */
+const writeUnits = (env: NodeJS.ProcessEnv, state: AutoState, unit: string, path: string | undefined): string[] => {
+  const dir = unitDir(env)
+  const servicePath = join(dir, `${unit}.service`)
+  const service = serviceUnit({ ...env, PATH: path }, state.places)
+  const wanted = {
+    [servicePath]: existsSync(servicePath)
+      ? withKeptExecStart(readFileSync(servicePath, "utf8"), service, env.HOME)
+      : service,
+    [join(dir, `${unit}.timer`)]: timerUnit(state.every),
+  }
+  const stale = Object.entries(wanted).filter(
+    ([path, text]) => !existsSync(path) || readFileSync(path, "utf8") !== text,
+  )
+  if (stale.length > 0) mkdirSync(dir, { recursive: true })
+  for (const [path, text] of stale) writeFileSync(path, text)
+  return stale.map(([path]) => path)
+}
+
+/**
+ * Starts the timer whatever the unit files say: they may match while the timer never started or was stopped by hand.
+ * The restart loads a new interval into a timer that already runs. Throws unless systemd says the timer is active.
+ */
+export const startAuto = async (env: NodeJS.ProcessEnv, state: AutoState): Promise<void> => {
+  const run = systemctl(env)
+  writeUnits(env, state, UNIT, env.PATH)
+  await run("daemon-reload")
+  await run("enable", "--now", `${UNIT}.timer`)
+  await run("restart", `${UNIT}.timer`)
+  await run("is-active", `${UNIT}.timer`)
+}
+
 /**
  * Makes the timer match the config: on with its interval, or gone. The config is the one source, so a
  * hand edit of `auto` takes effect at the next timer run, which calls this first.
@@ -257,29 +289,19 @@ export const applyAuto = async (
   const run = systemctl(env)
   if (!state.enabled) {
     if (!existsSync(timerPath) && !existsSync(servicePath)) return
-    await run("disable", "--now", `${unit}.timer`).catch(() => "")
+    // The files stay when this fails, so the next stop or timer run tries again.
+    if (existsSync(timerPath)) await run("disable", "--now", `${unit}.timer`)
     rmSync(timerPath, { force: true })
     rmSync(servicePath, { force: true })
     await run("daemon-reload")
     return
   }
-  const service = serviceUnit({ ...env, PATH: path }, state.places)
-  const wanted = {
-    [servicePath]: existsSync(servicePath)
-      ? withKeptExecStart(readFileSync(servicePath, "utf8"), service, env.HOME)
-      : service,
-    [timerPath]: timerUnit(state.every),
-  }
-  const stale = Object.entries(wanted).filter(
-    ([path, text]) => !existsSync(path) || readFileSync(path, "utf8") !== text,
-  )
-  if (stale.length === 0) return
-  mkdirSync(dir, { recursive: true })
-  for (const [path, text] of stale) writeFileSync(path, text)
+  const written = writeUnits(env, state, unit, path)
+  if (written.length === 0) return
   await run("daemon-reload")
   await run("enable", "--now", `${unit}.timer`)
   // A timer already running keeps its old interval until restarted.
-  if (stale.some(([path]) => path === timerPath)) await run("restart", `${unit}.timer`)
+  if (written.includes(timerPath)) await run("restart", `${unit}.timer`)
 }
 
 // From source the file is `.ts` and has no `.js` beside it; an empty path is no global install.
@@ -333,15 +355,14 @@ export const autoCommand = (program: Command, streams: Streams, env: NodeJS.Proc
     .description("sync every --every (default auto.every, else 5m), starting a minute from now")
     .option("--every <duration>", "how often: 5m, 90s, 1h — a minute or more", interval)
     .action(async (options: { every?: string }) => {
-      const config = updateConfig(
-        (current) => ({
-          ...current,
-          auto: { enabled: true, every: options.every ?? autoState(current).every, places: placesOf(env) },
-        }),
-        env,
-      )
-      await applyAuto(env, autoState(config))
-      streams.data(`wcat sync runs every ${autoState(config).every}.\n`)
+      const state = {
+        enabled: true,
+        every: options.every ?? autoState(loadConfig(env)).every,
+        places: placesOf(env),
+      }
+      await startAuto(env, state)
+      updateConfig((current) => ({ ...current, auto: state }), env)
+      streams.data(`wcat sync runs every ${state.every}.\n`)
     })
 
   annotate(auto.command("stop"), { effects: LOCAL_WRITE })
