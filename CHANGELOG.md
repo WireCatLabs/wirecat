@@ -4,6 +4,58 @@ Notable changes to `@wirecat/wirecat` (`wcat`), one section per version, newest 
 `@wirecat/cli-memo` (`memo`). Versions follow [semantic versioning](https://semver.org/); before `1.0.0` a minor
 release may change the API.
 
+## 3.16.0 — 23.12.2026
+
+### Changed — may break callers
+
+- **An agent's `wcat tasks close` on a task from a message needs `--certainty <0..1>`**, as in tg, max and wa.
+  Without it the close is refused (`task.certainty-required`), and so is an agent's
+  `tasks update --status done|dismissed` on such a task. Tasks in a project close as before.
+
+### Fixed
+
+- **An agent no longer closes your message tasks in your name.** `wcat tasks close` recorded every close as yours and
+  ignored `task_agent_close` and `task_agent_close_min`. Now the close is the agent's; below your threshold, or with
+  agent closes off, the task stays open and waits in `wcat review`. See [Close a task](docs/tasks.md#close-a-task).
+- **Your `wcat tasks close` without `--as` confirms the close an agent suggested**, as dismissed when it said so.
+- **The fields an agent sets on a task it adds from a message are recorded as the agent's**, not yours.
+- **`wcat records import` no longer stores broken letters.** It read every file as UTF-8, so "José" from a bank's
+  Windows-1252 statement was saved with a replacement mark and the import said it was complete. It now reads UTF-8,
+  UTF-16 and the encoding an OFX or XML file names, inside a zip too. A file in another encoding that it does not name
+  is refused (`file.encoding-unknown`): save it as UTF-8 and import it again.
+- `wcat owner update --text-file` and `wcat digest brief edit --file` refuse such a file the same way.
+- **`wcat jobs start` says the timer runs only when it does.** After a start that failed, or when you had stopped the
+  timer by hand, a second `jobs start` changed nothing and still said "wcat sync runs every 5m". Now each start turns
+  the timer on, asks systemd whether it is active, and fails with systemd's message when it is not.
+- **`wcat jobs stop` fails when systemd did not stop the timer.** It said the timer was gone. Its files now stay, so
+  the next `jobs stop` tries again.
+- **A timer sync that skips because another sync runs keeps an earlier failure.** When the files sync had failed
+  first, the run ended with exit 0 and `wcat jobs status` did not show it. Now it exits 1 and the failure is recorded.
+- **`wcat digest add --text` keeps your brief when the timer cannot be turned on.** The brief was saved last, so it was
+  lost.
+- **The scheduled task triage reads a message that was synced after its last run**, even when it was written before
+  it. It chose messages by the time they were written, so such a message was in no run. It still reads at most three
+  days back, and now says so when the last good run was earlier.
+- **The task triage says what it left out**: how many messages of a chat it did not show, the command that reads them,
+  and which texts are cut.
+- **`wcat tasks add` refuses an unknown assignee or a wrong `--parent` before it makes the task**, and `tasks update`
+  on a task from a message refuses an unknown assignee, category or project, and a due date on a closed task, before
+  it changes anything. The error came after the first write, so each try left one more task or half a change.
+- **`wcat messages list` on an email thread no longer skips emails of the same second** at the edge of a page. Its
+  `--cursor` is an email's reference now, not a time: read the thread again from its first page if you hold an old one.
+- `wcat messages show` gives a messenger message's `fingerprint`, as it does an email's, so a finding can cite it.
+- **A schedule's run ends when its command ends**, not when every process it left behind has closed its output. A run
+  whose program is not there is recorded with the cause, and a new schedule whose timer cannot be turned on is not kept.
+- **A crashed server whose PID went to another process no longer counts as running** (Linux), and `mcp server stop` no
+  longer says `stopped: true` while the server still runs.
+- **An import no longer stores letters replaced by `\uFFFD`.** Contacts, call logs, chats and calendars are read in the
+  encoding the file names, and refused when it names none.
+- **Two copies of one chat are merged without losing the later edit**, and the merged chat no longer counts as complete
+  with history missing.
+- **A link an agent makes is recorded as the agent's, not yours.** `wcat tasks link`, `wcat tasks unlink` and
+  `wcat projects meetings link` wrote every change in your name. An agent still links by itself; the task's history and
+  the new `author` field of `wcat projects meetings list` name the agent.
+
 ## 3.15.12 — 18.12.2026
 
 ### Fixed
