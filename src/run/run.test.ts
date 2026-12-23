@@ -76,13 +76,54 @@ describe("wcat auto", () => {
     expect(loadConfig(env).auto?.places).toMatchObject({ WIRECAT_CREDENTIAL_STORAGE: "keyring" })
   })
 
-  it("leaves a timer that already matches the config alone", async () => {
+  it("leaves a timer that already matches the config alone on a timer run", async () => {
     await run("jobs", "start")
     writeFileSync(join(dir, "systemctl.log"), "")
 
-    await run("jobs", "start")
+    await applyAuto({ ...env, WCAT_AUTO: "1" }, autoState(loadConfig(env)), undefined, undefined, GLOBAL_WCAT)
 
     expect(calls()).toBe("")
+  })
+
+  const active = () => {
+    const file = join(dir, "systemctl.log.active")
+    return existsSync(file) && readFileSync(file, "utf8").includes("wcat-import.timer")
+  }
+
+  it.each(["daemon-reload", "enable", "restart", "is-active"])(
+    "**says the timer runs only when it does**: a start whose %s failed is an error, and the next one starts it",
+    async (verb) => {
+      env.WCAT_SYSTEMCTL_FAIL = verb
+      for (const _ of [1, 2])
+        await expect(run("jobs", "start")).rejects.toMatchObject({ details: { reason: "auto.systemctl-failed" } })
+      expect(loadConfig(env).auto?.enabled ?? false).toBe(false)
+
+      delete env.WCAT_SYSTEMCTL_FAIL
+      expect(await run("jobs", "start")).toContain("runs every 5m")
+      expect(active()).toBe(true)
+      expect(loadConfig(env).auto?.enabled).toBe(true)
+    },
+  )
+
+  it("starts a timer the owner stopped by hand", async () => {
+    await run("jobs", "start")
+    writeFileSync(join(dir, "systemctl.log.active"), "")
+
+    await run("jobs", "start")
+
+    expect(active()).toBe(true)
+  })
+
+  it("says that stopping the timer failed, and stops it on the next try", async () => {
+    await run("jobs", "start")
+    env.WCAT_SYSTEMCTL_FAIL = "disable"
+    await expect(run("jobs", "stop")).rejects.toMatchObject({ details: { reason: "auto.systemctl-failed" } })
+    expect(active()).toBe(true)
+
+    delete env.WCAT_SYSTEMCTL_FAIL
+    await run("jobs", "stop")
+    expect(active()).toBe(false)
+    expect(existsSync(join(units(), "wcat-import.timer"))).toBe(false)
   })
 
   it("refuses an interval under a minute", async () => {
@@ -288,10 +329,10 @@ describe("wcat auto", () => {
     writeFileSync(join(dir, "systemctl.log"), "")
 
     await followInstall(env, "/usr/lib/node_modules/@wirecat/wirecat/dist/bin/wcat-wirecat.js")
+    expect(calls()).toBe("")
     await run("jobs", "start")
 
     expect(readFileSync(service, "utf8")).toBe(byHand)
-    expect(calls()).toBe("")
   })
 
   it("names Node by mise's major link, which `mise upgrade` moves, and moves a unit off the versioned folder", async () => {
@@ -466,6 +507,27 @@ describe("wcat sync", () => {
       `wcat sync skipped: another wcat sync is running (process ${process.ppid})`,
     )
     expect(answerOf(streams.stdout.join(""))).toMatchObject({ skipped: expect.stringContaining("running") })
+  })
+
+  it("**keeps what failed before the lock** when a timer run then skips", async () => {
+    await run("jobs", "start")
+    withFiles({ failed: [unbound("/n")] })
+    writeFileSync(
+      join(dir, "state", "import.lock"),
+      JSON.stringify({ pid: process.ppid, startedAt: new Date().toISOString() }),
+    )
+    env = { ...env, WCAT_AUTO: "1" }
+    process.exitCode = undefined
+
+    const answer = answerOf(await run("sync", "--no-embed", "--json"))
+
+    expect(answer).toMatchObject({ skipped: expect.stringContaining("running"), failed: [{ source: "notes /n" }] })
+    expect(process.exitCode).toBe(1)
+    process.exitCode = 0
+    expect(JSON.parse(readFileSync(join(dir, "state", "auto", "last.json"), "utf8"))).toMatchObject({
+      exitCode: 1,
+      reason: expect.stringContaining("folder.unbound"),
+    })
   })
 
   it("defers the notes step a timer run's files sync found busy, while a sync by hand still fails on it", async () => {

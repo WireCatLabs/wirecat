@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from "vitest"
 import { envelopeOf } from "../../test/answer.js"
 import { APP } from "../app.js"
 import { createProgram } from "../program.js"
+import { readBrief } from "./brief.js"
 import { windowStart } from "./digests.js"
 
 const ROUTE = "telegram-bot:personal/user:42"
@@ -17,7 +18,7 @@ afterEach(() => {
   process.exitCode = 0
 })
 
-const setUp = () => {
+const setUp = ({ timerFails = false } = {}) => {
   const root = mkdtempSync(join(tmpdir(), "wcat-digests-"))
   const bin = join(root, "bin")
   mkdirSync(bin)
@@ -53,7 +54,8 @@ process.stdout.write(JSON.stringify({ type: "result", result: JSON.stringify(rep
     pause: async () => {},
     run: async (argv): Promise<Ran> => {
       ran.push(argv)
-      return { code: 0, stdout: "", stderr: "" }
+      const refused = timerFails && argv.includes("enable")
+      return refused ? { code: 1, stdout: "", stderr: "no user bus" } : { code: 0, stdout: "", stderr: "" }
     },
   }
   const state = resolvePaths({ appName: APP.appName, prefix: APP.envPrefix, env }).state
@@ -541,4 +543,11 @@ describe("schedules of wcat commands and agents", () => {
     expect(await run("schedule", "exec", join(state, "schedules", "hourly", "schedule.json"), "--json")).toBe("")
     expect(ran.map((argv) => argv[0]?.split("/").at(-1))).toEqual(["notify-send", "tg", "mail"])
   })
+})
+
+it("keeps the brief of a digest whose timer cannot be turned on", async () => {
+  const { env, run } = setUp({ timerFails: true })
+  const add = ["digest", "add", "weekly", "--at", "08:30", "--text", "only invoices", "--from-app", "--json"]
+  await expect(run(...add)).rejects.toThrow()
+  expect(await readBrief(env, "weekly")).toBe("only invoices")
 })

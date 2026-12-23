@@ -540,6 +540,13 @@ export const syncCommand = (
     if (skipped !== undefined) {
       run.skipped = skipped
       streams.diagnostic(`wcat sync skipped: ${skipped}`)
+      // What failed before the store was asked for is still this run's failure.
+      const reason = failedReason(run.failed)
+      if (reason !== undefined) {
+        recordAutoRun(env, startedAt, reason)
+        streams.diagnostic(`wcat sync: ${reason}`)
+        setExitCode(program, 1)
+      }
       if (options.json) print(true, answer())
       return
     }
