@@ -1,8 +1,9 @@
-import { CliError } from "@wirecat/cli-base"
+import { CliError, singleLine } from "@wirecat/cli-base"
 import {
   type AccountKey,
   type ClosedTask,
   type closedStateOf,
+  isClosedState,
   type MessageStore,
   parseLocator,
   storeOnlyDeps,
@@ -69,6 +70,13 @@ const assignAll = async (store: MessageStore, env: NodeJS.ProcessEnv, id: string
     await store.tasks.assign(id, { to: personRef(person), role: "assignee" }, authorOf(env))
 }
 
+/** Before the first write: a refusal after it would leave a task behind, and one more on each try. */
+const refuseUnknownPeople = async (store: MessageStore, people: string[] | undefined) => {
+  for (const ref of (people ?? []).map(personRef))
+    if ((await store.people.personByUid(ref.slice("person:".length))) === undefined)
+      throw new CliError("not_found", `the person ${ref} is not in the local store; nothing was saved`)
+}
+
 const addToProject = async (store: MessageStore, env: NodeJS.ProcessEnv, options: AddOptions) => {
   if (options.project === undefined || options.title === undefined)
     throw new CliError("validation_error", "a task without a source needs --project and --title")
@@ -127,6 +135,8 @@ const addFromSource = async (store: MessageStore, env: NodeJS.ProcessEnv, source
     (await heldMessage(store, key, parsed.message, parsed.chat)) === undefined
   )
     throw new CliError("not_found", "the task source is unavailable or deleted")
+  if (options.parent && (await store.tasks.details(options.parent)) && (await store.tasks.projectTask(options.parent)))
+    throw new CliError("validation_error", "a task from a source takes no parent in a project; nothing was saved")
   const author = authorOf(env)
   const answer = await tasksService(storeOnlyDeps(store, key, { app: APP, env })).add(
     source,
@@ -153,6 +163,7 @@ export const addTask = async (
   source: string | undefined,
   options: AddOptions,
 ): Promise<Details | Added | (Added & { details: Details })> => {
+  await refuseUnknownPeople(store, options.assignee)
   if (source === undefined) return addToProject(store, env, options)
   await refuseBareNumber(store, source, ["note", "document"])
   return addFromSource(store, env, source, options)
@@ -258,6 +269,25 @@ export const updateTask = async (store: MessageStore, env: NodeJS.ProcessEnv, id
       `an agent closes a task from a message with wcat tasks close ${id} --as ${options.status} --certainty <0..1>`,
       { reason: "task.certainty-required" },
     )
+  await refuseUnknownPeople(
+    store,
+    options.assignee?.filter((one) => one !== "sender" && one !== "none"),
+  )
+  const project = options.project === undefined ? undefined : await canonicalProject(store, options.project)
+  if ((options.due || options.remindTime) && isClosedState(options.status ?? (await store.tasks.details(id)).status))
+    throw new CliError("validation_error", "a closed task takes no due date or next check; nothing was saved")
+  if (options.category !== undefined) {
+    const key = await selectAccount(store, env, options)
+    const listed = (await tasksService(storeOnlyDeps(store, key, { app: APP, env })).categories()).map(
+      (one) => one.name,
+    )
+    if (!listed.includes(options.category.trim().toLowerCase()))
+      throw new CliError(
+        "validation_error",
+        `--category takes ${listed.join(", ")} — not "${singleLine(options.category)}"; nothing was saved`,
+        { reason: "task.category-unknown" },
+      )
+  }
   // A found task becomes a bug or a chore only in a project, so a kind given with --project goes with the move.
   const kind = options.type === undefined ? {} : { type: options.type }
   const board = {
@@ -277,8 +307,7 @@ export const updateTask = async (store: MessageStore, env: NodeJS.ProcessEnv, id
     options.assignee !== undefined
   const plan = planned ? await planFound(store, env, id, options, times) : undefined
   // Moved last: once in a project, the task is no longer its account's, and the plan above could not reach it.
-  if (options.project !== undefined)
-    return store.tasks.edit(id, { project: await canonicalProject(store, options.project), ...kind }, author)
+  if (project !== undefined) return store.tasks.edit(id, { project, ...kind }, author)
   return plan !== undefined && Object.keys(board).length === 0 ? plan : store.tasks.details(id)
 }
 

@@ -23,7 +23,7 @@ import { startsWindow } from "../events/events.js"
 import { between, whole } from "../options.js"
 import { atDetail } from "../output.js"
 
-/** The fingerprint a finding cites this email by, the one `review mail --holder` gives: a finding
+/** The fingerprint a finding cites this message by, for an email the one `review mail --holder` gives: a finding
  * cites what the agent read, so both must hash the same record. */
 const citedBy = async (store: MessageStore, ref: string): Promise<string | null> => {
   const record = await store.contextRecords?.read(ref)
@@ -140,8 +140,8 @@ const noneFromPeer = (messages: readonly Stored[], peer: string | null) =>
 type ChatRef = { provider: string; account: string; chat: string }
 
 /**
- * A messenger chat pages back by message id; an email thread, kept apart in the mail tables, by the time of its oldest
- * email shown. Either way the newest page comes first, oldest first within it.
+ * A messenger chat pages back by message id; an email thread, kept apart in the mail tables, by the reference of its
+ * oldest email shown: several emails may share a second. Either way the newest page comes first, oldest first within it.
  */
 const storedPage = async (
   store: MessageStore,
@@ -152,17 +152,22 @@ const storedPage = async (
   if (chat.provider === "email") {
     const account = await store.accounts.storedAccount({ provider: "email", account: chat.account })
     if (!account) throw new CliError("not_found", `no mail account ${chat.account} in the local store`)
-    const hits = await store.mail.threadHits(account.id, chat.chat, {
+    const thread = await store.mail.threadHits(account.id, chat.chat, {
       ...(from === undefined ? {} : { after: from - 1 }),
-      ...(cursor === undefined && until === undefined
-        ? {}
-        : { until: Math.min(cursor === undefined ? Infinity : Number(cursor), until ?? Infinity) - 1 }),
+      ...(until === undefined ? {} : { until: until - 1 }),
     })
+    const end = cursor === undefined ? thread.length : thread.findIndex((hit) => hit.locator === cursor)
+    if (end < 0)
+      throw new CliError(
+        "validation_error",
+        "--cursor names no email of this thread; read it again from its first page",
+      )
+    const hits = thread.slice(0, end)
     const shown = hits.slice(-limit)
     const oldest = shown[0]
     return {
       items: atDetail(shown.map((hit) => ({ ...hit, ref: hit.locator }))),
-      ...(hits.length > shown.length && oldest ? { cursor: String(Date.parse(oldest.timestamp)) } : {}),
+      ...(hits.length > shown.length && oldest ? { cursor: oldest.locator } : {}),
     }
   }
   const page = await store.messages.messages({ provider: chat.provider, account: chat.account }, chat.chat, {
@@ -247,11 +252,13 @@ export const messagesCommand = (program: Command, streams: Streams, env: NodeJS.
             : undefined
           return { peer, messages, next, newest }
         })
+        const fingerprint = await withStore(env, (store) => citedBy(store, reference))
         const refOf = (id: string) => formatLocator({ ...locator, message: id })
         const items = shown.messages.map((message) => ({
           ...message,
           ref: refOf(message.id),
           ...(talk && String(message.id) === locator.message ? { opened: true } : {}),
+          ...(String(message.id) === locator.message ? { fingerprint } : {}),
           ...whose(message, shown.peer, locator.account),
         }))
         const mine = noneFromPeer(shown.messages, shown.peer)

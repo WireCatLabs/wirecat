@@ -32,6 +32,10 @@ message with `ref`, `fingerprint`, `at`, `from` (null when the owner wrote it), 
 `text`. A dialog is shown whole; a group only the owner's own messages and replies to him. Then the meetings that
 ended. No input: stop and say so in the report.
 
+A header with `left_out` holds only the chat's newest messages: run its `read` command for the earlier ones. A line
+with `text_cut` is the start of a longer message. `wcat messages show '<ref>'` has all of a message and the
+`fingerprint` to cite it by. Name in the report what you did not read.
+
 ## 2. Find the tasks
 
 A task is something someone must do, said in these messages:

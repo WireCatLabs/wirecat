@@ -25,14 +25,19 @@ const PER_CHAT = 40
 const TEXT = 1_000
 const MOST_BACK = 3 * DAY
 
-/**
- * Where this run starts reading: the start of the last good run, or of the run before the failures began, so a
- * failed run loses nothing; a day back for a first run, and never more than three days.
- */
-export const windowStart = (env: NodeJS.ProcessEnv, name: string, now: number): number => {
+interface Window {
+  /** Messages saved here since: the start of the last good run, or of the run before the failures began. */
+  saved: number
+  /** And sent since: a sync may bring a message long after it was written, and also years of old history. */
+  sent: number
+}
+
+/** A failed run loses nothing; a first run reads a day back, and no run more than three days. */
+export const windowOf = (env: NodeJS.ProcessEnv, name: string, now: number): Window => {
   const last = schedulesOf(digestSchedule(env).state).find((one) => one.name === name)?.last
-  const from = last ? Date.parse(last.exitCode === 0 ? last.at : (last.failingSince ?? last.at)) : now - DAY
-  return Math.max(from, now - MOST_BACK)
+  if (!last) return { saved: now - DAY, sent: now - DAY }
+  const saved = Date.parse(last.exitCode === 0 ? last.at : (last.failingSince ?? last.at))
+  return { saved, sent: now - MOST_BACK }
 }
 
 const name = (key: AccountKey) => `${key.provider}:${key.account}`
@@ -80,6 +85,13 @@ interface Line {
   sender_is_me: boolean
   replies_to_me?: true
   text: string
+  /** The message is longer than shown; `wcat messages show` has the rest. */
+  text_cut?: true
+}
+
+const newMessages = async (store: MessageStore, key: AccountKey, chatId: string, { saved, sent }: Window) => {
+  const { messages } = await store.messages.changes(key, chatId, new Date(saved - 1).toISOString())
+  return messages.filter((one) => Date.parse(one.timestamp) >= sent && one.text)
 }
 
 interface ChatBlock {
@@ -95,18 +107,17 @@ const chatBlock = async (
   store: MessageStore,
   key: AccountKey,
   chat: { chatId: string; title: string | null; kind: string },
-  since: number,
+  all: Message[],
   project: string,
   watched: boolean,
 ): Promise<ChatBlock | undefined> => {
-  const page = await store.messages.messages(key, chat.chatId, { limit: 200, after: { time: since - 1 } })
-  const all = page.items.filter((one) => Date.parse(one.timestamp) >= since && one.text)
   const byId = new Map(all.map((one) => [String(one.id), one]))
   const kept =
     chat.kind === "dialog" || watched ? all : all.filter((one) => one.outgoing === true || repliesToOwner(one, byId))
   if (kept.length === 0) return undefined
   const lines: Line[] = []
-  for (const message of kept.slice(-PER_CHAT)) {
+  const shown = kept.slice(-PER_CHAT)
+  for (const message of shown) {
     const ref = formatLocator({ provider: key.provider, account: key.account, chat: chat.chatId, message: message.id })
     const record = await store.contextRecords?.read(ref)
     if (!record) continue
@@ -118,13 +129,14 @@ const chatBlock = async (
       sender_is_me: message.outgoing === true,
       ...(message.outgoing ? {} : repliesToOwner(message, byId) ? { replies_to_me: true as const } : {}),
       text: (message.text ?? "").slice(0, TEXT),
+      ...((message.text ?? "").length > TEXT ? { text_cut: true as const } : {}),
     })
   }
   if (lines.length === 0) return undefined
-  return {
-    header: JSON.stringify({ chat: `chat:${key.provider}/${key.account}/${chat.chatId}`, kind: chat.kind, project }),
-    lines,
-  }
+  const ref = `chat:${key.provider}/${key.account}/${chat.chatId}`
+  const left = kept.length - shown.length
+  const more = left > 0 ? { left_out: left, read: `wcat messages list ${ref} --cursor ${shown[0]?.id}` } : {}
+  return { header: JSON.stringify({ chat: ref, kind: chat.kind, project, ...more }), lines }
 }
 
 const PREAMBLE =
@@ -142,10 +154,16 @@ export const taskTriageInput = async (
   env: NodeJS.ProcessEnv,
   { schedule, skill, now = Date.now() }: { schedule: string; skill: string; now?: number },
 ): Promise<string> => {
-  const since = windowStart(env, schedule, now)
+  const window = windowOf(env, schedule, now)
+  const since = Math.max(window.saved, window.sent)
   const linked = await chatProjects(store)
   const inboxOf = await inboxes(store)
   const parts = [PREAMBLE, "# The skill", skill.trim(), `# Since ${new Date(since).toISOString()}`]
+  if (window.saved < window.sent)
+    parts.push(
+      `The last good run was at ${new Date(window.saved).toISOString()}: what was written between it and the time ` +
+        "above is not shown. Say so in the report.",
+    )
   let used = parts.join("\n\n").length
   const left: string[] = []
   const unplaced: string[] = []
@@ -158,17 +176,19 @@ export const taskTriageInput = async (
       ),
     )
     const service = SERVICE_CHATS[key.provider] ?? new Set<string>()
-    const { chats } = await store.chats.chatActivity(key, since)
+    const { chats } = await store.chats.chatActivity(key, window.sent)
     for (const chat of chats.sort((a, b) => b.lastMessageAt.localeCompare(a.lastMessageAt))) {
       if (chat.kind === "channel" || chat.kind === "saved" || service.has(chat.chatId) || bots.has(chat.chatId))
         continue
+      const messages = await newMessages(store, key, chat.chatId, window)
+      if (messages.length === 0) continue
       const project = linked.get(`${key.provider}/${key.account}/${chat.chatId}`) ?? inbox
       const ref = `chat:${key.provider}/${key.account}/${chat.chatId}`
       if (project === undefined) {
         unplaced.push(ref)
         continue
       }
-      const block = await chatBlock(store, key, chat, since, project, watched.has(chat.chatId))
+      const block = await chatBlock(store, key, chat, messages, project, watched.has(chat.chatId))
       if (!block) continue
       const text = [`## ${block.header}`, ...block.lines.map((line) => JSON.stringify(line))].join("\n")
       if (used + text.length + 2 > INPUT_BUDGET) {
