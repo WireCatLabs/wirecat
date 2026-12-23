@@ -541,7 +541,8 @@ wcat projects meetings list HRB --source zoom:ACCOUNT
 ```
 
 Name the meeting's account exactly. `confirmed:false` lists the links an agent proposed; to confirm one,
-repeat `link` with the `--fingerprint` value shown in that list.
+repeat `link` with the `--fingerprint` value shown in that list. An agent may link a meeting itself: `author` in the
+list names who did.
 
 ## Other names for projects and tags
 

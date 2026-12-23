@@ -258,6 +258,8 @@ wcat tasks links HRB-2
 wcat tasks unlink HRB-2 HRB-1 --kind blocked-by
 ```
 
+An agent may link and unlink tasks itself; the task's history names the agent.
+
 `tasks link` takes the other task as `task:HRB-1` too. A target that is not a task — a message, a chat, a person,
 a URL — links a messenger account's task to what it concerns, and needs `--account`:
 

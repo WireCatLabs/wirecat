@@ -257,7 +257,7 @@ export const ANSWER_FIELDS = entityFields({
     "sources",
   ],
   agent_action: ["id", "actor", "tool", "tier", "target", "status", "error", "started_at", "finished_at"],
-  meeting_project: ["id", "meeting", "project", "confirmed", "provenance", "fingerprint"],
+  meeting_project: ["id", "meeting", "project", "confirmed", "author", "provenance", "fingerprint"],
   account_group: ["group", "members", "duplicates", "suggested"],
   relationship_role: ["list", "id", "label", "built_in"],
   person_context_memo: [
